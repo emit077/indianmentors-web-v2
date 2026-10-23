@@ -143,9 +143,6 @@ onUnmounted(() => {
       <v-icon :icon="mdiCheck" size="60" />
     </v-avatar>
     <h3 class="text-h3 mb-2">Successfully Verified</h3>
-    <!-- <p class="text-body-1 text-medium-emphasis mb-6">
-      Your number is confirmed. Opening your dashboard.
-    </p> -->
   </div>
   <div v-else class="mt-4">
     <div

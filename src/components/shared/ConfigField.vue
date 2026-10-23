@@ -75,7 +75,6 @@ const shouldShow = computed(() => {
         <span class="text-caption">
           {{ config.label }}
         </span>
-        <!-- <v-chip v-if="config.required" color="error" size="x-small" class="ml-1">*</v-chip> -->
       </div>
 
       <div v-if="config.fieldType === $keys.CUSTOM">

@@ -70,9 +70,6 @@ onBeforeUnmount(() => {
           <!---End Single Item-->
         </template>
       </v-list>
-      <div class="pa-4">
-        <!-- <ExtraBox /> -->
-      </div>
       <div class="justify-center text-center">
         <v-chip size="small" color="primary" variant="tonal"> v1.0.0 (Beta) </v-chip>
       </div>

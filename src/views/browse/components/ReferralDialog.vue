@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { referralSources } from '@/utils/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -17,20 +18,6 @@ const dialog = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val)
 });
-
-const referralSources = [
-  'Google Search',
-  'Justdial / Sulekha',
-  'Social Media (Facebook / Instagram / LinkedIn / YouTube / WhatsApp)',
-  'Word of Mouth (Family/Friends/Relatives)',
-  'Referral (Parent / Student / Tutor / Employee / Partner)',
-  'School/College Recommendation',
-  'Channel Partner / Agent',
-  'Flyer / Poster / Newspaper Ad',
-  'Events / Seminars / Workshops',
-  'WhatsApp / SMS Campaign',
-  'Others'
-];
 
 const schema = yup.object({
   referralSource: yup.string().required('Referral Source is required')

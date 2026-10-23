@@ -12,8 +12,8 @@
     <template v-for="header in headers" :key="header.key" #[`item.${header.key}`]="{ item, value }">
       <!-- profile UI -->
       <div v-if="header.formatType == $keys.DT_PROFILE">
-        <DtProfile :profile-data="item.user" :avatar-size="40" :sortable="false" active-color="success"
-          inactive-color="grey" :show-subtitle="true" :show-navigation="true" :navigation-route="''" @navigate="" />
+        <DtProfile :profile-data="item.user" :avatar-size="40" :show-subtitle="true" :show-navigation="true"
+          :navigation-route="''" @navigate="" />
       </div>
       <!-- custome UI -->
       <div v-else-if="header.formatType == $keys.DT_CUSTOM">
@@ -58,7 +58,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
 import DtProfile from '@/components/datatable/DtProfile.vue';
-import DtBtn from '@/components/datatable/DtBtn.vue';
 import $keys from '@/utils/keys';
 
 export interface TableOptions {

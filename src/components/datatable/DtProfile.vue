@@ -8,18 +8,11 @@
         <v-img v-else-if="profileData.gender === 'Female'" :src="female" :alt="profileData.name" :size="avatarSize"
           class="mt-1" />
         <span v-else class="text-body-1 font-weight-bold"> -- </span>
-        <!-- <v-img :src="profileData.profile_picture" :alt="profileData.name" :size="avatarSize" /> -->
       </v-avatar>
     </v-progress-circular>
 
-    <!-- <v-avatar :size="avatarSize" :color="profileData.is_active ? activeColor : inactiveColor" variant="tonal" class="mr-2">
-      <span class="text-body-1 font-weight-bold">
-        {{ getInitials }}
-      </span>
-    </v-avatar> -->
     <div class="flex-grow-1 pl-2" style="min-width: 0">
       <div class="d-flex align-center gap-2">
-        <!-- {{ profileData }} -->
         <div class="flex-grow-1" style="min-width: 0">
           <div class="d-flex align-center">
             <div v-if="showNavigation" @click.stop="handleNavigate"
@@ -40,7 +33,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { mdiCheckDecagram } from '@mdi/js';
 import male from '@/assets/images/gender/male.png';
@@ -59,8 +51,6 @@ interface ProfileData {
 interface Props {
   profileData: ProfileData;
   avatarSize?: number | string;
-  activeColor?: string;
-  inactiveColor?: string;
   showSubtitle?: boolean;
   subtitle?: string;
   showNavigation?: boolean;
@@ -70,8 +60,6 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   avatarSize: 40,
-  activeColor: 'success',
-  inactiveColor: 'grey',
   showSubtitle: true,
   showNavigation: true,
   navigationParam: 'id'
@@ -86,19 +74,6 @@ const emit = defineEmits<{
 // Router
 const router = useRouter();
 
-// Computed
-const getInitials = computed(() => {
-  const name = props.profileData?.name || '';
-  if (!name) return '?';
-
-  const parts = name.trim().split(' ');
-  if (parts.length >= 2) {
-    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-  }
-  return name.charAt(0).toUpperCase();
-});
-
-// Methods
 const handleNavigate = () => {
   emit('navigate', props.profileData);
   emit('click', props.profileData);

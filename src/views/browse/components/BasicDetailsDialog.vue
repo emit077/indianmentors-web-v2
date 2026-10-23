@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { boards, genderLabels, grades, learningModeLabels, subjects } from '@/utils/choice';
 import { ref, computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -17,51 +18,6 @@ const dialog = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val)
 });
-
-const grades = [
-  'Nursery',
-  'LKG',
-  'UKG',
-  'Grade 1',
-  'Grade 2',
-  'Grade 3',
-  'Grade 4',
-  'Grade 5',
-  'Grade 6',
-  'Grade 7',
-  'Grade 8',
-  'Grade 9',
-  'Grade 10',
-  'Grade 11',
-  'Grade 12',
-  'UG',
-  'PG'
-];
-
-const boards = ['CBSE', 'ICSE', 'IB', 'IGCSE', 'State Board', 'Other'];
-
-const subjectOptions = [
-  'Math',
-  'Science',
-  'English',
-  'Hindi',
-  'Physics',
-  'Chemistry',
-  'Biology',
-  'History',
-  'Geography',
-  'Economics',
-  'Commerce',
-  'Accounts',
-  'Computer Science',
-  'Art',
-  'Music',
-  'Physical Education',
-  'Sanskrit',
-  'French',
-  'German',
-  'Other'
-];
 
 const schema = yup.object({
   firstName: yup.string().required('First Name is required'),
@@ -255,7 +211,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <v-col cols="12" md="4">
                   <v-select
                     v-model="gender"
-                    :items="['Male', 'Female', 'Other', 'Prefer not to say']"
+                    :items="genderLabels"
                     label="Gender *"
                     variant="outlined"
                     density="comfortable"
@@ -294,7 +250,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <v-col cols="12" md="6">
                   <v-select
                     v-model="subjects"
-                    :items="subjectOptions"
+                    :items="subjects"
                     label="Subjects Opted *"
                     variant="outlined"
                     density="comfortable"
@@ -306,7 +262,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <v-col cols="12" md="6">
                   <v-select
                     v-model="learningMode"
-                    :items="['Online', 'Offline', 'Hybrid']"
+                    :items="learningModeLabels"
                     label="Preferred Learning Mode *"
                     variant="outlined"
                     density="comfortable"

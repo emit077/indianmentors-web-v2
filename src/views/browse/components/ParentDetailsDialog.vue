@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { professionLabels, parentJobTypes, parentIncomes, relationshipLabels } from '@/utils/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -173,7 +174,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="3">
               <v-select
                 v-model="values.fatherProfession"
-                :items="['Business', 'Job', 'Politician', 'Homemaker', 'Retired', 'Other']"
+                :items="professionLabels"
                 label="Profession"
                 variant="outlined"
                 density="comfortable"
@@ -182,7 +183,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="3">
               <v-select
                 v-model="values.fatherJobType"
-                :items="['Govt', 'Private', 'Self-employed', 'NA']"
+                :items="parentJobTypes"
                 label="Job Type"
                 variant="outlined"
                 density="comfortable"
@@ -199,7 +200,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="3">
               <v-select
                 v-model="values.fatherAnnualEarning"
-                :items="['1–4 Lacs', '5–9 Lacs', '10–14 Lacs', '15+ Lacs']"
+                :items="parentIncomes"
                 label="Annual Earning"
                 variant="outlined"
                 density="comfortable"
@@ -237,7 +238,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="3">
               <v-select
                 v-model="values.motherProfession"
-                :items="['Business', 'Job', 'Politician', 'Homemaker', 'Retired', 'Other']"
+                :items="professionLabels"
                 label="Profession"
                 variant="outlined"
                 density="comfortable"
@@ -246,7 +247,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="3">
               <v-select
                 v-model="values.motherJobType"
-                :items="['Govt', 'Private', 'Self-employed', 'NA']"
+                :items="parentJobTypes"
                 label="Job Type"
                 variant="outlined"
                 density="comfortable"
@@ -263,7 +264,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="3">
               <v-select
                 v-model="values.motherAnnualEarning"
-                :items="['1–4 Lacs', '5–9 Lacs', '10–14 Lacs', '15+ Lacs']"
+                :items="parentIncomes"
                 label="Annual Earning"
                 variant="outlined"
                 density="comfortable"
@@ -285,7 +286,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="primaryContactRelation"
-                :items="['Father', 'Mother', 'Guardian', 'Other']"
+                :items="relationshipLabels"
                 label="Relation *"
                 variant="outlined"
                 density="comfortable"
@@ -331,7 +332,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.billingContactPOC"
-                :items="['Father', 'Mother', 'Guardian', 'Other']"
+                :items="relationshipLabels"
                 label="Billing Contact POC"
                 variant="outlined"
                 density="comfortable"
@@ -340,7 +341,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.academicContactPOC"
-                :items="['Father', 'Mother', 'Guardian', 'Other']"
+                :items="relationshipLabels"
                 label="Academic Contact POC"
                 variant="outlined"
                 density="comfortable"
@@ -349,7 +350,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.approvalRights"
-                :items="['Father', 'Mother', 'Guardian', 'Other']"
+                :items="relationshipLabels"
                 label="Approval Rights"
                 variant="outlined"
                 density="comfortable"

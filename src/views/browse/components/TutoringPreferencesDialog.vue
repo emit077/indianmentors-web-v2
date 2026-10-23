@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { classLocations, batchSizes, weekLabels, weekDays, dayParts, sessionDurations, budgetBands, hiringTimelines, planLabels } from '@/utils/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -147,7 +148,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="classMode"
-                :items="['Online', 'Offline (Student\'s Home)', 'Offline (Tutor\'s Place)', 'Offline (Tuition Center)', 'Offline (Coaching Center)', 'Hybrid']"
+                :items="classLocations"
                 label="Mode of Class *"
                 variant="outlined"
                 density="comfortable"
@@ -157,7 +158,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="batchType"
-                :items="['One-on-One (Individual)', 'Group Tuition (2–5 students)', 'Small Batch (6–15 students)', 'Large Batch/Coaching']"
+                :items="batchSizes"
                 label="Batch Type *"
                 variant="outlined"
                 density="comfortable"
@@ -183,7 +184,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <v-col cols="12" md="4">
                   <v-select
                     v-model="values.weekPreference"
-                    :items="['Weekdays', 'Weekends', 'Both']"
+                    :items="weekLabels"
                     label="Week Preference"
                     variant="outlined"
                     density="comfortable"
@@ -193,7 +194,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <v-col cols="12" md="4">
                   <v-select
                     v-model="values.daysPreference"
-                    :items="['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']"
+                    :items="weekDays"
                     label="Days Preference"
                     variant="outlined"
                     density="comfortable"
@@ -204,7 +205,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <v-col cols="12" md="4">
                   <v-select
                     v-model="values.timeSlots"
-                    :items="['Morning', 'Afternoon', 'Evening', 'Night', 'Midnight', 'Custom']"
+                    :items="dayParts"
                     label="Time Slots"
                     variant="outlined"
                     density="comfortable"
@@ -217,7 +218,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.sessionDuration"
-                :items="['1 hr', '1.5 hrs', '2 hrs', 'Other']"
+                :items="sessionDurations"
                 label="Session Duration"
                 variant="outlined"
                 density="comfortable"
@@ -226,7 +227,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="budgetRange"
-                :items="['₹3K–₹5K', '₹5K–₹10K', '₹10K–₹15K', '₹15K–₹20K', '₹20K+', 'Custom']"
+                :items="budgetBands"
                 label="Budget Range (Per Month) *"
                 variant="outlined"
                 density="comfortable"
@@ -236,7 +237,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="planToHire"
-                :items="['Immediately', 'Within a Week', 'Within a Month', 'In Next Academic Session']"
+                :items="hiringTimelines"
                 label="Plan to Hire a Tutor *"
                 variant="outlined"
                 density="comfortable"
@@ -296,7 +297,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="4">
               <v-select
                 v-model="values.subscriptionPlan"
-                :items="['Gold', 'Diamond', 'Platinum']"
+                :items="planLabels"
                 label="Subscription Plan Interest"
                 variant="outlined"
                 density="comfortable"

@@ -92,6 +92,11 @@ const MainRoutes = {
       component: () => import('@/views/payment/ScheduledPaymentList.vue')
     },
     {
+      name: 'CounsellorDetails',
+      path: '/dashboard/counsellors/details',
+      component: () => import('@/views/counsellor/CounsellorDetails.vue')
+    },
+    {
       name: 'Chat',
       path: '/chat',
       component: () => import('@/views/chat/ChatView.vue')

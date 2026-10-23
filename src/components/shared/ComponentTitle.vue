@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { mdiChevronRight, mdiHomeVariantOutline } from '@mdi/js';
+import { mdiChevronRight } from '@mdi/js';
 const props = defineProps({
   config: Object as () => any
 });
@@ -9,13 +9,6 @@ const props = defineProps({
     <v-row no-gutters class="align-center">
       <v-col sm="12">
         <h2 class="text-h2 mb-2 font-weight-bold" v-if="props.config.pageTitle">{{ props.config.pageTitle }}</h2>
-        <!-- <h6 class="text-h6 text-lightText mb-2" v-if="props.config.pageDescription">{{ props.config.pageDescription }}</h6> -->
-        <!-- <v-breadcrumbs density="compact" v-if="props.config.breadcrumbs" :items="props.config.breadcrumbs">
-          <template v-slot:divider>
-            <v-icon :icon="mdiChevronRight"></v-icon>
-          </template>
-</v-breadcrumbs> -->
-
         <div class="d-flex">
           <div class="d-flex align-center" v-for="(breadcrumb, i) in props.config.breadcrumbs" :key="breadcrumb.title">
             <v-icon size="small" class="opacity-30" v-if="Number(i) > 0" :icon="mdiChevronRight"></v-icon>
@@ -27,20 +20,6 @@ const props = defineProps({
             </RouterLink>
           </div>
         </div>
-
-        <!-- <v-btn
-          :href="props.link"
-          class="d-inline-flex align-center font-weight-medium mt-3"
-          variant="tonal"
-          color="secondary"
-          rounded="md"
-          target="_"
-        >
-          <svg class="pc-icon mr-2" style="width: 16px; height: 16px">
-            <use xlink:href="/assets/svg/sprite.svg#custom-link1"></use>
-          </svg>
-          Reference
-        </v-btn> -->
       </v-col>
     </v-row>
   </v-card>

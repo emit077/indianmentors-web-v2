@@ -143,7 +143,6 @@ onMounted(async () => {
 
 <template>
     <div>
-        <!-- <v-label v-if="label" class="mb-1 text-body-2">{{ label }}</v-label> -->
         <v-text-field :model-value="modelValue" :placeholder="placeholder" :rules="fieldRules" :aria-label="label"
             density="comfortable" :required="required" hide-details variant="outlined" color="primary" type="tel"
             inputmode="numeric" :maxlength="mobileMaxLength" autocomplete="tel"

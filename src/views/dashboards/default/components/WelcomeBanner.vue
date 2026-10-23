@@ -11,9 +11,9 @@ import Banner from '@/assets/images/analytics/welcome-banner.png';
           <div class="pb-md-8 pt-md-7 pt-5 pb-6">
             <h2 class="text-sm-h2 text-h3">Welcome to Indian Mentors</h2>
             <p class="text-h6 mb-7">
-              The Brand new User Interface with power of Material-UI Components. Explore the Endless possibilities with Indian Mentors.
+              The Brand new User Interface with power of Material-UI Components. Explore the Endless possibilities with
+              Indian Mentors.
             </p>
-            <!-- <v-btn color="white" variant="outlined" rounded="md">Exclusive on Themeforest</v-btn> -->
           </div>
         </v-col>
         <v-col cols="12" xl="6" md="5" class="d-md-block d-none">
@@ -29,6 +29,7 @@ import Banner from '@/assets/images/analytics/welcome-banner.png';
 .welcomeBanner {
   background: rgb(var(--v-theme-darkprimary));
   position: relative;
+
   &::after {
     content: '';
     background-image: url(@/assets/images/analytics/img-dropbox-bg.svg);

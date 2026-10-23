@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { addressTypeLabels } from '@/utils/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -173,7 +174,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.addressType"
-                :items="['Permanent', 'Current', 'Hostel']"
+                :items="addressTypeLabels"
                 label="Address Type"
                 variant="outlined"
                 density="comfortable"

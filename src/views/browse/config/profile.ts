@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/auth';
+import { basicGenderOptions, formAddressTypes, learningModeOptions } from '@/utils/choice';
 import $keys from '@/utils/keys';
 const authStore = useAuthStore();
 const user = authStore.getUser();
@@ -63,11 +64,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'Dropdown',
             cols: 4,
             editable: true,
-            dropdownOptions: [
-              { value: 'male', label: 'Male' },
-              { value: 'female', label: 'Female' },
-              { value: 'other', label: 'Other' }
-            ]
+            dropdownOptions: basicGenderOptions
           },
           {
             data: 'class_name',
@@ -104,11 +101,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'Dropdown',
             cols: 4,
             editable: true,
-            dropdownOptions: [
-              { value: 'online', label: 'Online' },
-              { value: 'offline', label: 'Offline' },
-              { value: 'hybrid', label: 'Hybrid' }
-            ]
+            dropdownOptions: learningModeOptions
           },
           {
             data: 'course_name',
@@ -249,10 +242,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'Dropdown',
             cols: 4,
             editable: true,
-            dropdownOptions: [
-              { value: 'Permanent', label: 'Permanent' },
-              { value: 'Temporary', label: 'Temporary' }
-            ],
+            dropdownOptions: formAddressTypes,
             defaultValue: 'Permanent'
           },
           {
@@ -555,11 +545,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'Dropdown',
             cols: 4,
             editable: true,
-            dropdownOptions: [
-              { value: 'male', label: 'Male' },
-              { value: 'female', label: 'Female' },
-              { value: 'other', label: 'Other' }
-            ]
+            dropdownOptions: basicGenderOptions
           },
           {
             data: 'class_name',
@@ -596,11 +582,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'Dropdown',
             cols: 4,
             editable: true,
-            dropdownOptions: [
-              { value: 'online', label: 'Online' },
-              { value: 'offline', label: 'Offline' },
-              { value: 'hybrid', label: 'Hybrid' }
-            ]
+            dropdownOptions: learningModeOptions
           },
           {
             data: 'course_name',
@@ -741,10 +723,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'Dropdown',
             cols: 4,
             editable: true,
-            dropdownOptions: [
-              { value: 'Permanent', label: 'Permanent' },
-              { value: 'Temporary', label: 'Temporary' }
-            ],
+            dropdownOptions: formAddressTypes,
             defaultValue: 'Permanent'
           },
           {

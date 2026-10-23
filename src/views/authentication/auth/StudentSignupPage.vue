@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { mdiAccountSearchOutline, mdiCalendarCheckOutline, mdiChartTimelineVariant, mdiSchoolOutline } from '@mdi/js';
+import { mdiAccountSearchOutline, mdiCalendarCheckOutline, mdiChartTimelineVariant } from '@mdi/js';
 import Logo from '@/layouts/admin/logo/LogoMain.vue';
 import studentSignupImage from '@/assets/images/auth/student-signup.png';
 import StudentSignupForm from '../authForms/StudentSignupForm.vue';
@@ -48,13 +48,6 @@ function handleBack() {
       <div class="round-1"></div>
       <div class="round-2"></div>
     </div>
-
-    <!-- <header class="signup-hero d-md-none text-center text-white w-100 px-6 pt-8">
-      <img src="@/assets/images/auth/singup-logo.png" alt="Student Signup" class=" object-fit-cover" height="80">
-      <v-avatar color="white" size="56" rounded="lg" class="mb-4">
-        <v-icon color="primary" size="32" :icon="mdiSchoolOutline" />
-      </v-avatar>
-    </header> -->
 
     <v-col cols="12" class="d-flex align-start align-md-center pa-0 ">
       <v-container fluid class="pa-0">

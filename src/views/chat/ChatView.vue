@@ -68,9 +68,6 @@
 
 
                 </v-list-item-title>
-                <!-- <v-list-item-subtitle v-if="conversation.last_message">
-                  {{ conversation.last_message.content }}
-                </v-list-item-subtitle> -->
 
                 <template v-slot:append>
                   <div class="d-flex flex-column align-end ">

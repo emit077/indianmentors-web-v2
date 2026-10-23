@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { interactionLanguages, syllabusCoverage, syllabusTypes, streamLabels, yesNo } from '@/utils/choice';
 import { ref, computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -117,7 +118,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="mediumOfInstruction"
-                :items="['English', 'Hindi', 'Regional', 'Other']"
+                :items="interactionLanguages"
                 label="Medium of Meeting and Interaction *"
                 variant="outlined"
                 density="comfortable"
@@ -127,7 +128,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="syllabusCoverage"
-                :items="['Full Syllabus', 'Subject-Specific', 'Exam-Oriented']"
+                :items="syllabusCoverage"
                 label="Syllabus Coverage *"
                 variant="outlined"
                 density="comfortable"
@@ -137,7 +138,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="syllabusType"
-                :items="['Annual', 'Semester', 'Trimester']"
+                :items="syllabusTypes"
                 label="Syllabus Type *"
                 variant="outlined"
                 density="comfortable"
@@ -147,7 +148,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6" v-if="showAcademicStream">
               <v-select
                 v-model="values.academicStream"
-                :items="['Science', 'Commerce', 'Arts', 'General']"
+                :items="streamLabels"
                 label="Academic Stream"
                 variant="outlined"
                 density="comfortable"
@@ -186,7 +187,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.previousTuition"
-                :items="['Yes', 'No']"
+                :items="yesNo"
                 label="Previous Tuition/Coaching Experience"
                 variant="outlined"
                 density="comfortable"

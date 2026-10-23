@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tutorGenders, religions, tutorAges, tutorTypes, qualifications, experiences, tutorLanguages, teachingStyles } from '@/utils/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 
@@ -92,7 +93,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.genderPreference"
-                :items="['Male', 'Female', 'No Preference']"
+                :items="tutorGenders"
                 label="Gender Preference"
                 variant="outlined"
                 density="comfortable"
@@ -101,7 +102,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.religionPreference"
-                :items="['Hindu', 'Muslim', 'Sikh', 'Christian', 'Jain', 'Buddhist', 'No Preference']"
+                :items="religions"
                 label="Religion Preference (Optional)"
                 variant="outlined"
                 density="comfortable"
@@ -110,7 +111,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.agePreference"
-                :items="['Young (20–30)', 'Experienced (30–45)', 'Senior (45+)', 'No Preference']"
+                :items="tutorAges"
                 label="Age Preference"
                 variant="outlined"
                 density="comfortable"
@@ -119,7 +120,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.tutorTypePreference"
-                :items="['College-going Student', 'College Completed', 'School Teacher', 'College Lecturer', 'Coaching Tutor', 'Professional Home Tutor', 'Anyone']"
+                :items="tutorTypes"
                 label="Tutor Type Preference"
                 variant="outlined"
                 density="comfortable"
@@ -128,7 +129,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.qualificationPreference"
-                :items="['Graduate', 'Post-Graduate', 'PhD', 'Professional Certification (CA, CS, JEE/NEET Faculty, etc.)']"
+                :items="qualifications"
                 label="Qualification Preference"
                 variant="outlined"
                 density="comfortable"
@@ -137,7 +138,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.experiencePreference"
-                :items="['0–2 yrs (Beginner)', '3–5 yrs (Intermediate)', '6–10 yrs (Experienced)', '10+ yrs (Expert)']"
+                :items="experiences"
                 label="Experience Preference"
                 variant="outlined"
                 density="comfortable"
@@ -146,7 +147,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.languagePreference"
-                :items="['English', 'Hindi', 'Regional', 'No Preference']"
+                :items="tutorLanguages"
                 label="Language Preference"
                 variant="outlined"
                 density="comfortable"
@@ -155,7 +156,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="values.teachingStylePreference"
-                :items="['Strict/Disciplinarian', 'Friendly/Supportive', 'Exam-Oriented', 'Concept-Oriented', 'Adaptive/Flexible', 'Anyone']"
+                :items="teachingStyles"
                 label="Teaching Style Preference"
                 variant="outlined"
                 density="comfortable"

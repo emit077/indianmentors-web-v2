@@ -1,15 +1,13 @@
 import axios, { AxiosError } from 'axios';
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import { debounce, throttle } from 'lodash';
+import { debounce } from 'lodash';
 import type { DebouncedFunc } from 'lodash';
-import { ref, watch, type Ref, type WatchSource } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import MESSAGES from '@/utils/messages';
 
 // Axios Instance Configuration
 const axiosInstance: AxiosInstance = axios.create({
-  // baseURL: 'http://127.0.0.1:8000',
-  baseURL: 'http://192.168.31.147:8000',
+  baseURL: 'http://192.168.31.147:8000/',
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json'

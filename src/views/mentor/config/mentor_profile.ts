@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/auth';
+import { formAddressTypes } from '@/utils/choice';
 import $keys from '@/utils/keys';
 
 const authStore = useAuthStore();
@@ -292,10 +293,7 @@ const mentorProfileConfig: Record<string, any> = {
             fieldType: 'Dropdown',
             cols: 4,
             editable: true,
-            dropdownOptions: [
-              { value: 'Permanent', label: 'Permanent' },
-              { value: 'Temporary', label: 'Temporary' }
-            ],
+            dropdownOptions: formAddressTypes,
             defaultValue: 'Permanent'
           },
           {

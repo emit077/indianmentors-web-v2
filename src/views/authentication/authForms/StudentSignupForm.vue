@@ -8,7 +8,6 @@ import { requiredRule } from '@/utils/rules';
 import MobileInputField from '@/components/shared/MobileInputField.vue';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';
-// import studentIllustration from '@/assets/images/auth/student-confirm.jpg';
 import studentIllustration from '@/assets/images/auth/mentor-confirm.png';
 
 const emit = defineEmits<{
@@ -64,7 +63,8 @@ async function confirmStudent() {
     const response = (await api.post(
       URLS.USER_SIGNUP,
       {
-        name: `${firstName.value.trim()} ${lastName.value.trim()}`.replace(/\s+/g, ' '),
+        first_name: firstName.value.trim(),
+        last_name: lastName.value.trim(),
         mobile: mobile.value.trim(),
         country_id: countryId.value,
         account_type: 'Student'
@@ -92,10 +92,7 @@ async function confirmStudent() {
 
 <template>
   <div class="px-2">
-    <div class=" ">
-      <!-- <div class="align-center px-3 pt-2 bg-secondary100 rounded-md   d-inline-block"> -->
-      <!-- <img src="@/assets/images/logo/im-logo-dashboard.png" alt="Indian Mentors" class="mb-2" height="40" /> -->
-      <!-- </div> -->
+    <div>
       <h3 class="my-1 text-h3">Welcome to Indian Mentors</h3>
       <p class="text-body-1 text-medium-emphasis mb-0">Create a student account and find a mentor</p>
     </div>
@@ -115,7 +112,6 @@ async function confirmStudent() {
       <v-btn class="mt-4" color="primary" :loading="loading" block variant="flat" size="large" rounded="md"
         type="submit">
         Continue
-        <!-- <v-icon :icon="mdiArrowRight" size="18" class="ml-2" /> -->
       </v-btn>
       <p class="text-caption text-medium-emphasis  mt-3 mb-0 text-center">
         By continuing, you agree to our

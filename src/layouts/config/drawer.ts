@@ -14,23 +14,6 @@ const leftDrawerConfig: Record<string, any> = {
         to: '/dashboard/'
       },
       {
-        title: 'Subscriptions',
-        icon: 'custom-flag',
-        to: '/dashboard/',
-        children: [
-          {
-            title: 'Subscriptions Plan',
-            icon: 'custom-home-trend',
-            to: '/dashboard/subscriptions/plan'
-          },
-          {
-            title: 'Subscriptions History',
-            icon: 'custom-home-trend',
-            to: '/dashboard/subscriptions/history'
-          }
-        ]
-      },
-      {
         title: 'Students',
         icon: 'custom-user-1',
         to: '/students'
@@ -46,9 +29,9 @@ const leftDrawerConfig: Record<string, any> = {
         to: '/browse/tutors'
       },
       {
-        title: 'Teams',
-        icon: 'custom-user-add',
-        to: '/dashboard/teams'
+        title: 'Classes',
+        icon: 'custom-calendar-check',
+        to: '/sessions/list'
       },
       {
         title: 'Payments',
@@ -68,19 +51,26 @@ const leftDrawerConfig: Record<string, any> = {
         ]
       },
       {
-        title: 'Payouts',
-        icon: 'custom-wallet',
-        to: '/dashboard/payouts'
+        title: 'Team',
+        icon: 'custom-inr-square',
+        to: '/dashboard/payments/transactions',
+        children: [
+          {
+            title: 'Counsellors & Coordinators',
+            icon: 'custom-inr-square',
+            to: '/dashboard/counsellors/details'
+          },
+          {
+            title: 'Scheduled Payments',
+            icon: 'custom-calendar-check',
+            to: '/dashboard/payments/scheduled'
+          }
+        ]
       },
       {
         title: 'Chat',
         icon: 'custom-chat',
         to: '/chat'
-      },
-      {
-        title: 'Support',
-        icon: 'custom-support',
-        to: '/dashboard/support'
       },
       { header: 'Utilities' },
       {
@@ -155,11 +145,6 @@ const leftDrawerConfig: Record<string, any> = {
             title: 'Subscriptions Plan',
             icon: 'custom-home-trend',
             to: '/subscription/browse'
-          },
-          {
-            title: 'Subscriptions History',
-            icon: 'custom-home-trend',
-            to: '/dashboard/subscriptions/history'
           }
         ]
       },
@@ -191,20 +176,11 @@ const leftDrawerConfig: Record<string, any> = {
           }
         ]
       },
-      {
-        title: 'Messages',
-        icon: 'custom-message-note',
-        to: '/dashboard/messages'
-      },
+
       {
         title: 'Chat',
         icon: 'custom-chat',
         to: '/chat'
-      },
-      {
-        title: 'Support',
-        icon: 'custom-support',
-        to: '/dashboard/support'
       },
       { header: 'Utilities' },
       {
