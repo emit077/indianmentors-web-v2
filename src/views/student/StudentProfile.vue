@@ -7,13 +7,28 @@ import { decrypt } from '@/utils/helpers/crypto';
 import ProfileWorkspace from '@/components/profile/ProfileWorkspace.vue';
 import ProfileAreaPanel from '@/components/profile/ProfileAreaPanel.vue';
 import ProfileSectionBody from '@/components/profile/ProfileSectionBody.vue';
-import ProfileRecordDialog from './components/ProfileRecordDialog.vue';
-import ProfileSectionDialog from './components/ProfileSectionDialog.vue';
-import StudentIdentityPanel from './components/StudentIdentityPanel.vue';
+import ProfileSectionDialog from '@/components/profile/ProfileSectionDialog.vue';
+import StudentIdentityPanel, { type StudentQuickAction } from './components/StudentIdentityPanel.vue';
+import ScheduleFormDialog from '@/views/workspace/schedule/ScheduleFormDialog.vue';
+import { scheduleForms, type ScheduleFormConfig } from '@/views/workspace/schedule/forms';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import pageConfig from './config/student_profile';
-import { normalizeStudentProfile, profileSections, type AddressView, type DocumentView, type GuardianView, type ProfileSection } from './config/profile_fields';
+import {
+  collectionBody,
+  normalizeStudentProfile,
+  profileSections,
+  sectionBody,
+  withOptionChoices,
+  type ProfileRecord,
+  type ProfileSection,
+  type StudentProfileBody
+} from './config/profile_fields';
+import type { ChoiceMap } from '@/utils/choice';
+import type { MasterOptionKey } from '@/components/profile/profileFields';
+import { valuesFromRecord } from '@/components/profile/profileFields';
+import { useAuthStore } from '@/stores/auth';
+import $keys from '@/utils/keys';
 import { mdiAccountOutline, mdiArrowLeft, mdiCalendarBlankOutline, mdiCogOutline, mdiCreditCardOutline, mdiPencilOutline, mdiPlus } from '@mdi/js';
 
 const route = useRoute();
@@ -35,64 +50,158 @@ const workspaceTabs = [
   { value: 'setting', title: 'Setting', icon: mdiCogOutline }
 ] as const;
 
-const studentData = ref<Record<string, any>>({});
+const authStore = useAuthStore();
+const isStudentAccount = computed(() => authStore.getUser()?.account_type === $keys.ACCOUNT_STUDENT);
+
+const activeAction = ref<StudentQuickAction | null>(null);
+const scheduleForm = ref<ScheduleFormConfig | null>(null);
+const scheduleOpen = ref(false);
+const scheduleInitial = ref<Record<string, string>>({});
+const scheduleLabels = ref<Record<string, string>>({});
+
+const scheduleFormKey: Record<string, string> = {
+  counselling: 'counsellings',
+  'virtual-interaction': 'virtual-interactions',
+  demo: 'demos'
+};
+
+const openStudentAction = (action: StudentQuickAction) => {
+  const form = scheduleForms[scheduleFormKey[action.key] || ''];
+  if (form) {
+    scheduleForm.value = form;
+    scheduleInitial.value = { student: String(studentData.value.id || '') };
+    scheduleLabels.value = { student: String(profileView.value.values.display_name || '') };
+    scheduleOpen.value = true;
+    return;
+  }
+  activeAction.value = action;
+};
+
+const onScheduleSaved = (text: string) => {
+  showNotice(text, 'success');
+};
+const studentData = ref<ProfileRecord>({});
+const profileExists = ref(false);
+const pendingPhoto = ref('');
+const masterOptions = ref<Record<MasterOptionKey, ChoiceMap>>({ classes: {}, subjects: {} });
 const saving = ref(false);
 const noticeOpen = ref(false);
 const notice = ref('');
 const noticeType = ref<'success' | 'error'>('success');
-const sectionDialog = ref(false);
-const editingSection = ref<ProfileSection | null>(null);
-const recordDialog = ref(false);
-const recordKind = ref<'address' | 'guardian' | 'document'>('address');
-const recordMode = ref<'add' | 'edit'>('add');
-const recordSection = ref<ProfileSection | null>(null);
-const recordIndex = ref<number | null>(null);
-const recordDraft = ref<AddressView | GuardianView | DocumentView | null>(null);
+const editorOpen = ref(false);
+const editorMode = ref<'add' | 'edit'>('edit');
+const editorSection = ref<ProfileSection | null>(null);
+const editorValues = ref<Record<string, unknown>>({});
+const editorIndex = ref<number | null>(null);
 const deleteTarget = ref<{ section: ProfileSection; index: number } | null>(null);
 const activeWorkspace = ref<(typeof workspaceTabs)[number]['value']>('profile');
 const activeSection = ref(profileSections[0]?.sectionKey ?? '');
 const profileView = computed(() => normalizeStudentProfile(studentData.value));
+const optionMaps = computed<Record<MasterOptionKey, ChoiceMap>>(() => ({
+  classes: { ...profileView.value.optionLabels.classes, ...masterOptions.value.classes },
+  subjects: { ...profileView.value.optionLabels.subjects, ...masterOptions.value.subjects }
+}));
+const sections = computed(() => withOptionChoices(profileSections, optionMaps.value));
 const sectionLinks = computed(() =>
-  profileSections.map((section) => ({ key: section.sectionKey, title: section.navTitle }))
+  sections.value.map((section) => ({ key: section.sectionKey, title: section.navTitle }))
 );
 const sectionValues = computed(() => {
   const values: Record<string, unknown> = {
     addresses: profileView.value.addresses,
     guardians: profileView.value.guardians,
-    documents: profileView.value.documents
+    subject_requirements: profileView.value.subjectRequirements,
+    preferred_time_slots: profileView.value.preferredTimeSlots
   };
-  for (const section of profileSections) {
+  for (const section of sections.value) {
     if (section.layout === 'fields') values[section.sectionKey] = profileView.value.values;
   }
   return values;
 });
 
-const fetchStudentProfile = async () => {
+const apiMessage = (err: unknown, fallback: string) => {
+  const failure = err as {
+    message?: string;
+    response?: { data?: { message?: string; detail?: string; errors?: Record<string, unknown> } };
+  };
+  const data = failure.response?.data;
+  const errors = data?.errors;
+  if (errors && typeof errors === 'object') {
+    const first = Object.values(errors)[0];
+    if (typeof first === 'string') return first;
+    if (Array.isArray(first) && first.length) return String(first[0]);
+  }
+  if (data && typeof data === 'object') {
+    const fieldError = Object.values(data).find((value) => Array.isArray(value) || typeof value === 'string');
+    if (typeof fieldError === 'string' && fieldError !== data.message) return fieldError;
+    if (Array.isArray(fieldError) && fieldError.length) return String(fieldError[0]);
+  }
+  return data?.message || data?.detail || failure.message || fallback;
+};
+
+const choiceMapFrom = (rows: unknown, labelFor: (row: ProfileRecord) => string): ChoiceMap => {
+  const map: ChoiceMap = {};
+  if (!Array.isArray(rows)) return map;
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') continue;
+    const record = row as ProfileRecord;
+    if (record.id == null) continue;
+    const label = labelFor(record);
+    if (label) map[String(record.id)] = label;
+  }
+  return map;
+};
+
+const loadMasterOptions = async () => {
+  const [classes, subjects] = await Promise.allSettled([
+    api.get<ProfileRecord[]>(URLS.MASTER_CLASSES),
+    api.get<ProfileRecord[]>(URLS.MASTER_SUBJECTS)
+  ]);
+  masterOptions.value = {
+    classes:
+      classes.status === 'fulfilled'
+        ? choiceMapFrom(classes.value, (row) => {
+            const className = String(row.class_name || '');
+            const grade = String(row.grade_name || '');
+            return grade && grade !== className ? `${grade} · ${className}` : className;
+          })
+        : {},
+    subjects:
+      subjects.status === 'fulfilled'
+        ? choiceMapFrom(subjects.value, (row) => String(row.subject_name || ''))
+        : {}
+  };
+};
+
+const fetchStudentProfile = async (quiet = false) => {
   if (!studentId.value) {
     error.value = 'Student ID is required';
     return;
   }
 
-  loading.value = true;
+  if (!quiet) loading.value = true;
   error.value = null;
 
   try {
-    const response = await api.get<Record<string, any>>(URLS.STUDENT_PROFILE, {
+    const response = await api.get<ProfileRecord>(URLS.STUDENT_PROFILE, {
       params: { student_table_id: studentId.value }
     });
     if (response && typeof response === 'object' && !('config' in response)) {
       studentData.value = response;
+      profileExists.value = true;
+      pendingPhoto.value = '';
     }
   } catch (err: unknown) {
-    console.error('Error fetching student profile:', err);
-    const failure = err as { message?: string; response?: { status?: number } };
-    error.value = failure.message || 'Failed to load student profile';
-
-    if (failure.response?.status === 404) {
-      setTimeout(() => {
-        router.push({ name: 'StudentList' });
-      }, 2000);
+    const failure = err as { response?: { status?: number; data?: { message?: string } } };
+    const missing = failure.response?.status === 404 || /not found/i.test(failure.response?.data?.message || '');
+    if (quiet) return;
+    if (missing && isStudentAccount.value) {
+      profileExists.value = false;
+      studentData.value = {};
+      error.value = null;
+      return;
     }
+    console.error('Error fetching student profile:', err);
+    error.value = apiMessage(err, 'Failed to load student profile');
   } finally {
     loading.value = false;
   }
@@ -104,139 +213,119 @@ const showNotice = (message: string, type: 'success' | 'error') => {
   noticeOpen.value = true;
 };
 
-const applyFieldPatch = (data: Record<string, any>, patch: Record<string, unknown>, sectionKey?: string) => {
-  const stored: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(patch)) {
-    if (key === 'tutor_learning_mode') stored.learning_mode = value;
-    else if (key === 'tutor_backup_required') stored.backup_tutor_required = value;
-    else stored[key] = value;
+const savePhoto = (photo: string) => {
+  if (!profileExists.value) {
+    pendingPhoto.value = photo;
+    studentData.value = { ...studentData.value, profile_picture: photo };
+    showNotice('Photo added. Save personal details to create the profile.', 'success');
+    return;
   }
-  const next = { ...data, ...stored };
-  const buckets =
-    sectionKey === 'academic_details'
-      ? ['academic', 'academic_details']
-      : sectionKey === 'tutoring_preferences'
-        ? ['tutoring_preference', 'tutoring_preferences']
-        : sectionKey === 'tutor_preferences'
-          ? ['tutor_preference', 'tutor_preferences']
-          : [];
-  if (buckets.length) {
-    const name = buckets.find((item) => next[item] && typeof next[item] === 'object' && !Array.isArray(next[item])) || buckets[0];
-    const current = next[name] && typeof next[name] === 'object' && !Array.isArray(next[name]) ? next[name] : {};
-    next[name] = { ...current, ...stored };
-  }
-  return next;
+  void persist({ student: { profile_picture: photo } });
 };
 
-const persist = async (patch: Record<string, unknown>, sectionKey?: string) => {
-  const previous = studentData.value;
-  studentData.value = applyFieldPatch(previous, patch, sectionKey);
+const persist = async (body: StudentProfileBody) => {
+  const creating = !profileExists.value;
   saving.value = true;
   try {
-    await api.post(URLS.STUDENT_PROFILE_UPDATE, { student_table_id: studentId.value, ...patch });
-    showNotice('Profile updated', 'success');
+    if (creating) {
+      if (!isStudentAccount.value) {
+        showNotice('This student does not have a profile yet.', 'error');
+        return false;
+      }
+      await api.post(URLS.STUDENT_PROFILE_CREATE, body);
+      profileExists.value = true;
+      pendingPhoto.value = '';
+    } else {
+      await api.patch(URLS.STUDENT_PROFILE_UPDATE, body, {
+        params: { student_table_id: studentId.value }
+      });
+    }
+    await fetchStudentProfile(true);
+    showNotice(creating ? 'Profile created' : 'Profile saved', 'success');
     return true;
   } catch (err: unknown) {
-    studentData.value = previous;
-    const failure = err as { message?: string };
-    showNotice(failure.message || 'Could not update the profile', 'error');
+    showNotice(apiMessage(err, 'Could not save the profile'), 'error');
     return false;
   } finally {
     saving.value = false;
   }
 };
 
-const openSectionEdit = (section: ProfileSection) => {
-  editingSection.value = section;
-  sectionDialog.value = true;
+const collectionOf = (section: ProfileSection) => {
+  if (section.sectionKey === 'addresses') return profileView.value.addresses;
+  if (section.sectionKey === 'guardians') return profileView.value.guardians;
+  if (section.sectionKey === 'subject_requirements') return profileView.value.subjectRequirements;
+  if (section.sectionKey === 'preferred_time_slots') return profileView.value.preferredTimeSlots;
+  return null;
 };
 
-const saveSection = async (values: Record<string, unknown>) => {
-  if (!editingSection.value) return;
-  const patch: Record<string, unknown> = {};
-  for (const field of editingSection.value.fields) patch[field.key] = values[field.key];
-  if (await persist(patch, editingSection.value.sectionKey)) sectionDialog.value = false;
+const recordFor = (section: ProfileSection, index: number | null) => {
+  const records = collectionOf(section);
+  if (!records) return profileView.value.values;
+  if (index === null) return null;
+  return records[index] || null;
 };
 
-const collectionKind = (section: ProfileSection) => {
-  if (section.layout === 'guardians') return 'guardian' as const;
-  if (section.layout === 'documents') return 'document' as const;
-  return 'address' as const;
+const openEditor = (section: ProfileSection, index: number | null = null) => {
+  editorSection.value = section;
+  editorIndex.value = index;
+  editorMode.value = section.layout === 'fields' || index !== null ? 'edit' : 'add';
+  editorValues.value = valuesFromRecord(section.fields, recordFor(section, index));
+  editorOpen.value = true;
 };
 
-const openRecord = (section: ProfileSection, index: number | null) => {
-  recordSection.value = section;
-  recordKind.value = collectionKind(section);
-  recordMode.value = index === null ? 'add' : 'edit';
-  recordIndex.value = index;
-  if (index === null) recordDraft.value = null;
-  else if (section.layout === 'addresses') recordDraft.value = profileView.value.addresses[index];
-  else if (section.layout === 'guardians') recordDraft.value = profileView.value.guardians[index];
-  else recordDraft.value = profileView.value.documents[index];
-  recordDialog.value = true;
-};
-
-const addressPayload = (address: AddressView) => ({
-  address_type: address.addressType,
-  country: address.country,
-  state: address.state,
-  city: address.city,
-  locality: address.locality,
-  street_address: address.streetAddress,
-  pincode: address.pincode,
-  landmark: address.landmark,
-  is_primary: address.isPrimary,
-  can_travel_to_tutor: address.canTravelToTutor,
-  commute_notes: address.commuteNotes
-});
-
-const guardianPayload = (guardian: GuardianView) => ({
-  name: guardian.name,
-  relationship: guardian.relationship,
-  mobile_number: guardian.mobileNumber,
-  whatsapp_number: guardian.whatsappNumber,
-  alternate_contact_number: guardian.alternateContactNumber,
-  email: guardian.email,
-  profession: guardian.profession,
-  job_type: guardian.jobType,
-  designation: guardian.designation,
-  annual_income_range: guardian.annualIncomeRange,
-  is_primary_contact: guardian.isPrimaryContact,
-  roles: guardian.roles
-});
-
-const documentPayload = (document: DocumentView) => ({
-  document_type: document.documentType,
-  file: document.file,
-  description: document.description,
-  uploaded_at: document.uploadedAt
-});
-
-const saveRecord = async (record: AddressView | GuardianView | DocumentView) => {
-  const section = recordSection.value;
+const saveEditor = async (values: ProfileRecord) => {
+  const section = editorSection.value;
   if (!section) return;
-  const index = recordIndex.value;
-  let patch: Record<string, unknown> = {};
-  if (section.layout === 'addresses') {
-    const list = profileView.value.addresses.map(addressPayload);
-    const payload = addressPayload(record as AddressView);
-    if (recordMode.value === 'add') list.push(payload);
-    else if (index !== null) list.splice(index, 1, payload);
-    patch = { addresses: list };
-  } else if (section.layout === 'guardians') {
-    const list = profileView.value.guardians.map(guardianPayload);
-    const payload = guardianPayload(record as GuardianView);
-    if (recordMode.value === 'add') list.push(payload);
-    else if (index !== null) list.splice(index, 1, payload);
-    patch = { guardians: list };
-  } else {
-    const list = profileView.value.documents.map(documentPayload);
-    const payload = documentPayload(record as DocumentView);
-    if (recordMode.value === 'add') list.push(payload);
-    else if (index !== null) list.splice(index, 1, payload);
-    patch = { documents: list };
+  const records = collectionOf(section);
+  if (!profileExists.value && section.sectionKey !== 'student') {
+    showNotice('Save personal details and a profile photo before the other sections.', 'error');
+    return;
   }
-  if (await persist(patch)) recordDialog.value = false;
+  if (!records) {
+    const body = sectionBody(section, values);
+    if (!profileExists.value) {
+      if (!pendingPhoto.value.startsWith('data:image')) {
+        showNotice('Add a profile photo before creating the profile.', 'error');
+        return;
+      }
+      body.student = { ...(body.student || {}), profile_picture: pendingPhoto.value };
+    }
+    if (await persist(body)) editorOpen.value = false;
+    return;
+  }
+
+  const next = records.map((record) => ({ ...record }));
+  if (editorMode.value === 'add') next.push(values);
+  else if (editorIndex.value !== null) next.splice(editorIndex.value, 1, values);
+
+  if (section.sectionKey === 'subject_requirements') {
+    const subjectId = String(values.subject || '');
+    const duplicate = next.filter((row) => String(row.subject || '') === subjectId).length > 1;
+    if (subjectId && duplicate) {
+      showNotice('This subject is already on the profile.', 'error');
+      return;
+    }
+  }
+  if (section.sectionKey === 'preferred_time_slots') {
+    const clock = (value: unknown) => {
+      const match = String(value ?? '').trim().match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+      return match ? `${match[1]}:${match[2]}:${match[3] || '00'}` : '';
+    };
+    const start = clock(values.start_time);
+    const end = clock(values.end_time);
+    if (start && end && end <= start) {
+      showNotice('End time must be after start time.', 'error');
+      return;
+    }
+  }
+  if (section.sectionKey === 'addresses' && values.is_primary_service_location === true) {
+    const primaryIndex = editorMode.value === 'add' ? next.length - 1 : editorIndex.value;
+    next.forEach((row, index) => {
+      row.is_primary_service_location = index === primaryIndex;
+    });
+  }
+  if (await persist(collectionBody(section, next))) editorOpen.value = false;
 };
 
 const confirmDelete = (section: ProfileSection, index: number) => {
@@ -246,20 +335,20 @@ const confirmDelete = (section: ProfileSection, index: number) => {
 const removeRecord = async () => {
   const target = deleteTarget.value;
   if (!target) return;
-  let patch: Record<string, unknown> = {};
-  if (target.section.layout === 'addresses') {
-    patch = { addresses: profileView.value.addresses.map(addressPayload).filter((_, index) => index !== target.index) };
-  } else if (target.section.layout === 'guardians') {
-    patch = { guardians: profileView.value.guardians.map(guardianPayload).filter((_, index) => index !== target.index) };
-  } else {
-    patch = { documents: profileView.value.documents.map(documentPayload).filter((_, index) => index !== target.index) };
+  if (!profileExists.value) {
+    showNotice('Save personal details and a profile photo before the other sections.', 'error');
+    return;
   }
-  if (await persist(patch)) deleteTarget.value = null;
+  const records = collectionOf(target.section);
+  if (!records) return;
+  const next = records.filter((_, index) => index !== target.index);
+  if (await persist(collectionBody(target.section, next))) deleteTarget.value = null;
 };
 
 onMounted(() => {
+  void loadMasterOptions();
   if (studentId.value) {
-    fetchStudentProfile();
+    void fetchStudentProfile();
   } else {
     error.value = 'Student ID is required';
   }
@@ -274,21 +363,42 @@ onMounted(() => {
       <ComponentTitle :config="pageConfig.pageHeaderConfig" />
     </template>
     <template #identity>
-      <StudentIdentityPanel :profile="profileView" />
+      <StudentIdentityPanel :profile="profileView" @change="savePhoto" @action="openStudentAction" />
     </template>
     <template #profile>
-      <v-card v-for="section in profileSections" :id="section.sectionKey" :key="section.sectionKey"
+      <v-alert v-if="!profileExists && !loading && !error" type="info" variant="tonal" class="mb-4" rounded="md">
+        Name, mobile, email, and country come from signup. Add a profile photo, then save personal details to create
+        the profile.
+      </v-alert>
+      <template v-for="section in sections" :key="section.sectionKey">
+        <ProfileSectionBody :section="section" :values="sectionValues" @edit="openEditor(section, $event)"
+          @remove="confirmDelete(section, $event)">
+          <template #card-actions>
+            <v-btn v-if="section.layout === 'fields'" variant="flat" color="primary" size="small"
+              class="text-none font-weight-medium" :disabled="saving" @click="openEditor(section)">
+              <v-icon :icon="mdiPencilOutline" start />
+              Edit
+            </v-btn>
+            <v-btn v-else variant="flat" color="primary" size="small" class="text-none font-weight-medium"
+              :disabled="saving" @click="openEditor(section, null)">
+              <v-icon :icon="mdiPlus" start />
+              Add
+            </v-btn>
+          </template>
+        </ProfileSectionBody>
+      </template>
+      <!-- <v-card v-for="section in profileSections" :id="section.sectionKey" :key="section.sectionKey"
         class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
         <v-card-item class="px-4 px-md-5 py-3">
           <div class="d-flex align-center justify-space-between ga-3">
             <div class="text-h5 font-weight-medium">{{ section.title }}</div>
             <v-btn v-if="section.layout === 'fields'" variant="text" color="primary" class="text-none"
-              :disabled="saving" @click="openSectionEdit(section)">
+              :disabled="saving" @click="openEditor(section)">
               <v-icon :icon="mdiPencilOutline" start />
               Edit
             </v-btn>
             <v-btn v-else variant="text" color="primary" class="text-none" :disabled="saving"
-              @click="openRecord(section, null)">
+              @click="openEditor(section, null)">
               <v-icon :icon="mdiPlus" start />
               Add
             </v-btn>
@@ -296,16 +406,9 @@ onMounted(() => {
         </v-card-item>
         <v-divider />
         <v-card-text class="pa-4 pa-md-5">
-          <ProfileSectionBody :section="section" :values="sectionValues" @edit="openRecord(section, $event)"
-            @remove="confirmDelete(section, $event)">
-            <template #address_type="{ field, value }">
-              <v-chip color="primary" variant="flat" rounded="sm" class="mt-n12 font-weight-bold" size="small">
-                {{ value.addressType }}
-              </v-chip>
-            </template>
-          </ProfileSectionBody>
+
         </v-card-text>
-      </v-card>
+      </v-card> -->
     </template>
     <template #panel>
       <ProfileAreaPanel v-if="activeWorkspace === 'session'" title="Session"
@@ -316,10 +419,8 @@ onMounted(() => {
     </template>
   </ProfileWorkspace>
 
-  <ProfileSectionDialog v-model="sectionDialog" :section="editingSection" :values="profileView.values" :saving="saving"
-    @save="saveSection" />
-  <ProfileRecordDialog v-model="recordDialog" :kind="recordKind" :mode="recordMode" :record="recordDraft"
-    :saving="saving" @save="saveRecord" />
+  <ProfileSectionDialog v-model="editorOpen" :title="editorSection?.title" :fields="editorSection?.fields || []"
+    :values="editorValues" :mode="editorMode" :saving="saving" @save="saveEditor" />
   <v-dialog :model-value="Boolean(deleteTarget)" max-width="420"
     @update:model-value="deleteTarget = $event ? deleteTarget : null">
     <v-card rounded="md">
@@ -332,5 +433,18 @@ onMounted(() => {
       </v-card-actions>
     </v-card>
   </v-dialog>
+  <v-dialog :model-value="Boolean(activeAction)" max-width="480"
+    @update:model-value="activeAction = $event ? activeAction : null">
+    <v-card v-if="activeAction" rounded="md">
+      <v-card-title class="text-h6 pa-4">{{ activeAction.label }}</v-card-title>
+      <v-card-text class="text-body-2">{{ activeAction.message }}</v-card-text>
+      <v-card-actions class="pa-4">
+        <v-spacer />
+        <v-btn variant="text" class="text-none" @click="activeAction = null">Close</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+  <ScheduleFormDialog v-model="scheduleOpen" :config="scheduleForm" :initial-values="scheduleInitial"
+    :labels="scheduleLabels" @saved="onScheduleSaved" />
   <AuthSnackbar v-model="noticeOpen" :message="notice" :type="noticeType" />
 </template>

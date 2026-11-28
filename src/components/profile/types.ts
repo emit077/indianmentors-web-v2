@@ -1,5 +1,5 @@
 /**
- * Shared types for the profile shell used by StudentProfile.
+ * Shared types for the profile shell used by student, tutor, and counsellor profiles.
  *
  * ProfileTab — a workspace tab such as Profile, Session, Subscription, or Setting.
  * ProfileSectionLink — one entry in the section bar (Basic, Academic, Address, and so on).
@@ -29,4 +29,5 @@ export interface ProfileQuickInfo {
   value: string;
   status?: boolean;
   active?: boolean;
+  color?: string;
 }

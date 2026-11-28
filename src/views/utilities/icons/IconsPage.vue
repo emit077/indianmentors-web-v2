@@ -138,6 +138,7 @@ const allIcons = ref([
   { id: 'custom-bag', name: 'Bag', category: 'objects' },
   { id: 'custom-note-1', name: 'Note', category: 'files' },
   { id: 'custom-video-play', name: 'Video Play', category: 'media' },
+  { id: 'custom-video-interaction', name: 'Virtual interaction', category: 'media' },
   { id: 'custom-image', name: 'Image', category: 'media' },
   { id: 'custom-folder-open', name: 'Folder', category: 'files' },
   { id: 'custom-user-add', name: 'User Add', category: 'users' },

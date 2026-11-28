@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
+import ProfileSectionDialog from '@/components/profile/ProfileSectionDialog.vue';
+import type { ProfileField as FormField } from '@/components/profile/profileFields';
 import CommonHelpers from '@/utils/helpers/helper-functions';
 import CounsellorDocuments from './components/CounsellorDocuments.vue';
 import CounsellorIdentityPanel from './components/CounsellorIdentityPanel.vue';
@@ -16,7 +18,7 @@ import {
   statusColor,
   type ProfileField
 } from './config/counsellor_profile';
-import { mdiAccountOutline, mdiCalendarCheckOutline, mdiCashMultiple, mdiCogOutline } from '@mdi/js';
+import { mdiAccountOutline, mdiCalendarCheckOutline, mdiCashMultiple, mdiCogOutline, mdiPencilOutline, mdiPlus } from '@mdi/js';
 
 const workspaceTabs = [
   { value: 'profile', title: 'Profile', icon: mdiAccountOutline },
@@ -25,10 +27,103 @@ const workspaceTabs = [
   { value: 'settings', title: 'Settings', icon: mdiCogOutline }
 ] as const;
 
-const profile = dummyCounsellor;
-const personal = personalFields(profile);
-const employment = employmentFields(profile);
-const bank = bankFields(profile);
+const profile = ref({ ...dummyCounsellor, bank: { ...dummyCounsellor.bank } });
+const savePhoto = (picture: string) => {
+  profile.value = { ...profile.value, picture };
+};
+const personal = computed(() => personalFields(profile.value));
+const employment = computed(() => employmentFields(profile.value));
+const bank = computed(() => bankFields(profile.value));
+const editorOpen = ref(false);
+const editorTitle = ref('');
+const editorFields = ref<FormField[]>([]);
+const editorValues = ref<Record<string, unknown>>({});
+const editorKind = ref<'personal' | 'employment' | 'bank' | 'address'>('personal');
+const editorIndex = ref<number | null>(null);
+
+const toFormFields = (items: ReturnType<typeof personalFields>): FormField[] =>
+  items
+    .filter((item) => item.key)
+    .map((item) => ({ key: item.key as string, label: item.label }));
+
+const addressFormFields: FormField[] = [
+  { key: 'kind', label: 'Address type', required: true },
+  { key: 'location', label: 'Location', editFormat: 'location', editOnly: true, hidden: true, cols: 12 },
+  { key: 'address', label: 'Address', required: true, cols: 12 },
+  { key: 'city', label: 'City', required: true },
+  { key: 'pincode', label: 'Pincode', required: true }
+];
+
+const openPersonalEdit = () => {
+  editorKind.value = 'personal';
+  editorTitle.value = 'Personal Information';
+  editorFields.value = toFormFields(personal.value);
+  editorValues.value = {
+    firstName: profile.value.firstName,
+    lastName: profile.value.lastName,
+    gender: profile.value.gender,
+    dateOfBirth: profile.value.dateOfBirth,
+    mobile: profile.value.mobile,
+    email: profile.value.email
+  };
+  editorOpen.value = true;
+};
+
+const openEmploymentEdit = () => {
+  editorKind.value = 'employment';
+  editorTitle.value = 'Employment';
+  editorFields.value = toFormFields(employment.value);
+  editorValues.value = {
+    employeeId: profile.value.employeeId,
+    designation: profile.value.designation,
+    department: profile.value.department,
+    reportingManager: profile.value.reportingManager,
+    dateOfJoining: profile.value.dateOfJoining,
+    workLocation: profile.value.workLocation,
+    employmentType: profile.value.employmentType,
+    status: profile.value.status
+  };
+  editorOpen.value = true;
+};
+
+const openBankEdit = () => {
+  editorKind.value = 'bank';
+  editorTitle.value = 'Bank Details';
+  editorFields.value = toFormFields(bank.value);
+  editorValues.value = { ...profile.value.bank };
+  editorOpen.value = true;
+};
+
+const openAddressEdit = (index: number | null) => {
+  editorKind.value = 'address';
+  editorIndex.value = index;
+  editorTitle.value = 'Address';
+  editorFields.value = addressFormFields;
+  editorValues.value = index === null ? { kind: 'Current', address: '', city: '', pincode: '' } : { ...profile.value.addresses[index] };
+  editorOpen.value = true;
+};
+
+const saveEditor = (values: Record<string, unknown>) => {
+  if (editorKind.value === 'personal') {
+    profile.value = { ...profile.value, ...values } as typeof profile.value;
+  } else if (editorKind.value === 'employment') {
+    profile.value = { ...profile.value, ...values } as typeof profile.value;
+  } else if (editorKind.value === 'bank') {
+    profile.value = { ...profile.value, bank: { ...profile.value.bank, ...values } };
+  } else {
+    const next = [...profile.value.addresses];
+    const record = {
+      kind: String(values.kind || 'Current') as 'Permanent' | 'Current',
+      address: String(values.address || ''),
+      city: String(values.city || ''),
+      pincode: String(values.pincode || '')
+    };
+    if (editorIndex.value === null) next.push(record);
+    else next.splice(editorIndex.value, 1, record);
+    profile.value = { ...profile.value, addresses: next };
+  }
+  editorOpen.value = false;
+};
 const activeWorkspace = ref<(typeof workspaceTabs)[number]['value']>('profile');
 const activeSection = ref<(typeof profileSections)[number]['key']>(profileSections[0].key);
 const scrollingFromTab = ref(false);
@@ -128,7 +223,7 @@ onBeforeUnmount(() => {
     <ComponentTitle :config="pageConfig.pageHeaderConfig" />
     <v-row class="profile-split" align="stretch">
       <v-col class="profile-side" cols="12" md="4" lg="3">
-        <CounsellorIdentityPanel :profile="profile" />
+        <CounsellorIdentityPanel :profile="profile" @change="savePhoto" />
       </v-col>
 
       <v-col class="profile-main-col" cols="12" md="8" lg="9">
@@ -156,7 +251,14 @@ onBeforeUnmount(() => {
 
             <v-card id="personal" class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
               <v-card-item class="px-4 px-md-5 py-3">
-                <div class="text-h5 font-weight-medium">Personal Information</div>
+                <div class="d-flex align-center justify-space-between ga-3">
+                  <div class="text-h5 font-weight-medium">Personal Information</div>
+                  <v-btn variant="flat" color="primary" size="small" class="text-none font-weight-medium"
+                    @click="openPersonalEdit">
+                    <v-icon :icon="mdiPencilOutline" start />
+                    Edit
+                  </v-btn>
+                </div>
               </v-card-item>
               <v-divider />
               <v-card-text class="pa-4 pa-md-5">
@@ -172,7 +274,14 @@ onBeforeUnmount(() => {
 
             <v-card id="address" class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
               <v-card-item class="px-4 px-md-5 py-3">
-                <div class="text-h5 font-weight-medium">Address</div>
+                <div class="d-flex align-center justify-space-between ga-3">
+                  <div class="text-h5 font-weight-medium">Address</div>
+                  <v-btn variant="flat" color="primary" size="small" class="text-none font-weight-medium"
+                    @click="openAddressEdit(null)">
+                    <v-icon :icon="mdiPlus" start />
+                    Add
+                  </v-btn>
+                </div>
               </v-card-item>
               <v-divider />
               <v-card-text class="pa-4 pa-md-5">
@@ -224,7 +333,14 @@ onBeforeUnmount(() => {
 
             <v-card id="employment" class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
               <v-card-item class="px-4 px-md-5 py-3">
-                <div class="text-h5 font-weight-medium">Employment</div>
+                <div class="d-flex align-center justify-space-between ga-3">
+                  <div class="text-h5 font-weight-medium">Employment</div>
+                  <v-btn variant="flat" color="primary" size="small" class="text-none font-weight-medium"
+                    @click="openEmploymentEdit">
+                    <v-icon :icon="mdiPencilOutline" start />
+                    Edit
+                  </v-btn>
+                </div>
               </v-card-item>
               <v-divider />
               <v-card-text class="pa-4 pa-md-5">
@@ -246,7 +362,14 @@ onBeforeUnmount(() => {
 
             <v-card id="bank" class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
               <v-card-item class="px-4 px-md-5 py-3">
-                <div class="text-h5 font-weight-medium">Bank Details</div>
+                <div class="d-flex align-center justify-space-between ga-3">
+                  <div class="text-h5 font-weight-medium">Bank Details</div>
+                  <v-btn variant="flat" color="primary" size="small" class="text-none font-weight-medium"
+                    @click="openBankEdit">
+                    <v-icon :icon="mdiPencilOutline" start />
+                    Edit
+                  </v-btn>
+                </div>
               </v-card-item>
               <v-divider />
               <v-card-text class="pa-4 pa-md-5">
@@ -282,6 +405,8 @@ onBeforeUnmount(() => {
       </v-col>
     </v-row>
   </div>
+  <ProfileSectionDialog v-model="editorOpen" :title="editorTitle" :fields="editorFields" :values="editorValues"
+    :mode="editorKind === 'address' && editorIndex === null ? 'add' : 'edit'" @save="saveEditor" />
 </template>
 
 <style scoped lang="scss">

@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import pageConfig from './config/student_browse_subscription';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
+import SubscriptionSectionTabs from './components/SubscriptionSectionTabs.vue';
 import { mdiArrowRight, mdiMedal, mdiDiamondStone, mdiCrown, mdiStar, mdiInformationOutline } from '@mdi/js';
 
 const selectedPlan = ref<string | null>(null);
@@ -70,6 +71,7 @@ const selectPlan = (planId: string) => {
 
 <template>
   <ComponentTitle :config="pageConfig.pageHeaderConfig" />
+  <SubscriptionSectionTabs />
   <div class="plans-section mb-8">
 
     <v-row align="stretch" dense class="justify-center">

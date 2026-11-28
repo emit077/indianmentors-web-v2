@@ -4,13 +4,12 @@ import { createDebouncedSearch, api } from '@/utils/api/axios';
 import CommonHelpers from '@/utils/helpers/helper-functions';
 import { encrypt } from '@/utils/helpers/crypto';
 import { mdiTuneVariant, mdiTrayArrowDown, mdiTrendingUp, mdiCheckDecagram, mdiTranslate, mdiMapMarker, mdiStar, mdiNotebookOutline } from '@mdi/js';
-
+import studentProfile from '@/assets/images/profile-placeholder.png';
 const mobileScreen = CommonHelpers.isMobile();
 
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import SvgSprite from '@/components/shared/SvgSprite.vue';
 import pageConfig from './config/tutor_list';
-import female from '@/assets/images/gender/female.png';
 
 const studentList = ref<any[]>([]);
 const page = ref(1);
@@ -87,14 +86,11 @@ onMounted(async () => {
         <v-card rounded="md" class="mb-4 v-card--variant-outlined position-relative " variant="flat" color="">
           <v-sheet class="pa-4 text-center rounded-md position-relative overflow-hidden "
             style="border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important">
-            <div class="d-flex align-center">
+            <div class="d-flex align-start">
               <div class="position-relative mr-3" style="z-index: 1">
-                <v-progress-circular model-value="80" :rotate="-200" :size="mobileScreen ? 90 : 90" :width="5"
-                  color="primary">
-                  <v-avatar :size="mobileScreen ? 80 : 80" class="border-lg bg-white">
-                    <v-img :src="female" :alt="'female'" cover />
-                  </v-avatar>
-                </v-progress-circular>
+                <v-avatar :size="mobileScreen ? 80 : 80" class="border-lg bg-white">
+                  <v-img :src="studentProfile" :alt="'female'" cover />
+                </v-avatar>
               </div>
               <div style="position: relative; z-index: 1" class="text-center">
                 <div class="d-flex align-center mb-2">
@@ -197,4 +193,3 @@ onMounted(async () => {
         @update:model-value="searchFunction(searchQuery)"></v-pagination></v-col>
   </v-row>
 </template>
-

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import CommonHelpers from '@/utils/helpers/helper-functions';
-import { mdiTableLarge, mdiListBoxOutline, mdiAccountBoxOutline, mdiChartBellCurve } from '@mdi/js';
+import { mdiTableLarge, mdiListBoxOutline, mdiAccountBoxOutline } from '@mdi/js';
 import { computed, watch } from 'vue';
+import { useDisplay } from 'vuetify';
 
-const isMobileScreen = CommonHelpers.isMobile();
+// Phone-sized only — keep table + toggles on tablet/desktop widths.
+const display = useDisplay();
+const isMobileScreen = computed(() => display.smAndDown.value);
 
 // Expose current tab to parent via v-model
 const currentTab = defineModel<string>({ default: 'table' });
@@ -12,6 +14,7 @@ watch(
   isMobileScreen,
   (mobile) => {
     if (mobile) currentTab.value = 'card';
+    else if (currentTab.value === 'card') currentTab.value = 'table';
   },
   { immediate: true }
 );

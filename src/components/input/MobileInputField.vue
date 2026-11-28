@@ -24,6 +24,9 @@ const props = withDefaults(
         placeholder?: string;
         rules?: Array<(value: string) => boolean | string>;
         required?: boolean;
+        disabled?: boolean;
+        density?: 'default' | 'comfortable' | 'compact';
+        hideDetails?: boolean | 'auto';
     }>(),
     {
         modelValue: '',
@@ -31,7 +34,10 @@ const props = withDefaults(
         dialingCode: '',
         label: 'Mobile',
         placeholder: '9876543210',
-        required: true
+        required: true,
+        disabled: false,
+        density: 'comfortable',
+        hideDetails: true
     }
 );
 
@@ -144,15 +150,15 @@ onMounted(async () => {
 <template>
     <div>
         <v-text-field :model-value="modelValue" :placeholder="placeholder" :rules="fieldRules" :aria-label="label"
-            density="comfortable" :required="required" hide-details variant="outlined" color="primary" type="tel"
-            inputmode="numeric" :maxlength="mobileMaxLength" autocomplete="tel"
+            :density="density" :required="required" :hide-details="hideDetails" :disabled="disabled" variant="outlined"
+            color="primary" type="tel" inputmode="numeric" :maxlength="mobileMaxLength" autocomplete="tel"
             @update:model-value="onMobileInput">
             <template #prepend-inner>
                 <v-menu v-model="menuOpen" location="bottom start" :close-on-content-click="false" width="300">
                     <template #activator="{ props: menuProps }">
                         <v-btn v-bind="menuProps" type="button" variant="text" rounded="0"
                             class="country-code-btn pl-0 px-1" :loading="loading"
-                            :disabled="loading || !countries.length"
+                            :disabled="disabled || loading || !countries.length"
                             :aria-label="selectedCountry ? `${selectedCountry.country_name} ${selectedCode}` : 'Choose country code'">
                             <span
                                 class="text-body-2 font-weight-medium text-medium-emphasis d-inline-flex align-center">

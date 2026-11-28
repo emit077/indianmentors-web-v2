@@ -7,6 +7,8 @@ export interface CountryOption {
   country_name: string;
   dialing_code: string;
   abbreviation: string;
+  currency_name: string;
+  currency_type: string;
   is_active: boolean;
   max_length: number;
   time_zone: string;
@@ -21,6 +23,23 @@ function readStoredId(): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+export function currencySymbolFor(currencyType: string, locale = 'en') {
+  const code = currencyType.trim().toUpperCase();
+  if (!code) return '₹';
+  try {
+    const part = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: code,
+      currencyDisplay: 'narrowSymbol'
+    })
+      .formatToParts(0)
+      .find((item) => item.type === 'currency');
+    return part?.value || code;
+  } catch {
+    return code;
+  }
+}
+
 export const useCountryStore = defineStore({
   id: 'country',
   state: () => ({
@@ -32,6 +51,12 @@ export const useCountryStore = defineStore({
   getters: {
     selected(state): CountryOption | null {
       return state.countries.find((country) => country.id === state.selectedId) ?? null;
+    },
+    currencyType(): string {
+      return this.selected?.currency_type?.trim().toUpperCase() || 'INR';
+    },
+    currencySymbol(): string {
+      return currencySymbolFor(this.currencyType);
     }
   },
   actions: {

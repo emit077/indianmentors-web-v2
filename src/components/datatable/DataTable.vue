@@ -12,8 +12,8 @@
     <template v-for="header in headers" :key="header.key" #[`item.${header.key}`]="{ item, value }">
       <!-- profile UI -->
       <div v-if="header.formatType == $keys.DT_PROFILE">
-        <DtProfile :profile-data="item.user" :avatar-size="40" :show-subtitle="true" :show-navigation="true"
-          :navigation-route="''" @navigate="" />
+        <DtProfile :profile-data="item.user" :show-navigation="true" :navigation-route="navigate"
+          :navigation-param="item.id" :avatar-size="40" :show-subtitle="true" />
       </div>
       <!-- custome UI -->
       <div v-else-if="header.formatType == $keys.DT_CUSTOM">
@@ -59,6 +59,11 @@
 import { ref, watch, computed } from 'vue';
 import DtProfile from '@/components/datatable/DtProfile.vue';
 import $keys from '@/utils/keys';
+import { useRouter } from 'vue-router';
+import { encrypt } from '@/utils/helpers/crypto';
+const router = useRouter();
+
+
 
 export interface TableOptions {
   page: number;
@@ -87,6 +92,7 @@ interface Props {
   searchIcon?: string;
   noDataMessage?: string;
   search?: string;
+  navigate?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -102,7 +108,8 @@ const props = withDefaults(defineProps<Props>(), {
   searchPlaceholder: 'Search...',
   searchIcon: 'mdi-magnify',
   noDataMessage: 'No data available',
-  search: ''
+  search: '',
+  navigate: ''
 });
 
 // Emits
@@ -130,6 +137,11 @@ const computedItemValue = computed(() => {
   }
   return props.itemValue;
 });
+
+const handleNavigate = (id: string | number | null | undefined) => {
+  if (!props.navigate || id === null || id === undefined || id === '') return;
+  router.push({ name: props.navigate, params: { id: encrypt(id) } });
+};
 
 // Watch for external search changes
 watch(

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { createDebouncedSearch, api } from '@/utils/api/axios';
 import CommonHelpers from '@/utils/helpers/helper-functions';
 import { encrypt } from '@/utils/helpers/crypto';
@@ -14,8 +14,12 @@ import DtListTabbedUI from '@/components/datatable/DtListTabbedUI.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import SvgSprite from '@/components/shared/SvgSprite.vue';
 import pageConfig from './config/student_list';
+
+
 // Router setup
+const route = useRoute();
 const router = useRouter();
+const embedded = computed(() => route.meta.embedded === true);
 
 // Student data
 const studentList = ref<any[]>([]);
@@ -34,11 +38,20 @@ const searchFunction = async (query: string, signal?: AbortSignal) => {
 
   try {
     const response = await api.get<any>(URLS.STUDENT_LIST, {
-      params: { q: query, page: page.value },
+      params: {
+        search: query,
+        page: page.value,
+        page_size: itemsPerPage.value,
+        include_total: true
+      },
       signal // Pass signal to cancel previous requests
     });
 
-    studentList.value = response.students;
+    const rows = Array.isArray(response.students) ? response.students : [];
+    studentList.value = rows.map((student: any) => ({
+      ...student,
+      email: student.email || student.user?.email || ''
+    }));
     totalPages.value = response.total_pages;
     totalItems.value = response.total;
   } catch (err: any) {
@@ -55,6 +68,7 @@ const debouncedSearch = createDebouncedSearch(searchFunction, 300);
 
 // Handle search input - call debounced function directly (better than watch)
 const handleSearch = async () => {
+  page.value = 1;
   const query = searchQuery.value?.trim() || '';
   if (query.length > 0) {
     await debouncedSearch(query);
@@ -70,7 +84,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ComponentTitle :config="pageConfig.pageHeaderConfig" />
+  <ComponentTitle v-if="!embedded" :config="pageConfig.pageHeaderConfig" />
   <!-- Search and Filter Section -->
   <v-row class="mb-4 align-center">
     <v-col cols="8" md="5" class=" order-md-1">
@@ -107,13 +121,12 @@ onMounted(async () => {
       <!-- Table Section -->
       <template #table>
         <DataTable :headers="pageConfig.dataTableConfig.headers" :items="studentList" :total-items="totalItems"
-          :loading="searchLoading" :items-per-page="itemsPerPage" :search="searchQuery" item-value="user_table_id"
-          search-placeholder="Search students..."
+          navigate="StudentProfile" :loading="searchLoading" :items-per-page="itemsPerPage" :search="searchQuery"
+          item-value="id" search-placeholder="Search students..."
           no-data-message="No students found. Try adjusting your search criteria or add your first student.">
           <template #item.class_name="{ item }">
             <div>
-              <span class="text-body-2 font-weight-medium"> {{ item.class_name }} - {{ item.board_name?.toUpperCase() ||
-                '' }} </span>
+              <span class="text-body-2 font-weight-medium">{{ [item.class_name, item.board].filter(Boolean).join(' - ') }}</span>
             </div>
           </template>
           <!-- Action Buttons -->
@@ -132,7 +145,7 @@ onMounted(async () => {
       </template>
       <!-- List Section -->
       <template #list>
-        <div v-for="data in studentList" :key="data.user_table_id">
+        <div v-for="data in studentList" :key="data.id">
           <ProfileList :config="pageConfig.profileListConfig" :data="data">
             <template #actionBtn="{ item, con }">
               <div class="mb-3 text-right">
@@ -148,13 +161,12 @@ onMounted(async () => {
       <!-- Card Section -->
       <template #card>
         <v-row no-gutters>
-          <v-col cols="12" md="4" class="pa-1" v-for="data in studentList" :key="data.user_table_id">
+          <v-col cols="12" md="4" class="pa-1" v-for="data in studentList" :key="data.id">
             <ProfileCard :config="pageConfig.profileCardConfig" :data="data">
               <template #classAndBoard="{ item, con }">
                 <div class="">
                   <div class="text-caption text-medium-emphasis mb-1">Class & board</div>
-                  <div class="text-subtitle-2 text-truncate">{{ item.class_name }} - {{ item.board_name?.toUpperCase()
-                    }}</div>
+                  <div class="text-subtitle-2 text-truncate">{{ [item.class_name, item.board].filter(Boolean).join(' - ') }}</div>
                 </div>
               </template>
 

@@ -34,131 +34,60 @@ const mentorProfileConfig: Record<string, any> = {
         sectionKey: 'basic_details',
         fields: [
           {
-            data: 'id',
-            label: 'Id',
+            data: 'name',
+            label: 'First Name',
             fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'tutor_id',
-            label: 'Tutor Id',
-            fieldType: 'Display',
-            cols: 4
           },
           {
             data: 'name',
-            label: 'Name',
+            label: 'Last Name',
             fieldType: 'Display',
-            cols: 4
           },
           {
             data: 'account_type',
             label: 'Account Type',
             fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'user_id',
-            label: 'User Id',
-            fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'signup_date',
-            label: 'Signup Date',
-            fieldType: 'Display',
-            cols: 4
           },
           {
             data: 'date_of_birth',
             label: 'Date Of Birth',
             fieldType: 'Display',
-            cols: 4
           },
           {
             data: 'gender',
             label: 'Gender',
             fieldType: 'Display',
-            cols: 4
           },
           {
             data: 'religion',
             label: 'Religion',
             fieldType: 'Display',
-            cols: 4
           },
           {
             data: 'marital_status',
             label: 'Marital Status',
             fieldType: 'Display',
-            cols: 4
           },
-          {
-            data: 'mobile',
-            label: 'Mobile',
-            fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'email',
-            label: 'Email',
-            fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'contact_number',
-            label: 'Contact Number',
-            fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'whatsapp_number',
-            label: 'Whatsapp Number',
-            fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'alternate_number',
-            label: 'Alternate Number',
-            fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'profile_bio',
-            label: 'Profile Bio',
-            fieldType: 'Display',
-            cols: 4
-          },
+
           {
             data: 'achievements',
             label: 'Achievements',
             fieldType: 'Display',
-            cols: 4
+            cols: 6
           },
           {
             data: 'hobbies',
             label: 'Hobbies',
             fieldType: 'Display',
-            cols: 4
+            cols: 6
           },
           {
-            data: 'social_media_links',
-            label: 'Social Media Links',
+            data: 'profile_bio',
+            label: 'Profile Bio',
             fieldType: 'Display',
-            cols: 4
+            cols: 12
           },
-          {
-            data: 'self_introduction_video',
-            label: 'Self Introduction Video',
-            fieldType: 'Display',
-            cols: 4
-          },
-          {
-            data: 'location',
-            label: 'Location',
-            fieldType: 'Display',
-            cols: 4
-          }
+
         ]
       },
       {
@@ -166,34 +95,29 @@ const mentorProfileConfig: Record<string, any> = {
         sectionKey: 'contact_details',
         fields: [
           {
-            data: 'email',
-            label: 'Email',
-            fieldType: 'Display',
-            cols: 6
-          },
-          {
             data: 'mobile',
             label: 'Mobile',
             fieldType: 'Display',
-            cols: 6
+          },
+          {
+            data: 'email',
+            label: 'Email',
+            fieldType: 'Display',
           },
           {
             data: 'alternate_mobile',
             label: 'Alternate Mobile',
             fieldType: 'Display',
-            cols: 6
           },
           {
-            data: 'city',
-            label: 'City',
+            data: 'Emergency Contact Name',
+            label: 'Emergency Contact Name',
             fieldType: 'Display',
-            cols: 6
           },
           {
-            data: 'state',
-            label: 'State',
+            data: 'Emergency Contact Number',
+            label: 'Emergency Contact Number',
             fieldType: 'Display',
-            cols: 6
           }
         ]
       },

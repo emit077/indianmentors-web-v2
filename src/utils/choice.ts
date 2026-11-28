@@ -8,7 +8,6 @@ export const genderChoices: ChoiceMap = {
   male: 'Male',
   female: 'Female',
   other: 'Other',
-  prefer_not_to_say: 'Prefer not to say'
 };
 
 export const basicGenderChoices: ChoiceMap = {
@@ -71,6 +70,23 @@ export const weekChoices: ChoiceMap = {
   weekdays: 'Weekdays',
   weekends: 'Weekends',
   both: 'Both'
+};
+
+export const weekdayChoices: ChoiceMap = {
+  monday: 'Mon',
+  tuesday: 'Tue',
+  wednesday: 'Wed',
+  thursday: 'Thu',
+  friday: 'Fri',
+  saturday: 'Sat',
+  sunday: 'Sun'
+};
+
+export const timeSlotChoices: ChoiceMap = {
+  morning: 'Morning',
+  afternoon: 'Afternoon',
+  evening: 'Evening',
+  night: 'Night'
 };
 
 export const budgetChoices: ChoiceMap = {
@@ -218,7 +234,7 @@ export const grades = [
   'PG'
 ];
 
-export const boards = ['CBSE', 'ICSE', 'IB', 'IGCSE', 'State Board', 'Other'];
+export const boards = ['CBSE', 'ICSE', 'IB', 'IGCSE', 'State Board', 'NIOS', 'Other'];
 
 export const subjects = [
   'Math',
@@ -330,6 +346,223 @@ export const formAddressTypes = [
   { value: 'Permanent', label: 'Permanent' },
   { value: 'Temporary', label: 'Temporary' }
 ];
+
+/** Stored value and label are the same string the student profile API expects. */
+export const exactChoices = (values: readonly string[]): ChoiceMap =>
+  Object.fromEntries(values.map((value) => [value, value]));
+
+export const studentGenderChoices = exactChoices(['Male', 'Female', 'Other', 'Prefer not to say']);
+
+export const studentReligionChoices = exactChoices([
+  'Hindu',
+  'Muslim',
+  'Sikh',
+  'Christian',
+  'Jain',
+  'Buddhist',
+  'No Preference'
+]);
+
+export const studentBoardChoices = exactChoices(['CBSE', 'ICSE', 'IB', 'IGCSE', 'State Board', 'NIOS', 'Other']);
+
+export const studentMediumChoices = exactChoices(['English', 'Hindi', 'Regional', 'Other']);
+
+export const studentSyllabusTypeChoices = exactChoices(['Annual', 'Semester', 'Trimester']);
+
+export const studentStreamChoices = exactChoices(['Science', 'Commerce', 'Arts', 'General']);
+
+export const studentPriorityChoices = exactChoices(['High', 'Medium', 'Low']);
+
+export const studentPerformanceChoices = exactChoices(['Below Average', 'Average', 'Above Average', 'Excellent']);
+
+export const studentSessionChoices = exactChoices(['1 Hour', '1.5 Hours', '2 Hours', 'Custom']);
+
+export const studentAddressTypeChoices = exactChoices(['Permanent', 'Current', 'Hostel', 'Service']);
+
+export const studentClassModeChoices = exactChoices([
+  'Online',
+  "Offline - Student's Home",
+  "Offline - Tutor's Place",
+  'Tuition Center',
+  'Coaching Center',
+  'Hybrid'
+]);
+
+export const studentBatchChoices = exactChoices([
+  'One-on-One',
+  'Group (2–5)',
+  'Small Batch (6–15)',
+  'Large Batch / Coaching'
+]);
+
+export const studentWeekChoices = exactChoices(['Weekdays', 'Weekends', 'Both']);
+
+export const studentWeekdayChoices = exactChoices([
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday'
+]);
+
+export const studentBudgetChoices = exactChoices([
+  '₹3,000 – ₹5,000',
+  '₹5,000 – ₹10,000',
+  '₹10,000 – ₹15,000',
+  '₹15,000 – ₹20,000',
+  '₹20,000+'
+]);
+
+export const studentHireChoices = exactChoices([
+  'Immediately',
+  'Within a Week',
+  'Within a Month',
+  'Next Academic Session'
+]);
+
+export const studentTutorGenderChoices = exactChoices(['Male', 'Female', 'No Preference']);
+
+export const studentAgeChoices = exactChoices(['20–30', '30–45', '45+', 'No Preference']);
+
+export const studentTutorTypeChoices = exactChoices([
+  'College-going Student',
+  'Graduate',
+  'School Teacher',
+  'College Lecturer',
+  'Coaching Tutor',
+  'Professional Home Tutor',
+  'Anyone'
+]);
+
+export const studentQualificationChoices = exactChoices([
+  'Undergraduate',
+  'Graduate',
+  'Post Graduate',
+  'PhD',
+  'Professional Certification',
+  'Teaching Certification',
+  'No Preference'
+]);
+
+export const studentExperienceChoices = exactChoices(['0–2 years', '3–5 years', '6–10 years', '10+ years']);
+
+export const studentTeachingStyleChoices = exactChoices([
+  'Strict',
+  'Friendly',
+  'Exam-Oriented',
+  'Concept-Oriented',
+  'Adaptive/Flexible',
+  'Anyone'
+]);
+
+export const studentRelationChoices = exactChoices(['Father', 'Mother', 'Guardian', 'Other']);
+
+export const studentJobTypeChoices = exactChoices(['Government', 'Private', 'Self-employed', 'Not Applicable']);
+
+export const studentIncomeChoices = exactChoices(['₹1–4 Lacs', '₹5–9 Lacs', '₹10–14 Lacs', '₹15+ Lacs']);
+
+export const studentCourseChoices = exactChoices([
+  'BA',
+  'BCom',
+  'BSc',
+  'BBA',
+  'BCA',
+  'BTech',
+  'MA',
+  'MCom',
+  'MSc',
+  'MCA',
+  'MBA',
+  'MTech',
+  'PhD',
+  'LLB',
+  'LLM',
+  'Other'
+]);
+
+export const studentClassLocationChoices = exactChoices([
+  "Student's Home",
+  "Tutor's Home",
+  'Tuition Centre',
+  'Coaching Centre',
+  'Other'
+]);
+
+export const studentRegistrationChoices = exactChoices([
+  'Student Registration',
+  'Parent/Guardian Registration',
+  'Other'
+]);
+
+export const studentMaritalChoices = exactChoices(['Single', 'Married', 'Widow']);
+
+export const studentLanguageChoices = exactChoices([
+  'Marathi',
+  'Kannada',
+  'Telugu',
+  'Tamil',
+  'Urdu',
+  'Hindi',
+  'English',
+  'Bengoli',
+  'Bhojpuri',
+  'Assamese',
+  'Kashmiri',
+  'Malayalam',
+  'Nepali',
+  'Odia',
+  'Punjabi',
+  'Sindhi',
+  'Sanskrit',
+  'Tulu',
+  'French',
+  'Japanese',
+  'Korean',
+  'Spanish',
+  'German',
+  'Italian',
+  'Portuguese',
+  'Russian',
+  'Turkish',
+  'Arabic',
+  'No Preference'
+]);
+
+export const studentHobbyChoices = exactChoices([
+  'Reading',
+  'Sports',
+  'Music',
+  'Singing',
+  'Dance',
+  'Drawing',
+  'Painting',
+  'Arts & Crafts',
+  'Coding',
+  'Robotics',
+  'Gaming',
+  'Public Speaking',
+  'Photography',
+  'Writing',
+  'Travelling',
+  'Volunteering',
+  'Other',
+  'No Preference'
+]);
+
+export const studentReferralChoices = exactChoices([
+  'Google Search',
+  'Justdial / Sulekha',
+  'Social Media',
+  'Word of Mouth',
+  'Referral',
+  'School Recommendation',
+  'Channel Partner / Agent',
+  'Event / Seminar',
+  'WhatsApp / SMS',
+  'Other'
+]);
 
 export const genderLabels = choiceLabels(genderChoices);
 export const learningModeLabels = choiceLabels(learningModeChoices);

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { createDebouncedSearch, api } from '@/utils/api/axios';
 import CommonHelpers from '@/utils/helpers/helper-functions';
 import { encrypt } from '@/utils/helpers/crypto';
@@ -15,7 +15,9 @@ import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import SvgSprite from '@/components/shared/SvgSprite.vue';
 import pageConfig from './config/mentor_list';
 // Router setup
+const route = useRoute();
 const router = useRouter();
+const embedded = computed(() => route.meta.embedded === true);
 
 // Student data
 const tutorList = ref<any[]>([]);
@@ -70,7 +72,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ComponentTitle :config="pageConfig.pageHeaderConfig" />
+  <ComponentTitle v-if="!embedded" :config="pageConfig.pageHeaderConfig" />
   <!-- Search and Filter Section -->
   <v-row class="mb-4">
     <v-col cols="12" md="5" class="order-2 order-md-1">
@@ -92,7 +94,7 @@ onMounted(async () => {
         <v-tooltip location="top" color="red">
           <template v-slot:activator="{ props }">
             <v-btn v-bind="props" color="primary" size="small" variant="flat" rounded="sm" :icon="mdiPlus"
-              @click="router.push('/student/add')" title="Add New Student">
+              @click="router.push('/mentor/add')" title="Add New Student">
             </v-btn>
           </template>
           <span>Add New Student</span>
@@ -137,7 +139,7 @@ onMounted(async () => {
             <template #actionBtn="{ item, con }">
               <div class="mb-3 text-right">
                 <v-btn width="x-small" color="primary" variant="outlined"
-                  :to="{ name: 'StudentProfile', params: { id: encrypt(item.id) } }">
+                  :to="{ name: 'MentorProfile', params: { id: encrypt(item.id) } }">
                   visit Profile
                 </v-btn>
               </div>
@@ -163,7 +165,7 @@ onMounted(async () => {
                   <v-btn color="primary" variant="outlined" width="48%"
                     @click="CommonHelpers.launchDialpad(item.mobile)"> Call</v-btn>
                   <v-btn color="primary" variant="outlined" width="48%"
-                    :to="{ name: 'StudentProfile', params: { id: encrypt(item.id) } }">
+                    :to="{ name: 'MentorProfile', params: { id: encrypt(item.id) } }">
                     visit Profile
                   </v-btn>
                 </div>

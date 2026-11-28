@@ -6,7 +6,7 @@ import { api } from '@/utils/api/axios';
 import URLS from '@/utils/urls';
 import $keys from '@/utils/keys';
 import { requiredRule } from '@/utils/rules';
-import MobileInputField from '@/components/shared/MobileInputField.vue';
+import MobileInputField from '@/components/input/MobileInputField.vue';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';
 import mentorIllustration from '@/assets/images/auth/mentor-confirm.png';

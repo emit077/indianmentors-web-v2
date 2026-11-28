@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { api } from '@/utils/api/axios';
 import URLS from '@/utils/urls';
-import MobileInputField from '@/components/shared/MobileInputField.vue';
+import MobileInputField from '@/components/input/MobileInputField.vue';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';
 

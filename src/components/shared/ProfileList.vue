@@ -41,7 +41,7 @@ const props = defineProps<{
 
                   <p class="text-caption text-lightText font-weight-medium my-2 d-block">#{{ props.data.student_id }}
                   </p>
-                  <div class="text-caption">{{ props.data.class_name }} - {{ props.data.board_name?.toUpperCase() }}
+                  <div class="text-caption">{{ props.data.class_name }} - {{ (props.data.board || props.data.board_name || '').toString().toUpperCase() }}
                   </div>
                   <p class="text-caption my-2">{{ props.data.signup_date }}</p>
                 </div>

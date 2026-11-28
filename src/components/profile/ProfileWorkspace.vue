@@ -170,14 +170,11 @@ onBeforeUnmount(() => {
       </v-col>
 
       <v-col class="profile-main-col" cols="12" md="8" lg="9">
-        <v-card v-if="tabs.length > 1" class="workspace-nav bg-surface d-none d-md-block" variant="outlined" rounded="none">
+        <v-card v-if="tabs.length > 1" class="workspace-nav bg-surface d-none d-md-block" variant="outlined"
+          rounded="none">
           <v-tabs v-model="workspace" color="primary" align-tabs="start" density="comfortable" show-arrows>
-            <v-tab
-              v-for="tab in tabs"
-              :key="tab.value"
-              :value="tab.value"
-              class="text-uppercase text-caption text-medium-emphasis"
-            >
+            <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value"
+              class="text-uppercase text-caption text-medium-emphasis">
               <v-icon :icon="tab.icon" start size="18" />
               {{ tab.title }}
             </v-tab>
@@ -186,26 +183,15 @@ onBeforeUnmount(() => {
 
         <div ref="sectionScroller" class="profile-main mt-4 pr-md-2">
           <template v-if="workspace === profileTab">
-            <v-card v-if="sections.length" class="section-nav bg-surface mb-4" variant="outlined" rounded="md">
-              <v-tabs
-                :model-value="section"
-                color="primary"
-                align-tabs="start"
-                density="comfortable"
-                show-arrows
-                @update:model-value="scrollToSection"
-              >
-                <v-tab
-                  v-for="item in sections"
-                  :key="item.key"
-                  :value="item.key"
-                  :data-section-nav="item.key"
-                  class="text-uppercase text-caption text-medium-emphasis"
-                >
+            <!-- <v-card v-if="sections.length" class="section-nav bg-surface mb-4" variant="outlined" rounded="md">
+              <v-tabs :model-value="section" color="primary" align-tabs="start" density="comfortable" show-arrows
+                @update:model-value="scrollToSection">
+                <v-tab v-for="item in sections" :key="item.key" :value="item.key" :data-section-nav="item.key"
+                  class="text-uppercase text-caption text-medium-emphasis">
                   {{ item.title }}
                 </v-tab>
               </v-tabs>
-            </v-card>
+            </v-card> -->
             <slot name="profile" />
           </template>
           <slot v-else name="panel" />
@@ -252,7 +238,8 @@ onBeforeUnmount(() => {
   .profile-side :deep(.v-card) {
     height: 100%;
     max-height: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .profile-main-col {

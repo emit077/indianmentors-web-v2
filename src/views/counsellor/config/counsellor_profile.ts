@@ -59,6 +59,7 @@ export interface CounsellorProfile {
   employmentType: EmploymentType;
   status: EmploymentStatus;
   lastActive: string;
+  picture?: string;
 }
 
 export interface StaffDocument {
@@ -71,6 +72,7 @@ export interface StaffDocument {
 }
 
 export interface ProfileField {
+  key?: string;
   label: string;
   value: string;
   wide?: boolean;
@@ -202,34 +204,34 @@ export const settingsFields = [
 ];
 
 export const personalFields = (profile: CounsellorProfile): ProfileField[] => [
-  { label: 'First Name', value: profile.firstName },
-  { label: 'Last Name', value: profile.lastName },
-  { label: 'Gender', value: profile.gender },
-  { label: 'Date of Birth', value: profile.dateOfBirth },
-  { label: 'Mobile Number', value: profile.mobile },
-  { label: 'Email (Portal Login Email)', value: profile.email }
+  { key: 'firstName', label: 'First Name', value: profile.firstName },
+  { key: 'lastName', label: 'Last Name', value: profile.lastName },
+  { key: 'gender', label: 'Gender', value: profile.gender },
+  { key: 'dateOfBirth', label: 'Date of Birth', value: profile.dateOfBirth },
+  { key: 'mobile', label: 'Mobile Number', value: profile.mobile },
+  { key: 'email', label: 'Email (Portal Login Email)', value: profile.email }
 ];
 
 export const bankFields = (profile: CounsellorProfile): ProfileField[] => [
-  { label: 'Account Holder', value: profile.bank.accountHolder },
-  { label: 'Bank Name', value: profile.bank.bankName },
-  { label: 'Branch', value: profile.bank.branch },
-  { label: 'Account Number', value: profile.bank.accountNumber },
-  { label: 'IFSC', value: profile.bank.ifsc },
-  { label: 'Account Type', value: profile.bank.accountType, kind: 'chip' }
+  { key: 'accountHolder', label: 'Account Holder', value: profile.bank.accountHolder },
+  { key: 'bankName', label: 'Bank Name', value: profile.bank.bankName },
+  { key: 'branch', label: 'Branch', value: profile.bank.branch },
+  { key: 'accountNumber', label: 'Account Number', value: profile.bank.accountNumber },
+  { key: 'ifsc', label: 'IFSC', value: profile.bank.ifsc },
+  { key: 'accountType', label: 'Account Type', value: profile.bank.accountType, kind: 'chip' }
 ];
 
 export const maskedAccountLabel = (bank: BankDetails) => `•••• ${bank.accountNumber.slice(-4)}`;
 
 export const employmentFields = (profile: CounsellorProfile): ProfileField[] => [
-  { label: 'Employee ID', value: profile.employeeId },
-  { label: 'Designation', value: profile.designation, kind: 'chip' },
-  { label: 'Department', value: profile.department },
-  { label: 'Reporting Manager', value: profile.reportingManager },
-  { label: 'Date of Joining', value: profile.dateOfJoining },
-  { label: 'Work Location', value: profile.workLocation },
-  { label: 'Employment Type', value: profile.employmentType, kind: 'chip' },
-  { label: 'Status', value: profile.status, kind: 'status' }
+  { key: 'employeeId', label: 'Employee ID', value: profile.employeeId },
+  { key: 'designation', label: 'Designation', value: profile.designation, kind: 'chip' },
+  { key: 'department', label: 'Department', value: profile.department },
+  { key: 'reportingManager', label: 'Reporting Manager', value: profile.reportingManager },
+  { key: 'dateOfJoining', label: 'Date of Joining', value: profile.dateOfJoining },
+  { key: 'workLocation', label: 'Work Location', value: profile.workLocation },
+  { key: 'employmentType', label: 'Employment Type', value: profile.employmentType, kind: 'chip' },
+  { key: 'status', label: 'Status', value: profile.status, kind: 'status' }
 ];
 
 export const dummyDocuments: StaffDocument[] = [

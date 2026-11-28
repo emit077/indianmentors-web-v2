@@ -3,6 +3,8 @@ import { addressTypeLabels } from '@/utils/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
+import MapLocationPicker from '@/components/input/MapLocationPicker.vue';
+import type { MapPlace } from '@/utils/googleMaps';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -47,7 +49,9 @@ const { handleSubmit, defineField, errors, values, resetForm, setValues } = useF
     pincode: props.data?.pincode || '',
     landmark: props.data?.landmark || '',
     addressType: props.data?.addressType || 'Permanent',
-    commuteAvailability: props.data?.commuteAvailability || false
+    commuteAvailability: props.data?.commuteAvailability || false,
+    latitude: props.data?.latitude || '',
+    longitude: props.data?.longitude || ''
   }
 });
 
@@ -57,6 +61,19 @@ const [city] = defineField('city');
 const [locality] = defineField('locality');
 const [streetAddress] = defineField('streetAddress');
 const [pincode] = defineField('pincode');
+const [latitude] = defineField('latitude');
+const [longitude] = defineField('longitude');
+
+const applyMapPlace = (place: MapPlace) => {
+  latitude.value = place.latitude;
+  longitude.value = place.longitude;
+  if (place.streetAddress) streetAddress.value = place.streetAddress;
+  if (place.locality) locality.value = place.locality;
+  if (place.city) city.value = place.city;
+  if (place.state) state.value = place.state;
+  if (place.pincode) pincode.value = place.pincode;
+  if (place.country) country.value = place.country;
+};
 
 watch(() => props.modelValue, (newVal) => {
   if (newVal && props.data) {
@@ -69,7 +86,9 @@ watch(() => props.modelValue, (newVal) => {
       pincode: props.data.pincode || '',
       landmark: props.data.landmark || '',
       addressType: props.data.addressType || 'Permanent',
-      commuteAvailability: props.data.commuteAvailability || false
+      commuteAvailability: props.data.commuteAvailability || false,
+      latitude: props.data.latitude || '',
+      longitude: props.data.longitude || ''
     });
   }
 });
@@ -85,7 +104,9 @@ watch(() => props.data, (newData) => {
       pincode: newData.pincode || '',
       landmark: newData.landmark || '',
       addressType: newData.addressType || 'Permanent',
-      commuteAvailability: newData.commuteAvailability || false
+      commuteAvailability: newData.commuteAvailability || false,
+      latitude: newData.latitude || '',
+      longitude: newData.longitude || ''
     });
   }
 }, { deep: true });
@@ -107,90 +128,43 @@ const onSubmit = handleSubmit((formValues) => {
       <v-card-text>
         <v-form @submit.prevent="onSubmit">
           <v-row>
-            <v-col cols="12" md="6">
-              <v-text-field
-                v-model="country"
-                label="Country *"
-                variant="outlined"
-                density="comfortable"
-                readonly
-              />
+            <v-col cols="12">
+              <MapLocationPicker v-if="dialog" v-model:latitude="latitude" v-model:longitude="longitude"
+                label="Location" @picked="applyMapPlace" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="state"
-                :items="states"
-                label="State *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.state"
-              />
+              <v-text-field v-model="country" label="Country *" variant="outlined" density="comfortable" readonly />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="city"
-                label="City/District *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.city"
-              />
+              <v-select v-model="state" :items="states" label="State *" variant="outlined" density="comfortable"
+                :error-messages="errors.state" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="locality"
-                label="Locality/Area *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.locality"
-              />
+              <v-text-field v-model="city" label="City/District *" variant="outlined" density="comfortable"
+                :error-messages="errors.city" />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-text-field v-model="locality" label="Locality/Area *" variant="outlined" density="comfortable"
+                :error-messages="errors.locality" />
             </v-col>
             <v-col cols="12">
-              <v-text-field
-                v-model="streetAddress"
-                label="Street Address & House/Flat No. *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.streetAddress"
-              />
+              <v-text-field v-model="streetAddress" label="Street Address & House/Flat No. *" variant="outlined"
+                density="comfortable" :error-messages="errors.streetAddress" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="pincode"
-                label="Pincode/ZIP Code *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.pincode"
-                maxlength="6"
-              />
+              <v-text-field v-model="pincode" label="Pincode/ZIP Code *" variant="outlined" density="comfortable"
+                :error-messages="errors.pincode" maxlength="6" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="values.landmark"
-                label="Landmark"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.landmark" label="Landmark" variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.addressType"
-                :items="addressTypeLabels"
-                label="Address Type"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.addressType" :items="addressTypeLabels" label="Address Type" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-switch
-                v-model="values.commuteAvailability"
-                label="Commute Availability (for travelling to tutor/center)"
-                color="primary"
-              />
-            </v-col>
-            <v-col cols="12">
-              <v-btn variant="outlined" color="primary" prepend-icon="mdi-map-marker">
-                Google Maps Pin-drop (Geo-tagging)
-              </v-btn>
+              <v-switch v-model="values.commuteAvailability"
+                label="Commute Availability (for travelling to tutor/center)" color="primary" />
             </v-col>
           </v-row>
         </v-form>

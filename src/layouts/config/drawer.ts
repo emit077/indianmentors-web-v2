@@ -24,6 +24,50 @@ const leftDrawerConfig: Record<string, any> = {
         to: '/dashboard/mentors'
       },
       {
+        title: 'Lead',
+        icon: 'custom-users',
+        to: '/leads/students',
+        children: [
+          {
+            title: 'Student lead',
+            icon: 'custom-user-1',
+            to: '/leads/students'
+          },
+          {
+            title: 'Tutor lead',
+            icon: 'custom-users',
+            to: '/leads/tutors'
+          },
+          {
+            title: 'Unidentified',
+            icon: 'custom-search-normal',
+            to: '/leads/unidentified'
+          }
+        ]
+      },
+      {
+        title: 'Subscriptions',
+        icon: 'custom-flag',
+        to: '/dashboard/',
+        children: [
+          {
+            title: 'Subscriptions Plan',
+            icon: 'custom-home-trend',
+            to: '/subscription/plans'
+          },
+          {
+            title: 'Create Plan',
+            icon: 'custom-inr-square',
+            to: '/subscription/create'
+          },
+          {
+            title: 'Quotes',
+            icon: 'custom-document-text',
+            to: '/subscription/quotes'
+          }
+        ]
+      },
+      {
         title: 'Browse Tutors',
         icon: 'custom-search-normal',
         to: '/browse/tutors'
@@ -32,6 +76,31 @@ const leftDrawerConfig: Record<string, any> = {
         title: 'Classes',
         icon: 'custom-calendar-check',
         to: '/sessions/list'
+      },
+      {
+        title: 'Counsellings',
+        icon: 'custom-call-calling',
+        to: '/counsellings'
+      },
+      {
+        title: 'Batches',
+        icon: 'custom-users',
+        to: '/batches'
+      },
+      {
+        title: 'Demos',
+        icon: 'custom-presentation-chart',
+        to: '/demos'
+      },
+      {
+        title: 'Virtual interactions',
+        icon: 'custom-video-interaction',
+        to: '/virtual-interactions'
+      },
+      {
+        title: 'Interviews',
+        icon: 'custom-user-add',
+        to: '/interviews'
       },
       {
         title: 'Payments',
@@ -47,6 +116,34 @@ const leftDrawerConfig: Record<string, any> = {
             title: 'Scheduled Payments',
             icon: 'custom-calendar-check',
             to: '/dashboard/payments/scheduled'
+          },
+
+        ]
+      },
+      {
+        title: 'Coins',
+        icon: 'custom-wallet',
+        to: '/coins'
+      },
+      {
+        title: 'Payouts',
+        icon: 'custom-inr-square',
+        to: '/dashboard/payments/transactions',
+        children: [
+          {
+            title: 'Tutors Payouts',
+            icon: 'custom-inr-square',
+            to: '/dashboard/payouts'
+          },
+          {
+            title: 'Employee Payouts',
+            icon: 'custom-inr-square',
+            to: '/dashboard/payouts'
+          },
+          {
+            title: 'Pending Payouts',
+            icon: 'custom-calendar-check',
+            to: '/dashboard/payouts/pending'
           }
         ]
       },
@@ -60,11 +157,6 @@ const leftDrawerConfig: Record<string, any> = {
             icon: 'custom-inr-square',
             to: '/dashboard/counsellors/details'
           },
-          {
-            title: 'Scheduled Payments',
-            icon: 'custom-calendar-check',
-            to: '/dashboard/payments/scheduled'
-          }
         ]
       },
       {
@@ -137,6 +229,28 @@ const leftDrawerConfig: Record<string, any> = {
         to: '/students'
       },
       {
+        title: 'Lead',
+        icon: 'custom-users',
+        to: '/leads/students',
+        children: [
+          {
+            title: 'Student lead',
+            icon: 'custom-user-1',
+            to: '/leads/students'
+          },
+          {
+            title: 'Tutor lead',
+            icon: 'custom-users',
+            to: '/leads/tutors'
+          },
+          {
+            title: 'Unidentified',
+            icon: 'custom-search-normal',
+            to: '/leads/unidentified'
+          }
+        ]
+      },
+      {
         title: 'Subscriptions',
         icon: 'custom-flag',
         to: '/dashboard/',
@@ -144,7 +258,17 @@ const leftDrawerConfig: Record<string, any> = {
           {
             title: 'Subscriptions Plan',
             icon: 'custom-home-trend',
-            to: '/subscription/browse'
+            to: '/subscription/plans'
+          },
+          {
+            title: 'Create Plan',
+            icon: 'custom-inr-square',
+            to: '/subscription/create'
+          },
+          {
+            title: 'Quotes',
+            icon: 'custom-document-text',
+            to: '/subscription/quotes'
           }
         ]
       },
@@ -158,6 +282,31 @@ const leftDrawerConfig: Record<string, any> = {
         title: 'Classes',
         icon: 'custom-calendar-check',
         to: '/sessions/list'
+      },
+      {
+        title: 'Counsellings',
+        icon: 'custom-call-calling',
+        to: '/counsellings'
+      },
+      {
+        title: 'Batches',
+        icon: 'custom-users',
+        to: '/batches'
+      },
+      {
+        title: 'Demos',
+        icon: 'custom-presentation-chart',
+        to: '/demos'
+      },
+      {
+        title: 'Virtual interactions',
+        icon: 'custom-video-interaction',
+        to: '/virtual-interactions'
+      },
+      {
+        title: 'Interviews',
+        icon: 'custom-user-add',
+        to: '/interviews'
       },
       {
         title: 'Payments',
@@ -177,6 +326,11 @@ const leftDrawerConfig: Record<string, any> = {
         ]
       },
 
+      {
+        title: 'Coins',
+        icon: 'custom-wallet',
+        to: '/coins'
+      },
       {
         title: 'Chat',
         icon: 'custom-chat',

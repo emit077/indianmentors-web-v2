@@ -246,6 +246,6 @@ const mentorListConfig: Record<string, any> = {
   }
 };
 
-const pageConfig = mentorListConfig[user.account_type];
+const pageConfig = mentorListConfig[user.account_type] || mentorListConfig[$keys.ACCOUNT_ADMIN];
 export default pageConfig;
 

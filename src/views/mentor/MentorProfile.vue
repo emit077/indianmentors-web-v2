@@ -10,10 +10,12 @@ import ConfigField from '@/components/shared/ConfigField.vue';
 import ProfileAreaPanel from '@/components/profile/ProfileAreaPanel.vue';
 import ProfileIdentity from '@/components/profile/ProfileIdentity.vue';
 import ProfileWorkspace from '@/components/profile/ProfileWorkspace.vue';
+import ProfileSectionDialog from '@/components/profile/ProfileSectionDialog.vue';
+import type { ProfileField } from '@/components/profile/profileFields';
 import pageConfig from './config/mentor_profile';
 import male from '@/assets/images/gender/male.png';
 import female from '@/assets/images/gender/female.png';
-import { mdiAccountOutline, mdiCalendarBlankOutline, mdiEmailOutline, mdiPhoneOutline } from '@mdi/js';
+import { mdiAccountOutline, mdiCalendarBlankOutline, mdiEmailOutline, mdiPencilOutline, mdiPhoneOutline } from '@mdi/js';
 
 interface MentorField {
   data: string;
@@ -65,10 +67,16 @@ const workspaceTabs = [
 
 const route = useRoute();
 const loading = ref(false);
+const saving = ref(false);
 const error = ref<string | null>(null);
 const tutorData = ref<Record<string, any>>({});
 const activeWorkspace = ref('profile');
 const activeSection = ref(mentorSections[0]?.sectionKey ?? '');
+const editorOpen = ref(false);
+const editorTitle = ref('');
+const editorFields = ref<ProfileField[]>([]);
+const editorValues = ref<Record<string, unknown>>({});
+const editorSectionKey = ref('');
 
 const tutorId = computed(() => {
   try {
@@ -86,10 +94,30 @@ const sectionLinks = computed(() =>
 );
 
 const photo = computed(() => {
+  const uploaded =
+    tutorData.value.profile_picture ||
+    tutorData.value.profilePicture ||
+    tutorData.value.basic_details?.profile_picture;
+  if (uploaded) return String(uploaded);
   if (tutorData.value.gender === 'Male') return male;
   if (tutorData.value.gender === 'Female') return female;
   return '';
 });
+
+const savePhoto = async (picture: string) => {
+  const previous = tutorData.value.profile_picture;
+  tutorData.value = { ...tutorData.value, profile_picture: picture };
+  saving.value = true;
+  try {
+    await api.post(URLS.TUTOR_PROFILE_UPDATE, { tutor_table_id: tutorId.value, profile_picture: picture });
+  } catch (err: unknown) {
+    tutorData.value = { ...tutorData.value, profile_picture: previous };
+    const failure = err as { message?: string };
+    error.value = failure.message || 'Could not update the profile photo';
+  } finally {
+    saving.value = false;
+  }
+};
 
 const subtitle = computed(() => {
   const place = [tutorData.value.city, tutorData.value.state].filter(Boolean).join(', ');
@@ -127,6 +155,47 @@ const actions = computed(() => [
 ]);
 
 const educationsFor = (sectionKey: string) => (tutorData.value[sectionKey] || []) as EducationRecord[];
+
+const toFormFields = (section: MentorSection): ProfileField[] =>
+  section.fields
+    .filter((field) => field.label !== 'Educations')
+    .map((field) => ({ key: field.data, label: field.label, cols: field.cols }));
+
+const openEditor = (section: MentorSection) => {
+  const bucket = tutorData.value[section.sectionKey];
+  const source =
+    bucket && typeof bucket === 'object' && !Array.isArray(bucket)
+      ? (bucket as Record<string, unknown>)
+      : tutorData.value;
+  editorTitle.value = section.title;
+  editorFields.value = toFormFields(section);
+  editorValues.value = { ...source };
+  editorSectionKey.value = section.sectionKey;
+  editorOpen.value = true;
+};
+
+const saveEditor = async (values: Record<string, unknown>) => {
+  saving.value = true;
+  try {
+    await api.post(URLS.TUTOR_PROFILE_UPDATE, { tutor_table_id: tutorId.value, ...values });
+    const bucket = tutorData.value[editorSectionKey.value];
+    if (bucket && typeof bucket === 'object' && !Array.isArray(bucket)) {
+      tutorData.value = {
+        ...tutorData.value,
+        ...values,
+        [editorSectionKey.value]: { ...bucket, ...values }
+      };
+    } else {
+      tutorData.value = { ...tutorData.value, ...values };
+    }
+    editorOpen.value = false;
+  } catch (err: unknown) {
+    const failure = err as { message?: string };
+    error.value = failure.message || 'Could not update the mentor profile';
+  } finally {
+    saving.value = false;
+  }
+};
 
 const fetchTutorProfile = async () => {
   if (!tutorId.value) {
@@ -178,8 +247,10 @@ onMounted(() => {
         :subtitle="subtitle"
         :photo="photo"
         photo-alt="Mentor photo"
+        editable
         :actions="actions"
         :quick-info="quickInfo"
+        @change="savePhoto"
       />
     </template>
     <template #profile>
@@ -192,7 +263,14 @@ onMounted(() => {
         rounded="md"
       >
         <v-card-item class="px-4 px-md-5 py-3">
-          <div class="text-h5 font-weight-medium">{{ section.title }}</div>
+          <div class="d-flex align-center justify-space-between ga-3">
+            <div class="text-h5 font-weight-medium">{{ section.title }}</div>
+            <v-btn variant="flat" color="primary" size="small" class="text-none font-weight-medium" :disabled="saving"
+              @click="openEditor(section)">
+              <v-icon :icon="mdiPencilOutline" start />
+              Edit
+            </v-btn>
+          </div>
         </v-card-item>
         <v-divider />
         <v-card-text class="pa-4 pa-md-5">
@@ -253,4 +331,6 @@ onMounted(() => {
       <ProfileAreaPanel title="Sessions" message="Sessions for this mentor will show here." />
     </template>
   </ProfileWorkspace>
+  <ProfileSectionDialog v-model="editorOpen" :title="editorTitle" :fields="editorFields" :values="editorValues"
+    :saving="saving" @save="saveEditor" />
 </template>

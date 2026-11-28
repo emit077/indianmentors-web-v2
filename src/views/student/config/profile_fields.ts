@@ -1,102 +1,64 @@
+import type { ChoiceMap } from '@/utils/choice';
 import {
-  addressTypeChoices,
-  agePreferenceChoices,
-  batchChoices,
-  boardChoices,
-  budgetChoices,
-  documentTypeChoices,
-  experienceChoices,
-  genderChoices,
-  hiringChoices,
-  incomeChoices,
-  jobTypeChoices,
-  languageChoices,
-  learningModeChoices,
-  offlineLocationChoices,
-  planChoices,
-  professionChoices,
-  qualificationChoices,
-  relationshipChoices,
-  religionChoices,
-  roleChoices,
-  streamChoices,
-  teachingStyleChoices,
-  tutorGenderChoices,
-  tutorTypeChoices,
-  type ChoiceMap
+  studentAddressTypeChoices,
+  studentAgeChoices,
+  studentBatchChoices,
+  studentBoardChoices,
+  studentClassLocationChoices,
+  studentClassModeChoices,
+  studentCourseChoices,
+  studentExperienceChoices,
+  studentGenderChoices,
+  studentHobbyChoices,
+  studentIncomeChoices,
+  studentJobTypeChoices,
+  studentLanguageChoices,
+  studentMaritalChoices,
+  studentMediumChoices,
+  studentPerformanceChoices,
+  studentPriorityChoices,
+  studentQualificationChoices,
+  studentReferralChoices,
+  studentRegistrationChoices,
+  studentRelationChoices,
+  studentReligionChoices,
+  studentSessionChoices,
+  studentStreamChoices,
+  studentSyllabusTypeChoices,
+  studentTutorGenderChoices,
+  studentTutorTypeChoices,
+  studentWeekdayChoices
 } from '@/utils/choice';
+import {
+  fieldFormat,
+  isEmptyValue,
+  type MasterOptionKey,
+  type ProfileField,
+  type ProfileSection
+} from '@/components/profile/profileFields';
 
-export type FieldFormat = '' | 'text' | 'date' | 'choice' | 'chips' | 'boolean' | 'phone' | 'email' | 'longtext' | 'custom';
+export type { FieldFormat, ProfileField, ProfileSection } from '@/components/profile/profileFields';
+export {
+  displayFields,
+  editFields,
+  fieldFormat,
+  isEmptyValue,
+  isFieldDisabled,
+  isFieldEditable,
+  isFieldReadonly,
+  isFieldRequired,
+  isFieldVisible
+} from '@/components/profile/profileFields';
 
-type FieldRule = boolean | ((values: Record<string, unknown>) => boolean);
-
-export type ProfileField = {
-  label: string;
-  key: string;
-  required?: FieldRule;
-  displayFormat?: FieldFormat;
-  editFormat?: FieldFormat;
-  choices?: ChoiceMap;
-  editable?: boolean;
-  cols?: number;
-  when?: (values: Record<string, unknown>) => boolean;
-  disabled?: FieldRule;
-  readonly?: FieldRule;
-  aliases?: string[];
-  hidden?: boolean;
-  class?: string;
-};
-
-export type ProfileSection = {
-  title: string;
-  navTitle: string;
-  sectionKey: string;
-  layout: 'fields' | 'addresses' | 'guardians' | 'documents' | 'split';
-  optional?: boolean;
-  fields: ProfileField[];
-};
-
-export type AddressView = {
-  addressType: string;
-  country: string;
-  state: string;
-  city: string;
-  locality: string;
-  streetAddress: string;
-  pincode: string;
-  landmark: string;
-  isPrimary: boolean;
-  canTravelToTutor: boolean;
-  commuteNotes: string;
-};
-
-export type GuardianView = {
-  name: string;
-  relationship: string;
-  mobileNumber: string;
-  whatsappNumber: string;
-  alternateContactNumber: string;
-  email: string;
-  profession: string;
-  jobType: string;
-  designation: string;
-  annualIncomeRange: string;
-  isPrimaryContact: boolean;
-  roles: string[];
-};
-
-export type DocumentView = {
-  documentType: string;
-  file: string;
-  description: string;
-  uploadedAt: string;
-};
+export type ProfileRecord = Record<string, unknown>;
 
 export type ProfileView = {
-  values: Record<string, unknown>;
-  addresses: AddressView[];
-  guardians: GuardianView[];
-  documents: DocumentView[];
+  values: ProfileRecord;
+  addresses: ProfileRecord[];
+  guardians: ProfileRecord[];
+  subjectRequirements: ProfileRecord[];
+  preferredTimeSlots: ProfileRecord[];
+  optionLabels: Record<MasterOptionKey, ChoiceMap>;
   picture: string;
   contactMobile: string;
   contactEmail: string;
@@ -109,302 +71,206 @@ export type ProfileView = {
   studentType: string;
 };
 
-const seniorGrades = ['grade 11', 'grade 12', 'grade_11', 'grade_12', '11', '12', 'ug', 'pg'];
-
-const needsAcademicStream = (values: Record<string, unknown>) => {
-  const grade = String(values.grade_level || '').toLowerCase();
-  return seniorGrades.some((item) => grade === item || grade.includes(item));
+export type StudentProfileBody = {
+  student?: ProfileRecord;
+  academic_details?: ProfileRecord;
+  subject_requirements?: ProfileRecord[];
+  tutoring_preferences?: ProfileRecord;
+  preferred_time_slots?: ProfileRecord[];
+  tutor_preference?: ProfileRecord;
+  addresses?: ProfileRecord[];
+  guardians?: ProfileRecord[];
+  referral_source?: ProfileRecord;
 };
 
-const needsStudentMobile = (values: Record<string, unknown>) => {
-  const age = Number(values.age);
-  return Number.isFinite(age) && age >= 13;
-};
+const text = (label: string, key: string, extra: Partial<ProfileField> = {}): ProfileField => ({ label, key, ...extra });
+
+const choice = (
+  label: string,
+  key: string,
+  choices: ChoiceMap,
+  extra: Partial<ProfileField> = {}
+): ProfileField => ({
+  label,
+  key,
+  choices,
+  displayFormat: 'choice',
+  editFormat: 'choice',
+  ...extra
+});
+
+const chips = (label: string, key: string, choices: ChoiceMap | undefined, extra: Partial<ProfileField> = {}): ProfileField => ({
+  label,
+  key,
+  choices,
+  displayFormat: 'chips',
+  editFormat: 'chips',
+  cols: 12,
+  ...extra
+});
+
+const flag = (label: string, key: string, extra: Partial<ProfileField> = {}): ProfileField => ({
+  label,
+  key,
+  displayFormat: 'boolean',
+  editFormat: 'boolean',
+  ...extra
+});
+
+const notes = (label: string, key: string, extra: Partial<ProfileField> = {}): ProfileField => ({
+  label,
+  key,
+  displayFormat: 'longtext',
+  editFormat: 'longtext',
+  cols: 12,
+  ...extra
+});
+
+const recordId: ProfileField = { label: 'Id', key: 'id', hidden: true, editable: false };
 
 export const profileSections: ProfileSection[] = [
   {
-    title: 'Basic details',
-    navTitle: 'Basic',
-    sectionKey: 'basic_details',
+    title: 'Personal profile',
+    navTitle: 'Personal',
+    sectionKey: 'student',
     layout: 'fields',
     fields: [
-      { label: 'First name', key: 'first_name', required: true, aliases: ['firstName'] },
-      { label: 'Last name', key: 'last_name', required: true, aliases: ['lastName'] },
-      {
-        label: 'Date of birth',
-        key: 'date_of_birth',
-        required: true,
-        displayFormat: 'date',
-        editFormat: 'date',
-        aliases: ['dateOfBirth']
-      },
-      {
-        label: 'Gender',
-        key: 'gender',
-        required: true,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: genderChoices
-      },
-      {
-        label: 'Student mobile',
-        key: 'student_mobile',
-        required: needsStudentMobile,
-        displayFormat: 'phone',
-        editFormat: 'phone',
-        aliases: ['mobile', 'studentMobile']
-      },
-      {
-        label: 'Whatsapp number',
-        key: 'whatsapp_number',
-        required: needsStudentMobile,
-        displayFormat: 'phone',
-        editFormat: 'phone',
-        aliases: ['whatsappNumber']
-      },
-      { label: 'Email', key: 'email', required: true, displayFormat: 'email', editFormat: 'email' }
+      text('Student ID', 'student_id', { editable: false }),
+      text('Name', 'full_name', { editable: false }),
+      text('Mobile', 'mobile', { editable: false, displayFormat: 'phone' }),
+      text('Email', 'email', { editable: false, displayFormat: 'email' }),
+      text('Country', 'country', { editable: false }),
+      text('Date of birth', 'date_of_birth', { displayFormat: 'date', editFormat: 'date', group: 'student' }),
+      choice('Gender', 'gender', studentGenderChoices, { group: 'student' }),
+      choice('Religion', 'religion', studentReligionChoices, { group: 'student' }),
+      text('WhatsApp number', 'whatsapp_number', { displayFormat: 'phone', editFormat: 'phone', maxLength: 15, group: 'student' }),
+      text('Alternate mobile', 'alternate_mobile', { displayFormat: 'phone', editFormat: 'phone', maxLength: 15, group: 'student' }),
+      choice('Registration type', 'registration_type', studentRegistrationChoices, { group: 'student' }),
+      text('Signing date', 'signing_date', { displayFormat: 'datetime', editFormat: 'datetime', group: 'student' })
     ]
   },
   {
-    title: 'Academic details',
-    navTitle: 'Academic',
-    sectionKey: 'academic_details',
+    title: 'Education',
+    navTitle: 'Education',
+    sectionKey: 'education',
     layout: 'fields',
     fields: [
-      {
-        label: 'Grade',
-        key: 'grade_level',
-        required: true,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        aliases: ['class_name', 'grade']
-      },
-      {
-        label: 'Class',
-        key: 'class_name',
-        required: true,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        aliases: ['grade']
-      },
-      {
-        label: 'Stream',
-        key: 'academic_stream',
-        required: needsAcademicStream,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: streamChoices,
-        when: (values) => needsAcademicStream(values) || Boolean(values.academic_stream)
-      },
-      {
-        label: 'Board / university',
-        key: 'board_university',
-        required: true,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: boardChoices,
-        aliases: ['education_board', 'board_name', 'board']
-      },
-      { label: 'Course', key: 'course_name', aliases: ['courseName'] },
-      {
-        label: 'School / college',
-        key: 'institution_name',
-        required: true,
-        aliases: ['school_name', 'schoolName']
-      },
-      { label: 'Achievements', key: 'achievements', displayFormat: 'longtext', editFormat: 'longtext', cols: 12 },
-      {
-        label: 'Learning challenges',
-        key: 'learning_challenges',
-        displayFormat: 'longtext',
-        editFormat: 'longtext',
-        cols: 12,
-        aliases: ['special_concerns']
-      }
+      choice('Class', 'class_name', {}, { optionsKey: 'classes', group: 'academic_details' }),
+      choice('Academic stream', 'academic_stream', studentStreamChoices, { group: 'academic_details' }),
+      text('School or college', 'institute', { maxLength: 255, group: 'academic_details' }),
+      text('University', 'university', { maxLength: 255, group: 'academic_details' }),
+      choice('Board', 'board', studentBoardChoices, { group: 'academic_details' }),
+      choice('Course', 'course', studentCourseChoices, { group: 'academic_details' }),
+      text('Course specialisation', 'course_specialisation', { maxLength: 100, group: 'academic_details' }),
+      choice('Medium', 'medium', studentMediumChoices, { group: 'academic_details' }),
+      choice('Syllabus type', 'syllabus_type', studentSyllabusTypeChoices, { group: 'academic_details' }),
+      notes('Achievements', 'achievements', { group: 'academic_details' }),
+      notes('Learning challenges', 'learning_challenges', { group: 'academic_details' }),
+      flag('Previous tuition', 'previous_tuition', { group: 'academic_details' }),
+      notes('Previous tuition details', 'previous_tuition_details', { group: 'academic_details' })
     ]
   },
-
   {
-    title: 'Addresses',
-    navTitle: 'Address',
-    sectionKey: 'addresses',
+    title: 'Subject requirements',
+    navTitle: 'Subjects',
+    sectionKey: 'subject_requirements',
     layout: 'split',
     fields: [
-      {
-        label: 'Address type',
-        key: 'address_type',
-        required: true,
-        choices: addressTypeChoices,
-        aliases: ['addressType'],
-        displayFormat: 'custom',
-        cols: 12
-      },
-      {
-        label: 'Full address',
-        key: 'street_address',
-        required: true,
-        aliases: ['fullAddress'],
-        cols: 12
-      },
-      {
-        label: 'City',
-        key: 'city',
-        required: true,
-        aliases: ['city'],
-        cols: 6
-      },
-      {
-        label: 'State',
-        key: 'state',
-        required: true,
-        aliases: ['state'],
-        cols: 6
-      },
-      {
-        label: 'Country',
-        key: 'country',
-        required: true,
-        aliases: ['country']
-      },
-      {
-        label: 'Pincode',
-        key: 'pincode',
-        required: true,
-        aliases: ['pincode'],
-        cols: 6
-      },
+      recordId,
+      choice('Subject', 'subject', {}, { required: true, optionsKey: 'subjects', cols: 12 }),
+      choice('Priority', 'priority', studentPriorityChoices, { defaultValue: 'Medium' }),
+      text('Classes per week', 'classes_per_week', { editFormat: 'number', displayFormat: 'number', min: 1, max: 14 }),
+      choice('Session duration', 'session_duration', studentSessionChoices),
+      choice('Current performance', 'current_performance', studentPerformanceChoices),
+      notes('Focus areas', 'focus_areas'),
+      notes('Notes', 'notes')
     ]
   },
   {
-    title: 'Tutoring preferences',
-    navTitle: 'Tutoring',
+    title: 'Class arrangement and schedule',
+    navTitle: 'Schedule',
     sectionKey: 'tutoring_preferences',
     layout: 'fields',
     fields: [
-      {
-        label: 'Mode of class',
-        key: 'tutor_learning_mode',
-        required: true,
-        displayFormat: 'choice',
+      chips('Subjects opted', 'subjects_opted', {}, {
         editFormat: 'choice',
-        choices: learningModeChoices,
-        aliases: ['learning_mode', 'class_mode']
-      },
-      {
-        label: 'Offline location',
-        key: 'offline_location_type',
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: offlineLocationChoices,
-        when: (values) =>
-          values.tutor_learning_mode === 'offline' || values.tutor_learning_mode === 'hybrid' || Boolean(values.offline_location_type)
-      },
-      {
-        label: 'Batch type',
-        key: 'batch_type',
-        required: true,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: batchChoices
-      },
-      { label: 'Preferred days', key: 'preferred_days', required: true, displayFormat: 'chips', editFormat: 'chips', cols: 12 },
-      { label: 'Time slots', key: 'preferred_time_slots', required: true, displayFormat: 'chips', editFormat: 'chips', cols: 12 },
-      {
-        label: 'Custom duration (minutes)',
-        key: 'custom_session_duration',
-        when: (values) => Boolean(values.custom_session_duration)
-      },
-      {
-        label: 'Monthly budget',
-        key: 'monthly_budget',
-        required: true,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: budgetChoices,
-        aliases: ['budget_range']
-      },
-      {
-        label: 'Plan to hire',
-        key: 'tutor_hiring_timeline',
-        required: true,
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: hiringChoices,
-        aliases: ['plan_to_hire']
-      },
-      { label: 'Backup tutor', key: 'backup_tutor_required', displayFormat: 'boolean', editFormat: 'boolean' },
-      { label: 'Trial session', key: 'trial_session_required', displayFormat: 'boolean', editFormat: 'boolean' },
-      {
-        label: 'Plan interest',
-        key: 'subscription_plan_interest',
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: planChoices
-      },
-      { label: 'Career aspirations', key: 'career_aspirations', displayFormat: 'chips', editFormat: 'chips', cols: 12 },
-      { label: 'Hobbies', key: 'hobbies', displayFormat: 'chips', editFormat: 'chips', cols: 12 },
-      { label: 'Special concerns', key: 'special_concerns', displayFormat: 'chips', editFormat: 'chips', cols: 12 },
-      { label: 'Special tutoring', key: 'special_tutoring_requirements', displayFormat: 'chips', editFormat: 'chips', cols: 12 }
+        multiple: true,
+        optionsKey: 'subjects',
+        group: 'tutoring_preferences'
+      }),
+      choice('Class mode', 'class_mode', studentClassModeChoices, { required: true, group: 'tutoring_preferences' }),
+      choice('Batch type', 'batch_type', studentBatchChoices, { required: true, group: 'tutoring_preferences' }),
+      choice('Class location', 'class_location', studentClassLocationChoices, { required: true, group: 'tutoring_preferences' }),
+      chips('Preferred days', 'preferred_days', studentWeekdayChoices, { group: 'tutoring_preferences' }),
+      text('Preferred start date', 'preferred_start_date', {
+        displayFormat: 'date',
+        editFormat: 'date',
+        group: 'tutoring_preferences'
+      }),
+      notes('Scheduling instructions', 'additional_scheduling_instructions', { group: 'tutoring_preferences' })
     ]
   },
   {
-    title: 'Tutor preferences',
+    title: 'Preferred times',
+    navTitle: 'Times',
+    sectionKey: 'preferred_time_slots',
+    layout: 'split',
+    fields: [
+      recordId,
+      text('Start time', 'start_time', { required: true, displayFormat: 'time', editFormat: 'time' }),
+      text('End time', 'end_time', { required: true, displayFormat: 'time', editFormat: 'time' })
+    ]
+  },
+  {
+    title: 'Locations',
+    navTitle: 'Locations',
+    sectionKey: 'addresses',
+    layout: 'split',
+    fields: [
+      recordId,
+      choice('Address type', 'address_type', studentAddressTypeChoices, { required: true, cols: 12 }),
+      text('Country', 'country', { defaultValue: 'India' }),
+      text('State', 'state', { required: true }),
+      text('City', 'city', { required: true }),
+      text('Locality', 'locality'),
+      notes('Street address', 'street_address', { required: true }),
+      text('Pincode', 'pincode', { required: true, maxLength: 10 }),
+      text('Landmark', 'landmark'),
+      text('Map pin', 'location', { displayFormat: 'location', editFormat: 'location', cols: 12 }),
+      flag('Commute available', 'commute_available'),
+      flag('Primary service location', 'is_primary_service_location'),
+      text('Service radius (km)', 'service_radius_km', { editFormat: 'number', displayFormat: 'number', min: 0, max: 100 })
+    ]
+  },
+  {
+    title: 'Preferred tutor',
     navTitle: 'Tutor',
     sectionKey: 'tutor_preference',
     layout: 'fields',
     optional: true,
     fields: [
-      { label: 'Gender', key: 'gender_preference', displayFormat: 'choice', editFormat: 'choice', choices: tutorGenderChoices },
-      { label: 'Religion', key: 'religion_preference', displayFormat: 'choice', editFormat: 'choice', choices: religionChoices },
-      { label: 'Age', key: 'age_preference', displayFormat: 'choice', editFormat: 'choice', choices: agePreferenceChoices },
-      { label: 'Tutor type', key: 'tutor_type_preference', displayFormat: 'choice', editFormat: 'choice', choices: tutorTypeChoices },
-      {
-        label: 'Qualification',
-        key: 'qualification_preference',
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: qualificationChoices
-      },
-      {
-        label: 'Experience',
-        key: 'experience_preference',
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: experienceChoices
-      },
-      { label: 'Language', key: 'language_preference', displayFormat: 'choice', editFormat: 'choice', choices: languageChoices },
-      {
-        label: 'Teaching style',
-        key: 'teaching_style_preference',
-        displayFormat: 'choice',
-        editFormat: 'choice',
-        choices: teachingStyleChoices
-      },
-      {
-        label: 'Background verification',
-        key: 'background_verification_required',
-        displayFormat: 'boolean',
-        editFormat: 'boolean'
-      },
-      {
-        label: 'Qualification verification',
-        key: 'qualification_verification_required',
-        displayFormat: 'boolean',
-        editFormat: 'boolean'
-      },
-      {
-        label: 'Experience verification',
-        key: 'experience_verification_required',
-        displayFormat: 'boolean',
-        editFormat: 'boolean'
-      },
-      {
-        label: 'Backup tutor',
-        key: 'tutor_backup_required',
-        displayFormat: 'boolean',
-        editFormat: 'boolean',
-        aliases: ['backup_tutor_required']
-      }
+      choice('Gender', 'gender_preference', studentTutorGenderChoices, { group: 'tutor_preference' }),
+      choice('Religion', 'religion_preference', studentReligionChoices, { group: 'tutor_preference' }),
+      choice('Marital status', 'marital_status', studentMaritalChoices, { group: 'tutor_preference' }),
+      choice('Age', 'age_preference', studentAgeChoices, { group: 'tutor_preference' }),
+      choice('Tutor type', 'tutor_type', studentTutorTypeChoices, { required: true, group: 'tutor_preference' }),
+      choice('Minimum qualification', 'minimum_qualification', studentQualificationChoices, { required: true, group: 'tutor_preference' }),
+      choice('Experience', 'experience', studentExperienceChoices, { required: true, group: 'tutor_preference' }),
+      choice('Preferred language', 'preferred_languages', studentLanguageChoices, { required: true, group: 'tutor_preference' }),
+      notes('Additional requirements', 'additional_requirements', { group: 'tutor_preference' }),
+      flag('Background verification', 'background_verification', { group: 'tutor_preference' }),
+      flag('Qualification verification', 'qualification_verification', { group: 'tutor_preference' }),
+      flag('Experience verification', 'experience_verification', { group: 'tutor_preference' }),
+      flag('Backup tutor required', 'backup_tutor_required', { group: 'tutor_preference' }),
+      text('Budget', 'budget', {
+        required: true,
+        editFormat: 'number',
+        displayFormat: 'number',
+        min: 0,
+        max: 1000000,
+        group: 'tutor_preference'
+      }),
+      choice('Hobbies', 'hobbies', studentHobbyChoices, { required: true, group: 'tutor_preference' })
     ]
   },
   {
@@ -413,388 +279,360 @@ export const profileSections: ProfileSection[] = [
     sectionKey: 'guardians',
     layout: 'guardians',
     fields: [
+      recordId,
+      text('First name', 'first_name', { required: true, maxLength: 100 }),
+      text('Last name', 'last_name', { required: true, maxLength: 100 }),
+      choice('Relation', 'relation', studentRelationChoices, { required: true }),
+      text('Mobile', 'mobile', { required: true, displayFormat: 'phone', editFormat: 'phone', maxLength: 15 }),
+      text('WhatsApp', 'whatsapp', { displayFormat: 'phone', editFormat: 'phone', maxLength: 15 }),
+      text('Email', 'email', { required: true, displayFormat: 'email', editFormat: 'email' }),
+      text('Profession', 'profession', { required: true, maxLength: 100 }),
+      choice('Job type', 'job_type', studentJobTypeChoices, { required: true }),
+      text('Designation', 'designation', { maxLength: 100 }),
+      choice('Annual income', 'annual_income', studentIncomeChoices, { required: true }),
+      flag('Primary contact', 'is_primary_contact')
     ]
   },
   {
-    title: 'Documents',
-    navTitle: 'Documents',
-    sectionKey: 'documents',
-    layout: 'documents',
-    optional: true,
-    fields: []
+    title: 'Referral',
+    navTitle: 'Referral',
+    sectionKey: 'referral_source',
+    layout: 'fields',
+    fields: [
+      choice('Source', 'source', studentReferralChoices, { required: true, group: 'referral_source', cols: 12 }),
+      text('Other details', 'other_details', { maxLength: 255, cols: 12, group: 'referral_source' })
+    ]
   }
 ];
 
-const asRecord = (value: unknown): Record<string, any> =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, any>) : {};
+const asRecord = (value: unknown): ProfileRecord =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as ProfileRecord) : {};
 
-const readPath = (source: Record<string, any>, path: string): unknown => {
-  return path.split('.').reduce<unknown>((current, part) => {
-    if (!current || typeof current !== 'object') return undefined;
-    return (current as Record<string, unknown>)[part];
-  }, source);
+const textOf = (value: unknown) => (value == null ? '' : String(value));
+
+const idText = (value: unknown) => {
+  if (typeof value === 'number' && Number.isInteger(value)) return String(value);
+  if (typeof value === 'string' && value.trim()) return value.trim();
+  const record = asRecord(value);
+  if (record.id != null && record.id !== '') return String(record.id);
+  return '';
 };
 
-const firstValue = (source: Record<string, any>, keys: string[]): unknown => {
-  for (const key of keys) {
-    const value = key.includes('.') ? readPath(source, key) : source[key];
-    if (value !== undefined && value !== null && value !== '') return value;
+const idList = (value: unknown) => (Array.isArray(value) ? value.map(idText).filter(Boolean) : []);
+
+const finiteOrNull = (value: unknown) => {
+  if (value === '' || value == null) return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+};
+
+export const pointOrNull = (value: unknown): { latitude: number; longitude: number } | null => {
+  const record = asRecord(value);
+  const latitude = finiteOrNull(record.latitude ?? record.lat);
+  const longitude = finiteOrNull(record.longitude ?? record.lng ?? record.long);
+  if (latitude == null || longitude == null) return null;
+  return { latitude, longitude };
+};
+
+const jsonObject = (value: unknown): ProfileRecord => {
+  if (value && typeof value === 'object' && !Array.isArray(value)) return value as ProfileRecord;
+  const textValue = textOf(value).trim();
+  if (!textValue) return {};
+  try {
+    const parsed = JSON.parse(textValue) as unknown;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed as ProfileRecord;
+  } catch {
+    return {};
   }
-  return undefined;
+  return {};
 };
 
-export const isEmptyValue = (value: unknown) => {
-  if (value === null || value === undefined || value === '') return true;
-  if (Array.isArray(value)) return value.length === 0;
-  return false;
+const stringList = (value: unknown) => {
+  const items = Array.isArray(value) ? value : [];
+  return items.map((item) => textOf(item).trim()).filter(Boolean);
 };
 
-const ruleOn = (rule: FieldRule | undefined, values: Record<string, unknown>) =>
-  typeof rule === 'function' ? rule(values) : Boolean(rule);
-
-export const fieldFormat = (field: ProfileField, mode: 'display' | 'edit' = 'display') => {
-  const format = mode === 'edit' ? field.editFormat || field.displayFormat : field.displayFormat || field.editFormat;
-  return format || 'text';
+const isoDate = (value: unknown) => {
+  const raw = textOf(value).trim();
+  const iso = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (iso) return iso[1];
+  const named = raw.match(/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/);
+  if (!named) return '';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const month = months.indexOf(named[2]);
+  if (month < 0) return '';
+  return `${named[3]}-${String(month + 1).padStart(2, '0')}-${named[1].padStart(2, '0')}`;
 };
 
-export const isFieldRequired = (field: ProfileField, values: Record<string, unknown>) => ruleOn(field.required, values);
-
-export const isFieldDisabled = (field: ProfileField, values: Record<string, unknown>) => ruleOn(field.disabled, values);
-
-export const isFieldReadonly = (field: ProfileField, values: Record<string, unknown>) => ruleOn(field.readonly, values);
-
-export const isFieldVisible = (field: ProfileField, values: Record<string, unknown>) => {
-  if (field.hidden) return false;
-  if (field.when) return field.when(values);
-  return true;
-};
-
-export const isFieldEditable = (field: ProfileField) => field.editable !== false;
-
-export const displayFields = (fields: ProfileField[], values: Record<string, unknown>) =>
-  fields.filter((field) => isFieldVisible(field, values));
-
-export const editFields = (fields: ProfileField[], values: Record<string, unknown>) =>
-  fields.filter((field) => isFieldVisible(field, values) && isFieldEditable(field));
-
-const fieldByKey = new Map(profileSections.flatMap((section) => section.fields).map((field) => [field.key, field]));
-
-const keysFor = (key: string) => [key, ...(fieldByKey.get(key)?.aliases || []).filter((alias) => alias !== key)];
-
-export const humanize = (value: unknown, choices?: Record<string, string>) => {
-  if (isEmptyValue(value) || typeof value === 'boolean') return '';
-  const raw = String(value).trim();
-  const mapped = choices?.[raw] || choices?.[raw.toLowerCase()];
-  if (mapped) return mapped;
-  return raw
-    .replace(/[_-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-};
-
-export const formatDate = (value: unknown) => {
-  if (isEmptyValue(value)) return '';
-  const date = new Date(String(value));
-  if (Number.isNaN(date.getTime())) return String(value);
+const formatDate = (value: unknown) => {
+  const iso = isoDate(value);
+  if (!iso) return textOf(value).trim();
+  const [year, month, day] = iso.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (Number.isNaN(date.getTime())) return iso;
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
-const formatQuickDate = (value: unknown) => {
-  if (isEmptyValue(value)) return '';
-  const date = new Date(String(value));
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const countryName = (value: unknown) => {
+  if (typeof value === 'string') return value;
+  const record = asRecord(value);
+  return textOf(record.country_name || record.name);
 };
 
 const accountState = (value: unknown) => {
   if (typeof value === 'boolean') return { label: value ? 'Active' : 'Inactive', active: value };
   if (isEmptyValue(value)) return { label: '', active: null as boolean | null };
-  const normalized = String(value).trim().toLowerCase();
+  const normalized = textOf(value).trim().toLowerCase();
   if (['active', 'true', 'yes'].includes(normalized)) return { label: 'Active', active: true };
   if (['inactive', 'false', 'no', 'suspended', 'disabled'].includes(normalized)) {
     return { label: normalized === 'suspended' ? 'Suspended' : 'Inactive', active: false };
   }
-  return { label: humanize(value), active: null as boolean | null };
+  return { label: textOf(value), active: null as boolean | null };
 };
 
-export const ageFromDateOfBirth = (value: unknown) => {
-  if (isEmptyValue(value)) return '';
-  const birth = new Date(String(value));
-  if (Number.isNaN(birth.getTime())) return '';
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const monthDiff = today.getMonth() - birth.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) age -= 1;
-  return age >= 0 ? age : '';
+const labelMap = (entries: Array<[string, string]>): ChoiceMap => {
+  const map: ChoiceMap = {};
+  for (const [id, label] of entries) {
+    if (id && label) map[id] = label;
+  }
+  return map;
 };
 
-const toLabelList = (value: unknown, choices?: Record<string, string>): string[] => {
-  if (isEmptyValue(value)) return [];
-  const items = Array.isArray(value) ? value : [value];
-  return items
-    .map((item) => {
-      if (typeof item === 'string' || typeof item === 'number') return humanize(item, choices);
-      const record = asRecord(item);
-      return humanize(record.name || record.label || record.code || '', choices);
-    })
-    .filter(Boolean);
+const clockTime = (value: unknown) => {
+  const match = textOf(value).trim().match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (!match) return null;
+  return `${match[1]}:${match[2]}:${match[3] || '00'}`;
 };
 
-const toBoolean = (value: unknown): boolean | '' => {
-  if (typeof value === 'boolean') return value;
-  if (value === 'true' || value === 'yes' || value === 'Yes') return true;
-  if (value === 'false' || value === 'no' || value === 'No') return false;
-  return '';
+const isoDateTime = (value: unknown) => {
+  const raw = textOf(value).trim();
+  if (!raw) return null;
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
 };
 
-const splitName = (fullName: unknown) => {
-  const name = String(fullName || '').trim();
-  if (!name) return { first: '', last: '' };
-  const parts = name.split(/\s+/);
-  return { first: parts[0] || '', last: parts.slice(1).join(' ') };
+const writeField = (field: ProfileField, values: ProfileRecord) => {
+  const format = fieldFormat(field, 'edit');
+  const value = values[field.key];
+  if (field.optionsKey && (field.multiple || format === 'chips')) {
+    return idList(value)
+      .map((item) => Number(item))
+      .filter((item) => Number.isInteger(item));
+  }
+  if (field.optionsKey) {
+    const id = Number(idText(value));
+    return Number.isInteger(id) && id > 0 ? id : null;
+  }
+  if (format === 'boolean') return value === true;
+  if (format === 'number') {
+    if (value === '' || value == null) return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+  if (format === 'chips' || field.multiple) return stringList(value);
+  if (format === 'json') return jsonObject(value);
+  if (format === 'location') return pointOrNull(value) || pointOrNull(values);
+  if (format === 'date') return isoDate(value) || null;
+  if (format === 'time') return clockTime(value);
+  if (format === 'datetime') return isoDateTime(value);
+  if (format === 'choice' || format === 'chip') return textOf(value).trim() || null;
+  if (field.key === 'country') return textOf(value).trim() || 'India';
+  const written = textOf(value).trim();
+  return written || null;
 };
 
-const mapAddress = (item: Record<string, any>): AddressView => ({
-  addressType: humanize(item.address_type || item.addressType || 'current', addressTypeChoices),
-  country: String(item.country || 'India'),
-  state: String(item.state || ''),
-  city: String(item.city || ''),
-  locality: String(item.locality || ''),
-  streetAddress: String(item.street_address || item.streetAddress || item.address || ''),
-  pincode: String(item.pincode || item.pin_code || ''),
-  landmark: String(item.landmark || ''),
-  isPrimary: Boolean(item.is_primary || item.isPrimary),
-  canTravelToTutor: Boolean(item.can_travel_to_tutor || item.commute_availability),
-  commuteNotes: String(item.commute_notes || '')
+const recordPayload = (fields: ProfileField[], values: ProfileRecord) => {
+  const payload: ProfileRecord = {};
+  const id = values.id;
+  if (id !== '' && id != null) {
+    const numeric = Number(id);
+    payload.id = Number.isInteger(numeric) ? numeric : id;
+  }
+  for (const field of fields) {
+    if (field.key === 'id' || field.editable === false) continue;
+    payload[field.key] = writeField(field, values);
+  }
+  return payload;
+};
+
+export const sectionBody = (section: ProfileSection, values: ProfileRecord): StudentProfileBody => {
+  const grouped: Record<string, ProfileRecord> = {};
+  for (const field of section.fields) {
+    if (!field.group) continue;
+    if (!grouped[field.group]) grouped[field.group] = {};
+    grouped[field.group][field.key] = writeField(field, values);
+  }
+  return grouped as StudentProfileBody;
+};
+
+export const collectionBody = (section: ProfileSection, rows: ProfileRecord[]): StudentProfileBody => {
+  const list = rows.map((row) => recordPayload(section.fields, row));
+  if (section.sectionKey === 'addresses') return { addresses: list };
+  if (section.sectionKey === 'guardians') return { guardians: list };
+  if (section.sectionKey === 'preferred_time_slots') return { preferred_time_slots: list };
+  return { subject_requirements: list };
+};
+
+export const withOptionChoices = (sections: ProfileSection[], maps: Record<MasterOptionKey, ChoiceMap>) =>
+  sections.map((section) => ({
+    ...section,
+    fields: section.fields.map((field) => (field.optionsKey ? { ...field, choices: maps[field.optionsKey] || {} } : field))
+  }));
+
+const mapAddress = (item: ProfileRecord): ProfileRecord => ({
+  id: item.id ?? '',
+  address_type: textOf(item.address_type || item.addressType),
+  country: textOf(item.country || 'India'),
+  state: textOf(item.state),
+  city: textOf(item.city),
+  locality: textOf(item.locality),
+  street_address: textOf(item.street_address || item.streetAddress),
+  pincode: textOf(item.pincode),
+  landmark: textOf(item.landmark),
+  location: pointOrNull(item.location) || pointOrNull(item),
+  commute_available: item.commute_available === true || item.can_travel_to_tutor === true,
+  is_primary_service_location: item.is_primary_service_location === true || item.is_primary === true || item.isPrimary === true,
+  service_radius_km: item.service_radius_km ?? ''
 });
 
-const mapGuardian = (item: Record<string, any>): GuardianView => {
-  const first = item.first_name || item.firstName || '';
-  const last = item.last_name || item.lastName || '';
-  const roles = toLabelList(item.roles || item.role, roleChoices);
+const mapGuardian = (item: ProfileRecord): ProfileRecord => {
+  const combined = textOf(item.name).trim().split(/\s+/).filter(Boolean);
   return {
-    name: String(item.name || `${first} ${last}`).trim(),
-    relationship: humanize(item.relationship || item.relation || item.primary_contact_relation, relationshipChoices),
-    mobileNumber: String(item.mobile_number || item.mobile || item.primary_contact_mobile || ''),
-    whatsappNumber: String(item.whatsapp_number || ''),
-    alternateContactNumber: String(item.alternate_contact_number || ''),
-    email: String(item.email || item.primary_contact_email || ''),
-    profession: humanize(item.profession, professionChoices),
-    jobType: humanize(item.job_type, jobTypeChoices),
-    designation: String(item.designation || ''),
-    annualIncomeRange: humanize(item.annual_income_range, incomeChoices),
-    isPrimaryContact: Boolean(item.is_primary_contact || item.isPrimaryContact),
-    roles
+    id: item.id ?? '',
+    first_name: textOf(item.first_name || item.firstName || combined[0]),
+    last_name: textOf(item.last_name || item.lastName || combined.slice(1).join(' ')),
+    relation: textOf(item.relation || item.relationship),
+    mobile: textOf(item.mobile || item.mobile_number || item.mobileNumber),
+    whatsapp: textOf(item.whatsapp || item.whatsapp_number),
+    email: textOf(item.email),
+    profession: textOf(item.profession),
+    job_type: textOf(item.job_type),
+    designation: textOf(item.designation),
+    annual_income: textOf(item.annual_income || item.annual_income_range),
+    is_primary_contact: item.is_primary_contact === true || item.isPrimaryContact === true
   };
 };
 
-const legacyGuardians = (data: Record<string, any>): GuardianView[] => {
-  const guardians: GuardianView[] = [];
-  if (data.primary_contact_name) {
-    guardians.push(
-      mapGuardian({
-        name: data.primary_contact_name,
-        relationship: data.primary_contact_relation,
-        mobile_number: data.primary_contact_mobile,
-        email: data.primary_contact_email,
-        is_primary_contact: true,
-        roles: ['primary']
-      })
-    );
-  }
-  if (data.father_name) {
-    guardians.push(
-      mapGuardian({
-        name: data.father_name,
-        relationship: 'father',
-        mobile_number: data.father_mobile,
-        email: data.father_email
-      })
-    );
-  }
-  if (data.mother_name) {
-    guardians.push(
-      mapGuardian({
-        name: data.mother_name,
-        relationship: 'mother',
-        mobile_number: data.mother_mobile,
-        email: data.mother_email
-      })
-    );
-  }
-  if (data.emergency_contact_name) {
-    guardians.push(
-      mapGuardian({
-        name: data.emergency_contact_name,
-        relationship: 'guardian',
-        roles: ['emergency']
-      })
-    );
-  }
-  return guardians.filter((guardian) => guardian.name);
-};
+const mapRequirement = (item: ProfileRecord): ProfileRecord => ({
+  id: item.id ?? '',
+  subject: idText(item.subject),
+  subject_name: textOf(item.subject_name || asRecord(item.subject).subject_name),
+  subject_type: textOf(item.subject_type || asRecord(item.subject).subject_type),
+  priority: textOf(item.priority || 'Medium'),
+  classes_per_week: item.classes_per_week ?? '',
+  session_duration: textOf(item.session_duration),
+  current_performance: textOf(item.current_performance),
+  focus_areas: textOf(item.focus_areas),
+  notes: textOf(item.notes)
+});
 
-const fileLabel = (file: unknown) => {
-  if (!file) return '';
-  if (typeof file === 'string') return file;
-  const record = asRecord(file);
-  return String(record.url || record.name || record.file || 'Uploaded file');
-};
+const mapTimeSlot = (item: ProfileRecord): ProfileRecord => ({
+  id: item.id ?? '',
+  start_time: textOf(item.start_time),
+  end_time: textOf(item.end_time)
+});
 
-export const labelFor = (field: ProfileField, value: unknown) => {
-  const format = fieldFormat(field);
-  if (format === 'chips') return toLabelList(value, field.choices);
-  if (format === 'boolean') return toBoolean(value);
-  if (format === 'date') return formatDate(value);
-  if (format === 'choice') return humanize(value, field.choices);
-  if (typeof value === 'number') return String(value);
-  return isEmptyValue(value) ? '' : String(value);
-};
+const subjectRows = (value: unknown) => (Array.isArray(value) ? value.map(asRecord) : []);
 
-export const normalizeStudentProfile = (input: Record<string, any> | null | undefined): ProfileView => {
+export const normalizeStudentProfile = (input: ProfileRecord | null | undefined): ProfileView => {
   const data = asRecord(input);
-  const academic = asRecord(data.academic || data.academic_details);
-  const tutoring = asRecord(data.tutoring_preference || data.tutoring_preferences);
-  const tutor = asRecord(data.tutor_preference || data.tutor_preferences);
+  const academic = asRecord(data.academic_details);
+  const tutoring = asRecord(data.tutoring_preferences);
+  const tutor = asRecord(data.tutor_preference);
+  const referral = asRecord(data.referral_source);
   const user = asRecord(data.user);
-  const merged: Record<string, any> = { ...data, ...academic };
+  const subjects = subjectRows(tutoring.subjects_opted);
+  const requirements = (Array.isArray(data.subject_requirements) ? data.subject_requirements.map(asRecord) : []).map(mapRequirement);
+  const timeSlots = (Array.isArray(data.preferred_time_slots) ? data.preferred_time_slots.map(asRecord) : []).map(mapTimeSlot);
+  const classId = idText(academic.class_name);
+  const classLabel = textOf(academic.class_name_label);
+  const fullName =
+    textOf(data.full_name || user.full_name) || [data.first_name, data.last_name].filter(Boolean).join(' ');
+  const account = accountState(data.account_status ?? data.is_active ?? user.is_active);
 
-  const names = splitName(data.name || data.full_name || user.full_name || user.name);
-  const dateOfBirth = firstValue(merged, keysFor('date_of_birth'));
-  const age = firstValue(merged, ['age']) || ageFromDateOfBirth(dateOfBirth);
-
-  const values: Record<string, unknown> = {
-    student_id: firstValue(merged, ['student_id', 'studentId']) || '',
-    first_name: firstValue(merged, keysFor('first_name')) || names.first,
-    last_name: firstValue(merged, keysFor('last_name')) || names.last,
-    date_of_birth: dateOfBirth || '',
-    age,
-    gender: firstValue(merged, keysFor('gender')) || '',
-    grade_level: firstValue(merged, keysFor('grade_level')) || '',
-    class_name: firstValue(merged, keysFor('class_name')) || '',
-    academic_stream: firstValue(merged, keysFor('academic_stream')) || '',
-    academic_year: firstValue(merged, ['academic_year']) || '',
-    institution_name: firstValue(merged, keysFor('institution_name')) || '',
-    board_university: firstValue(merged, keysFor('board_university')) || '',
-    course_name: firstValue(merged, keysFor('course_name')) || '',
-    learning_mode: firstValue(data, ['learning_mode', 'learningMode']) || '',
-    student_mobile: firstValue(merged, keysFor('student_mobile')) || '',
-    whatsapp_number: firstValue(merged, keysFor('whatsapp_number')) || '',
-    email: firstValue(merged, keysFor('email')) || user.email || '',
-    competitive_exam_details: firstValue(merged, ['competitive_exam_details']) || '',
-    interaction_language: firstValue(merged, ['interaction_language', 'medium_of_instruction']) || '',
-    syllabus_coverage: firstValue(merged, ['syllabus_coverage']) || '',
-    syllabus_type: firstValue(merged, ['syllabus_type']) || '',
-    subjects: toLabelList(firstValue(merged, ['subjects', 'student_subjects'])),
-    learning_goals: toLabelList(firstValue(merged, ['learning_goals'])),
-    achievements: firstValue(merged, ['achievements']) || '',
-    learning_challenges:
-      (typeof firstValue(merged, ['learning_challenges']) === 'string' && firstValue(merged, ['learning_challenges'])) ||
-      (typeof data.special_concerns === 'string' ? data.special_concerns : '') ||
-      '',
-    has_previous_tuition: (() => {
-      const previous = firstValue(merged, ['has_previous_tuition', 'previous_tuition']);
-      if (typeof previous === 'string' && !['yes', 'no', 'true', 'false'].includes(previous.toLowerCase())) return true;
-      return toBoolean(previous);
-    })(),
-    previous_tuition_details: (() => {
-      const details = firstValue(merged, ['previous_tuition_details']);
-      if (details) return details;
-      const previous = firstValue(merged, ['previous_tuition']);
-      if (typeof previous === 'string' && !['yes', 'no', 'true', 'false'].includes(previous.toLowerCase())) return previous;
-      return '';
-    })(),
-    tutor_learning_mode: firstValue(tutoring, keysFor('tutor_learning_mode')) || firstValue(data, keysFor('tutor_learning_mode')) || '',
-    offline_location_type: firstValue(tutoring, ['offline_location_type']) || '',
-    batch_type: firstValue({ ...data, ...tutoring }, ['batch_type']) || '',
-    week_preference: firstValue(tutoring, ['week_preference']) || '',
-    preferred_days: toLabelList(firstValue(tutoring, ['preferred_days'])),
-    preferred_time_slots: toLabelList(firstValue(tutoring, ['preferred_time_slots'])),
-    custom_time_details: firstValue(tutoring, ['custom_time_details']) || '',
-    session_duration: firstValue({ ...data, ...tutoring }, ['session_duration']) || '',
-    custom_session_duration: firstValue(tutoring, ['custom_session_duration']) || '',
-    monthly_budget: firstValue({ ...data, ...tutoring }, keysFor('monthly_budget')) || '',
-    custom_monthly_budget: firstValue(tutoring, ['custom_monthly_budget']) || '',
-    tutor_hiring_timeline: firstValue({ ...data, ...tutoring }, keysFor('tutor_hiring_timeline')) || '',
-    backup_tutor_required: toBoolean(firstValue(tutoring, ['backup_tutor_required'])),
-    trial_session_required: toBoolean(firstValue(tutoring, ['trial_session_required'])),
-    subscription_plan_interest: firstValue(tutoring, ['subscription_plan_interest']) || '',
-    career_aspirations: toLabelList(firstValue({ ...data, ...tutoring }, ['career_aspirations'])),
-    hobbies: toLabelList(firstValue({ ...data, ...tutoring }, ['hobbies'])),
-    special_concerns: toLabelList(
-      firstValue(tutoring, ['special_concerns']) || (Array.isArray(data.special_concerns) ? data.special_concerns : [])
-    ),
-    special_tutoring_requirements: toLabelList(firstValue(tutoring, ['special_tutoring_requirements'])),
-    gender_preference: firstValue({ ...data, ...tutor }, ['gender_preference']) || '',
-    religion_preference: firstValue(tutor, ['religion_preference']) || '',
-    age_preference: firstValue({ ...data, ...tutor }, ['age_preference']) || '',
-    tutor_type_preference: firstValue({ ...data, ...tutor }, ['tutor_type_preference']) || '',
-    qualification_preference: firstValue({ ...data, ...tutor }, ['qualification_preference']) || '',
-    experience_preference: firstValue({ ...data, ...tutor }, ['experience_preference']) || '',
-    language_preference: firstValue(tutor, ['language_preference']) || '',
-    teaching_style_preference: firstValue({ ...data, ...tutor }, ['teaching_style_preference']) || '',
-    background_verification_required: toBoolean(firstValue(tutor, ['background_verification_required'])),
-    qualification_verification_required: toBoolean(firstValue(tutor, ['qualification_verification_required'])),
-    experience_verification_required: toBoolean(firstValue(tutor, ['experience_verification_required'])),
-    tutor_backup_required: toBoolean(firstValue(tutor, keysFor('tutor_backup_required')))
+  const values: ProfileRecord = {
+    student_id: textOf(data.student_id),
+    full_name: fullName,
+    first_name: textOf(data.first_name),
+    last_name: textOf(data.last_name),
+    mobile: textOf(data.mobile || user.mobile),
+    email: textOf(data.email || user.email),
+    country: countryName(data.country || user.country),
+    date_of_birth: isoDate(data.date_of_birth),
+    gender: textOf(data.gender),
+    religion: textOf(data.religion),
+    whatsapp_number: textOf(data.whatsapp_number),
+    alternate_mobile: textOf(data.alternate_mobile),
+    registration_type: textOf(data.registration_type),
+    signing_date: textOf(data.signing_date),
+    class_name: classId,
+    academic_stream: textOf(academic.academic_stream),
+    institute: textOf(academic.institute),
+    university: textOf(academic.university),
+    board: textOf(academic.board),
+    course: textOf(academic.course),
+    course_specialisation: textOf(academic.course_specialisation),
+    medium: textOf(academic.medium),
+    syllabus_type: textOf(academic.syllabus_type),
+    achievements: textOf(academic.achievements),
+    learning_challenges: textOf(academic.learning_challenges),
+    previous_tuition: academic.previous_tuition === true,
+    previous_tuition_details: textOf(academic.previous_tuition_details),
+    subjects_opted: idList(subjects),
+    class_mode: textOf(tutoring.class_mode),
+    batch_type: textOf(tutoring.batch_type),
+    class_location: textOf(tutoring.class_location),
+    preferred_days: stringList(tutoring.preferred_days),
+    preferred_start_date: isoDate(tutoring.preferred_start_date),
+    additional_scheduling_instructions: textOf(tutoring.additional_scheduling_instructions),
+    gender_preference: textOf(tutor.gender_preference),
+    religion_preference: textOf(tutor.religion_preference),
+    marital_status: textOf(tutor.marital_status),
+    age_preference: textOf(tutor.age_preference),
+    tutor_type: textOf(tutor.tutor_type),
+    minimum_qualification: textOf(tutor.minimum_qualification),
+    experience: textOf(tutor.experience),
+    preferred_languages: textOf(tutor.preferred_languages),
+    additional_requirements: textOf(tutor.additional_requirements),
+    background_verification: tutor.background_verification === true,
+    qualification_verification: tutor.qualification_verification === true,
+    experience_verification: tutor.experience_verification === true,
+    backup_tutor_required: tutor.backup_tutor_required === true,
+    budget: tutor.budget ?? '',
+    hobbies: textOf(tutor.hobbies),
+    source: textOf(referral.source),
+    other_details: textOf(referral.other_details),
+    display_name: fullName || 'Student'
   };
 
-  const addressSource = Array.isArray(data.addresses) ? data.addresses.map(asRecord) : [];
-  const addresses = addressSource.length
-    ? addressSource.map(mapAddress).filter((address) => address.city || address.state || address.streetAddress)
-    : data.city || data.state || data.address || data.street_address || data.locality
-      ? [mapAddress(data)]
-      : [];
-
-  const guardians = Array.isArray(data.guardians) ? data.guardians.map((item) => mapGuardian(asRecord(item))) : legacyGuardians(data);
-
-  const documentSource = Array.isArray(data.documents) ? data.documents.map(asRecord) : [];
-  const documents: DocumentView[] = documentSource.map((item) => ({
-    documentType: humanize(item.document_type || item.documentType, documentTypeChoices),
-    file: fileLabel(item.file || item.url),
-    description: String(item.description || ''),
-    uploadedAt: formatDate(item.uploaded_at || item.uploadedAt)
-  }));
-  if (!documents.length && (data.id_proof || data.idProof)) {
-    documents.push({
-      documentType: 'ID proof',
-      file: fileLabel(data.id_proof || data.idProof),
-      description: '',
-      uploadedAt: ''
-    });
-  }
-
-  const primaryAddress = addresses.find((address) => address.isPrimary) || addresses[0];
-  const primaryGuardian = guardians.find((guardian) => guardian.isPrimaryContact) || guardians[0];
-  const picture = String(firstValue(data, ['profile_picture', 'profilePicture']) || '');
-  const account = accountState(
-    firstValue(data, ['account_status', 'profile_status', 'is_active']) ?? firstValue(user, ['is_active', 'account_status', 'profile_status'])
-  );
+  const addresses = (Array.isArray(data.addresses) ? data.addresses.map(asRecord) : []).map(mapAddress);
+  const guardians = (Array.isArray(data.guardians) ? data.guardians.map(asRecord) : []).map(mapGuardian);
+  const picture = textOf(data.profile_picture);
+  const primaryGuardian = guardians.find((guardian) => guardian.is_primary_contact) || guardians[0];
 
   return {
-    values: {
-      ...values,
-      display_name: [values.first_name, values.last_name].filter(Boolean).join(' ') || 'Student',
-      grade_board: [humanize(values.grade_level), humanize(values.board_university, boardChoices)].filter(Boolean).join(' · '),
-      location_label: [primaryAddress?.city, primaryAddress?.state].filter(Boolean).join(', ')
-    },
+    values,
     addresses,
-    guardians: guardians.filter((guardian) => guardian.name),
-    documents: documents.filter((document) => document.file || document.documentType),
+    guardians,
+    subjectRequirements: requirements,
+    preferredTimeSlots: timeSlots,
+    optionLabels: {
+      classes: labelMap(classId && classLabel ? [[classId, classLabel]] : []),
+      subjects: labelMap([
+        ...subjects.map((subject) => [idText(subject), textOf(subject.subject_name)] as [string, string]),
+        ...requirements.map((requirement) => [textOf(requirement.subject), textOf(requirement.subject_name)] as [string, string])
+      ])
+    },
     picture,
-    contactMobile: String(values.student_mobile || primaryGuardian?.mobileNumber || ''),
-    contactEmail: String(firstValue(data, ['email']) || user.email || primaryGuardian?.email || ''),
+    contactMobile: textOf(values.mobile || primaryGuardian?.mobile),
+    contactEmail: textOf(values.email || primaryGuardian?.email),
     createdAt: formatDate(data.created_at),
     updatedAt: formatDate(data.updated_at),
-    joinedOn: formatQuickDate(
-      firstValue(data, ['signup_date', 'joined_on', 'date_joined', 'created_at']) ?? firstValue(user, ['date_joined', 'created_at'])
-    ),
-    lastActive: formatQuickDate(
-      firstValue(data, ['last_active', 'last_login', 'last_seen', 'last_active_at']) ??
-      firstValue(user, ['last_active', 'last_login', 'last_seen'])
-    ),
+    joinedOn: textOf(data.signup_date) || formatDate(data.created_at || user.date_joined),
+    lastActive: formatDate(data.last_active || data.last_login || user.last_login),
     accountStatus: account.label,
     accountActive: account.active,
-    studentType: humanize(firstValue(data, ['student_type', 'enrollment_type']) ?? firstValue(user, ['student_type']))
+    studentType: textOf(data.student_type || user.student_type)
   };
 };
