@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { interactionLanguages, syllabusCoverage, syllabusTypes, streamLabels, yesNo } from '@/utils/choice';
+import { interactionLanguages, syllabusCoverage as syllabusCoverageOptions, syllabusTypes, streamLabels, yesNo } from '@/utils/choice';
 import { ref, computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -128,7 +128,7 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12" md="6">
               <v-select
                 v-model="syllabusCoverage"
-                :items="syllabusCoverage"
+                :items="syllabusCoverageOptions"
                 label="Syllabus Coverage *"
                 variant="outlined"
                 density="comfortable"

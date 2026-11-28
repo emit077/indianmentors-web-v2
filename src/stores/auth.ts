@@ -44,6 +44,18 @@ export const useAuthStore = defineStore({
     clearUser() {
       this.user = null;
       localStorage.removeItem('user');
+    },
+    async logout() {
+      try {
+        const { api } = await import('@/utils/api/axios');
+        const { default: URLS } = await import('@/utils/urls');
+        await api.post(URLS.USER_LOGOUT, undefined, { skipDefaultErrorHandling: true });
+      } catch {
+        // The local session still ends when the server cannot be reached.
+      }
+      this.clearUser();
+      const { router } = await import('@/router');
+      await router.push('/auth/login/');
     }
   }
 });

@@ -1,6 +1,8 @@
 import { useAuthStore } from '@/stores/auth';
 import { basicGenderOptions, formAddressTypes, learningModeOptions } from '@/utils/choice';
 import $keys from '@/utils/keys';
+
+type ProfileRecord = Record<string, unknown>;
 const authStore = useAuthStore();
 const user = authStore.getUser();
 
@@ -109,7 +111,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextField',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.course_name
+            condition: (data: ProfileRecord) => !!data.course_name
           },
           {
             data: 'student_id',
@@ -152,7 +154,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextField',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.academic_stream
+            condition: (data: ProfileRecord) => !!data.academic_stream
           },
           {
             data: 'learning_goals',
@@ -168,7 +170,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextArea',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.achievements
+            condition: (data: ProfileRecord) => !!data.achievements
           },
           {
             data: 'special_concerns',
@@ -176,7 +178,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextArea',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.special_concerns
+            condition: (data: ProfileRecord) => !!data.special_concerns
           },
           {
             data: 'previous_tuition',
@@ -184,7 +186,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextField',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.previous_tuition
+            condition: (data: ProfileRecord) => !!data.previous_tuition
           }
         ]
       },
@@ -470,7 +472,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextArea',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.referral_other
+            condition: (data: ProfileRecord) => !!data.referral_other
           }
         ]
       },
@@ -590,7 +592,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextField',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.course_name
+            condition: (data: ProfileRecord) => !!data.course_name
           },
           {
             data: 'student_id',
@@ -633,7 +635,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextField',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.academic_stream
+            condition: (data: ProfileRecord) => !!data.academic_stream
           },
           {
             data: 'learning_goals',
@@ -649,7 +651,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextArea',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.achievements
+            condition: (data: ProfileRecord) => !!data.achievements
           },
           {
             data: 'special_concerns',
@@ -657,7 +659,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextArea',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.special_concerns
+            condition: (data: ProfileRecord) => !!data.special_concerns
           },
           {
             data: 'previous_tuition',
@@ -665,7 +667,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextField',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.previous_tuition
+            condition: (data: ProfileRecord) => !!data.previous_tuition
           }
         ]
       },
@@ -951,7 +953,7 @@ const studentProfileConfig: Record<string, any> = {
             fieldType: 'TextArea',
             cols: 4,
             editable: true,
-            condition: (data) => !!data.referral_other
+            condition: (data: ProfileRecord) => !!data.referral_other
           }
         ]
       },

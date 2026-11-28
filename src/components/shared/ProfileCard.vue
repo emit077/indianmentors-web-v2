@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { mdiCheckDecagram } from '@mdi/js';
 import $keys from '@/utils/keys';
-import type { ProfileCardConfigItem } from '@/configs/student/student_list';
 import male from '@/assets/images/gender/male.png';
+
+interface ProfileCardConfigItem {
+  formatType: string;
+  label: string;
+  value: string;
+  className?: string;
+}
 import female from '@/assets/images/gender/female.png';
 const avatarSize = 40;
 const props = defineProps<{

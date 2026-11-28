@@ -92,21 +92,9 @@ const handleNavigate = () => {
   emit('click', props.profileData);
 
   if (props.navigationRoute) {
-    let route: string;
-
-    if (typeof props.navigationRoute === 'function') {
-      route = props.navigationRoute(props.profileData);
-    } else {
-      // Get the ID from profileData
-      const id =
-        props.profileData[props.navigationParam] || props.profileData.user_table_id || props.profileData.student_id || props.profileData.id;
-
-      //  <RouterLink class="ml-2" :to="{ name: 'StudentProfile', params: { id: encrypt(item.id) } }"
-
-      route = props.navigationRoute.replace(':id', String(id));
-    }
-
-    router.push(route);
+    const id =
+      props.profileData[props.navigationParam] || props.profileData.user_table_id || props.profileData.student_id || props.profileData.id;
+    router.push(props.navigationRoute.replace(':id', String(id)));
   }
 };
 </script>

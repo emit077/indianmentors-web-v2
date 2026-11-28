@@ -295,10 +295,10 @@ const getConversationInitials = (conversation: any) => {
   return name.substring(0, 2).toUpperCase();
 };
 
-const formatTime = (timestamp: string) => {
+const formatTime = (timestamp?: string) => {
   if (!timestamp) return '';
   try {
-    return formatDistanceToNow(new Date(timestamp), { addSuffix: true });
+    return formatDistanceToNow(timestamp);
   } catch (e) {
     return '';
   }
@@ -412,7 +412,7 @@ const clearChat = () => {
 };
 
 // Typing indicator
-let typingTimeout: NodeJS.Timeout | null = null;
+let typingTimeout: ReturnType<typeof setTimeout> | null = null;
 const handleTyping = () => {
   if (selectedConversation.value) {
     chatStore.sendTypingIndicator(selectedConversation.value.id, true);

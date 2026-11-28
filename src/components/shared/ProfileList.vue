@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { mdiCheckDecagram } from '@mdi/js';
 import $keys from '@/utils/keys';
-import type { ProfileListGroup } from '@/configs/student/student_list';
+interface ProfileListGroup {
+  className?: string;
+  childs: Array<{
+    formatType: string;
+    label: string;
+    value: string;
+    className?: string;
+  }>;
+}
 
 const props = defineProps<{
-  config: ProfileListGroup[]; // or ProfileListItem[] if using union
+  config: ProfileListGroup[];
   data: any; // TODO: replace with a typed Student interface
 }>();
 </script>

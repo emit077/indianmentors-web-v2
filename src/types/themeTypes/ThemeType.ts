@@ -36,5 +36,6 @@ export type ThemeTypes = {
     primary200?: string;
     secondary200?: string;
     warning200?: string;
+    [key: string]: string | undefined;
   };
 };
