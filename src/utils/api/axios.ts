@@ -7,7 +7,7 @@ import MESSAGES from '@/utils/messages';
 
 // Axios Instance Configuration
 const axiosInstance: AxiosInstance = axios.create({
-  baseURL: 'http://192.168.31.147:8000/',
+  baseURL: import.meta.env.VITE_API_URL || '/',
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json'
