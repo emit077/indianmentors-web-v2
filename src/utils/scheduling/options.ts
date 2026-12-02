@@ -114,7 +114,7 @@ async function loadBatches() {
       const record = asRecord(row);
       const id = text(record?.id);
       if (!id) return null;
-      const title = [text(record?.batch_code), text(record?.name)].filter(Boolean).join(' · ') || id;
+      const title = text(record?.batch_id) || [text(record?.batch_code), text(record?.name)].filter(Boolean).join(' · ') || id;
       return {
         title,
         value: id,

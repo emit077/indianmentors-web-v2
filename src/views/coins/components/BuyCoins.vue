@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import coinIcon from '@/assets/images/coins/coin.png';
+import ConfirmationDialog from '@/components/dialog/ConfirmationDialog.vue';
 import $format from '@/utils/format';
 import type { CoinPack } from '../types';
 defineProps<{
@@ -18,6 +19,12 @@ function openConfirm(pack: CoinPack) {
   selectedPack.value = pack;
   confirmOpen.value = true;
 }
+
+const confirmMessage = computed(() => {
+  const pack = selectedPack.value;
+  if (!pack) return '';
+  return `Add ${$format.formatCoins(pack.coins)} coins for ${$format.formatMoney(pack.price, pack.currency)}.`;
+});
 
 function confirmPurchase() {
   if (!selectedPack.value) return;
@@ -50,29 +57,14 @@ function confirmPurchase() {
       </v-card>
     </div>
 
-    <v-dialog v-model="confirmOpen" max-width="440">
-      <v-card v-if="selectedPack" variant="outlined" elevation="0" rounded="lg" class="bg-surface">
-        <v-card-item>
-          <v-card-title class="text-h6">Top up coins</v-card-title>
-        </v-card-item>
-        <v-divider />
-        <v-card-text class="text-center">
-          <img :src="coinIcon" :alt="selectedPack.name" width="48" height="48" class="mb-3" />
-          <p class="text-h5 font-weight-bold mb-1">{{ $format.formatCoins(selectedPack.coins) }} coins</p>
-          <p class="text-body-1 text-lightText mb-0">
-            Add these coins for
-            <span class="font-weight-medium text-primary">{{ $format.formatMoney(selectedPack.price,
-              selectedPack.currency) }}</span>.
-          </p>
-        </v-card-text>
-        <v-card-actions class="px-4 pb-4 d-flex flex-column flex-sm-row ga-2">
-          <v-btn color="secondary" variant="outlined" rounded="md" class="text-none flex-grow-1"
-            @click="confirmOpen = false">Cancel</v-btn>
-          <v-btn color="primary" variant="flat" rounded="md" class="text-none flex-grow-1"
-            @click="confirmPurchase">Confirm top up</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <ConfirmationDialog
+      v-model="confirmOpen"
+      type="confirm"
+      title="Top up coins"
+      :message="confirmMessage"
+      confirm-text="Confirm top up"
+      @confirm="confirmPurchase"
+    />
   </div>
 </template>
 

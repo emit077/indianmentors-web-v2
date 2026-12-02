@@ -32,9 +32,28 @@ Use Vuetify components and utility classes first. Use theme tokens from `src/the
 - Spacing: `pa-*`, `ma-*`, `ga-*`. Layout: `d-flex`, `align-center`, `justify-space-between`, `flex-column`, `flex-md-row`.
 - Type: `text-h6`, `text-body-2`, `text-caption`, `text-medium-emphasis`.
 - Display: `d-none`, `d-md-flex`, `d-sm-block`.
-- Radius/elevation: `rounded-sm`, `elevation-2`, component props (`rounded="md"`, `variant="tonal"`).
+- Radius/elevation: default `rounded="sm"` (see Corner radius). Elevation: `elevation-2`. Variant: `variant="tonal"`.
 - Grids: `v-row` / `v-col` with `cols`, `sm`, `md`, `lg` — not CSS grid/flex in `<style>` for page layout.
 - Add `<style>` only for something Vuetify cannot do (third-party widget, one-off animation). Keep it scoped and still use `rgb(var(--v-theme-primary))` when a color is required.
+
+## Corner radius
+
+The default radius is `sm` (8px). It is set in `src/plugins/vuetify.ts` with `defaults.global.rounded: 'sm'`.
+
+- Omit `rounded` when the standard radius is enough. Do not repeat `rounded="sm"` on every button, card, field, or sheet.
+- Pass another value only for a deliberate exception: `md`, `lg`, `xl`, `0`, `pill`, `circle`, or a side token such as `t-lg` on a bottom sheet.
+- Avatars stay `circle`. Badges, linear progress, and sliders stay `pill`. Those defaults sit next to the global `sm` default.
+
+```vue
+<!-- ❌ BAD: restating the default -->
+<v-btn rounded="sm">Save</v-btn>
+<v-card rounded="md">...</v-card>
+
+<!-- ✅ GOOD -->
+<v-btn>Save</v-btn>
+<v-card>...</v-card>
+<v-dialog><v-card rounded="lg">...</v-card></v-dialog>
+```
 
 ## Mobile (required)
 

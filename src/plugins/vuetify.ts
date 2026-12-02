@@ -23,15 +23,23 @@ export default createVuetify({
     }
   },
   defaults: {
-    VBtn: {},
-    VCard: {
-      rounded: 'md'
+    global: {
+      // rounded: 'sm'
     },
-    VTextField: {
-      rounded: 'lg'
+    // These shapes are part of the control, not the surface radius.
+    VAvatar: {
+      rounded: 'circle'
+    },
+    VBadge: {
+      rounded: 'pill'
+    },
+    VProgressLinear: {
+      rounded: 'pill'
+    },
+    VSlider: {
+      rounded: 'pill'
     },
     VTooltip: {
-      // set v-tooltip default location to top
       location: 'top'
     }
   }

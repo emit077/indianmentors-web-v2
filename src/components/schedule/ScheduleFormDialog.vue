@@ -2,12 +2,21 @@
 import { computed, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { mdiCalendar } from '@mdi/js';
+import ErrorDialog from '@/components/dialog/ErrorDialog.vue';
 import FormDialog from '@/components/dialog/FormDialog.vue';
 import MapLocationPicker from '@/components/input/MapLocationPicker.vue';
 import type { MapPlace } from '@/utils/googleMaps';
-import { createScheduling, formStateFrom, payloadFrom, schedulingErrorMessage, updateScheduling } from './api';
-import { loadScheduleOptions, type ScheduleOption, type ScheduleOptionSet } from './options';
-import { formatScheduleDate, type ScheduleField, type ScheduleFormConfig, type ScheduleValue, type ScheduleValues } from './forms';
+import { LOCATION_AUTO, readCurrentLocation } from '@/utils/geolocation';
+import {
+  createScheduling,
+  formStateFrom,
+  payloadFrom,
+  schedulingErrorMessage,
+  updateScheduling,
+  type ScheduleFormState
+} from '@/utils/scheduling/api';
+import { loadScheduleOptions, type ScheduleOption, type ScheduleOptionSet } from '@/utils/scheduling/options';
+import { formatScheduleDate, type ScheduleField, type ScheduleFormConfig, type ScheduleValue, type ScheduleValues } from '@/utils/scheduling/forms';
 
 const props = withDefaults(
   defineProps<{
@@ -16,8 +25,9 @@ const props = withDefaults(
     record?: Record<string, unknown> | null;
     initialValues?: ScheduleValues;
     labels?: Record<string, string>;
+    seeds?: ScheduleFormState['seeds'];
   }>(),
-  { record: null, initialValues: () => ({}), labels: () => ({}) }
+  { record: null, initialValues: () => ({}), labels: () => ({}), seeds: () => ({}) }
 );
 
 const emit = defineEmits<{
@@ -42,6 +52,9 @@ const options = ref<ScheduleOptionSet>({
 const loadingOptions = ref(false);
 const saving = ref(false);
 const serverError = ref('');
+const errorOpen = ref(false);
+const errorTitle = ref('');
+const errorMessage = ref('');
 
 const open = computed({
   get: () => props.modelValue,
@@ -108,7 +121,8 @@ const rulesFor = (field: ScheduleField) => {
 
 const sourceOptions = (field: ScheduleField) => {
   const loaded = field.source ? options.value[field.source] : [];
-  const batch = options.value.batches.find((item) => item.value === textOf(values.value.batch));
+  const batchId = textOf(values.value.batch);
+  const batch = [...(seeded.value.batches || []), ...options.value.batches].find((item) => item.value === batchId);
   if (field.source === 'students' && batch?.students?.length) return batch.students;
   if (field.source === 'subjects' && batch?.subjects?.length) return batch.subjects;
   return loaded;
@@ -160,6 +174,14 @@ const onPlace = (place: MapPlace) => {
   values.value.longitude = place.longitude;
 };
 
+const tagsLocation = computed(() => props.config?.resource === 'sessions' && !recordId.value);
+
+function showLocationError(error: unknown) {
+  errorTitle.value = 'Location required';
+  errorMessage.value = error instanceof Error ? error.message : 'Could not read your current location.';
+  errorOpen.value = true;
+}
+
 const submit = async (intent: 'draft' | 'submit' | 'save') => {
   if (!props.config) return;
   serverError.value = '';
@@ -170,6 +192,16 @@ const submit = async (intent: 'draft' | 'submit' | 'save') => {
   saving.value = true;
   try {
     const body = payloadFrom(props.config, values.value, recordId.value ? 'save' : intent);
+    if (tagsLocation.value) {
+      try {
+        const point = await readCurrentLocation();
+        body.location = { latitude: Number(point.latitude), longitude: Number(point.longitude) };
+        body.location_source = LOCATION_AUTO;
+      } catch (error) {
+        showLocationError(error);
+        return;
+      }
+    }
     if (recordId.value) await updateScheduling(props.config.resource, recordId.value, body);
     else await createScheduling(props.config.resource, body);
     emit('saved', recordId.value ? 'Changes saved.' : props.config.successMessage);
@@ -194,9 +226,12 @@ watch(
     } else {
       values.value = blankValues();
       labelHints.value = { ...props.labels };
-      seeded.value = {};
+      seeded.value = { ...props.seeds };
     }
     dateMenus.value = {};
+    if (!props.record && props.config.resource === 'sessions') {
+      void readCurrentLocation().catch((error) => showLocationError(error));
+    }
     const sources = props.config.fields.flatMap((field) => (field.source ? [field.source] : []));
     loadingOptions.value = true;
     options.value = await loadScheduleOptions(sources);
@@ -275,6 +310,7 @@ watch(
       </v-row>
     </template>
   </FormDialog>
+  <ErrorDialog v-model="errorOpen" type="error" :title="errorTitle" :message="errorMessage" />
 </template>
 
 <style scoped>

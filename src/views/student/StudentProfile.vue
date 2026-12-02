@@ -9,8 +9,12 @@ import ProfileAreaPanel from '@/components/profile/ProfileAreaPanel.vue';
 import ProfileSectionBody from '@/components/profile/ProfileSectionBody.vue';
 import ProfileSectionDialog from '@/components/profile/ProfileSectionDialog.vue';
 import StudentIdentityPanel, { type StudentQuickAction } from './components/StudentIdentityPanel.vue';
-import ScheduleFormDialog from '@/views/workspace/schedule/ScheduleFormDialog.vue';
-import { scheduleForms, type ScheduleFormConfig } from '@/views/workspace/schedule/forms';
+import ScheduleFormDialog from '@/components/schedule/ScheduleFormDialog.vue';
+import type { ScheduleFormConfig } from '@/utils/scheduling/forms';
+import counsellingForm from '@/views/counselling/config/counselling_form';
+import demoForm from '@/views/demo/config/demo_form';
+import virtualInteractionForm from '@/views/virtual-interaction/config/virtual_interaction_form';
+import ConfirmationDialog from '@/components/dialog/ConfirmationDialog.vue';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import pageConfig from './config/student_profile';
@@ -59,14 +63,14 @@ const scheduleOpen = ref(false);
 const scheduleInitial = ref<Record<string, string>>({});
 const scheduleLabels = ref<Record<string, string>>({});
 
-const scheduleFormKey: Record<string, string> = {
-  counselling: 'counsellings',
-  'virtual-interaction': 'virtual-interactions',
-  demo: 'demos'
+const scheduleFormByAction: Record<string, ScheduleFormConfig> = {
+  counselling: counsellingForm,
+  'virtual-interaction': virtualInteractionForm,
+  demo: demoForm
 };
 
 const openStudentAction = (action: StudentQuickAction) => {
-  const form = scheduleForms[scheduleFormKey[action.key] || ''];
+  const form = scheduleFormByAction[action.key];
   if (form) {
     scheduleForm.value = form;
     scheduleInitial.value = { student: String(studentData.value.id || '') };
@@ -160,10 +164,10 @@ const loadMasterOptions = async () => {
     classes:
       classes.status === 'fulfilled'
         ? choiceMapFrom(classes.value, (row) => {
-            const className = String(row.class_name || '');
-            const grade = String(row.grade_name || '');
-            return grade && grade !== className ? `${grade} · ${className}` : className;
-          })
+          const className = String(row.class_name || '');
+          const grade = String(row.grade_name || '');
+          return grade && grade !== className ? `${grade} · ${className}` : className;
+        })
         : {},
     subjects:
       subjects.status === 'fulfilled'
@@ -421,29 +425,12 @@ onMounted(() => {
 
   <ProfileSectionDialog v-model="editorOpen" :title="editorSection?.title" :fields="editorSection?.fields || []"
     :values="editorValues" :mode="editorMode" :saving="saving" @save="saveEditor" />
-  <v-dialog :model-value="Boolean(deleteTarget)" max-width="420"
-    @update:model-value="deleteTarget = $event ? deleteTarget : null">
-    <v-card rounded="md">
-      <v-card-title class="text-h6 pa-4">Delete this record?</v-card-title>
-      <v-card-text class="text-body-2">This removes it from the student profile.</v-card-text>
-      <v-card-actions class="pa-4">
-        <v-spacer />
-        <v-btn variant="text" class="text-none" :disabled="saving" @click="deleteTarget = null">Cancel</v-btn>
-        <v-btn color="error" class="text-none" :loading="saving" @click="removeRecord">Delete</v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
-  <v-dialog :model-value="Boolean(activeAction)" max-width="480"
-    @update:model-value="activeAction = $event ? activeAction : null">
-    <v-card v-if="activeAction" rounded="md">
-      <v-card-title class="text-h6 pa-4">{{ activeAction.label }}</v-card-title>
-      <v-card-text class="text-body-2">{{ activeAction.message }}</v-card-text>
-      <v-card-actions class="pa-4">
-        <v-spacer />
-        <v-btn variant="text" class="text-none" @click="activeAction = null">Close</v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+  <ConfirmationDialog :model-value="Boolean(deleteTarget)" type="delete" title="Delete this record?"
+    message="This removes it from the student profile." :loading="saving"
+    @update:model-value="deleteTarget = $event ? deleteTarget : null" @confirm="removeRecord" />
+  <ConfirmationDialog :model-value="Boolean(activeAction)" type="info" :title="activeAction?.label || ''"
+    :message="activeAction?.message || ''" confirm-text="Close"
+    @update:model-value="activeAction = $event ? activeAction : null" @confirm="activeAction = null" />
   <ScheduleFormDialog v-model="scheduleOpen" :config="scheduleForm" :initial-values="scheduleInitial"
     :labels="scheduleLabels" @saved="onScheduleSaved" />
   <AuthSnackbar v-model="noticeOpen" :message="notice" :type="noticeType" />

@@ -1,5 +1,6 @@
 import { api } from '@/utils/api/axios';
 import URLS from '@/utils/urls';
+import { LOCATION_AUTO, LOCATION_MANUAL } from '@/utils/geolocation';
 import { formatScheduleDate, type ScheduleFormConfig, type ScheduleResource, type ScheduleValues } from './forms';
 import type { ScheduleOption } from './options';
 
@@ -205,7 +206,8 @@ export function payloadFrom(config: ScheduleFormConfig, values: ScheduleValues, 
       const longitude = text(values.longitude);
       if (latitude && longitude) {
         payload.location = { latitude: Number(latitude), longitude: Number(longitude) };
-        payload.location_source = 'Manual Location Pin';
+        const source = text(values.location_source);
+        payload.location_source = source === LOCATION_AUTO || source === LOCATION_MANUAL ? source : LOCATION_MANUAL;
       }
       const label = text(values.location);
       if (label) payload.location_label = label;
@@ -229,15 +231,15 @@ function toListRow(resource: ScheduleResource, record: ScheduleRecord): Schedule
   const students = Array.isArray(record.student_details) ? record.student_details.length : 0;
   const base = {
     id: record.id,
-    reference: text(record.reference_code) || (resource === 'batches' ? text(record.batch_code) : '') || `#${record.id}`,
-    name: text(record.name) || text(record.batch_code),
+    reference: text(record.reference_code) || (resource === 'batches' ? text(record.batch_id) || text(record.batch_code) : '') || `#${record.id}`,
+    name: text(record.name) || (resource === 'batches' ? text(record.batch_id) : '') || text(record.batch_code),
     student: text(record.student_name),
     teacher: text(record.teacher_name),
     tutor: text(record.tutor_name),
     counsellor: text(record.counsellor_name) || text(record.admission_counsellor_name),
     interviewer: text(record.interviewer_name),
     schedule: '',
-    status: text(record.status) || (record.is_active === false ? 'Inactive' : resource === 'batches' ? 'Active' : ''),
+    status: text(record.batch_status) || text(record.status) || (record.is_active === false ? 'Inactive' : resource === 'batches' ? 'Active' : ''),
     students: students ? String(students) : '',
     verification: text(record.parent_verification_status)
   };
@@ -256,11 +258,18 @@ function isRecord(value: unknown): value is ScheduleRecord {
 
 export async function listScheduling(
   resource: ScheduleResource,
-  params: { search?: string; page?: number; pageSize?: number; signal?: AbortSignal }
+  params: {
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    signal?: AbortSignal;
+    query?: Record<string, string | number | boolean | undefined>;
+  }
 ) {
   const spec = resources[resource];
   const payload = await api.get<unknown>(spec.list, {
     params: {
+      ...params.query,
       search: params.search || undefined,
       page: params.page ?? 1,
       page_size: params.pageSize ?? 20,
@@ -294,12 +303,20 @@ export function createScheduling(resource: ScheduleResource, body: Record<string
   return api.post(resources[resource].create, body);
 }
 
+export function startClassSession(batchId: number) {
+  return createScheduling('sessions', { batch: batchId });
+}
+
 export function updateScheduling(resource: ScheduleResource, id: number, body: Record<string, unknown>) {
   return api.patch(resources[resource].update(id), body);
 }
 
 export function deleteScheduling(resource: ScheduleResource, id: number) {
   return api.delete(resources[resource].remove(id));
+}
+
+export function approveClassSession(id: number) {
+  return updateScheduling('sessions', id, { status: 'Approved' });
 }
 
 export function verifyClassSession(id: number, parentVerificationStatus: string, disputeNote = '') {

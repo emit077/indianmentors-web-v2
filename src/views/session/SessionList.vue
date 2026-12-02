@@ -2,24 +2,21 @@
 import { computed, ref } from 'vue';
 import { mdiCheck, mdiDeleteOutline, mdiPencilOutline, mdiPlus, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
+import ConfirmationDialog from '@/components/dialog/ConfirmationDialog.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import DataTable from '@/components/datatable/DataTable.vue';
 import DtListTabbedUI from '@/components/datatable/DtListTabbedUI.vue';
 import SvgSprite from '@/components/shared/SvgSprite.vue';
 import pageConfig from './config/session_list';
-import ScheduleFormDialog from '@/views/workspace/schedule/ScheduleFormDialog.vue';
-import { schedulingErrorMessage, verifyClassSession } from '@/views/workspace/schedule/api';
-import { scheduleForms } from '@/views/workspace/schedule/forms';
-import { useScheduleList } from '@/views/workspace/schedule/useScheduleList';
+import ScheduleFormDialog from '@/components/schedule/ScheduleFormDialog.vue';
+import { approveClassSession, schedulingErrorMessage } from '@/utils/scheduling/api';
+import { useScheduleList } from '@/composables/useScheduleList';
+import sessionForm from './config/session_form';
 
 const activeTab = ref('table');
-const resource = computed(() => scheduleForms.sessions.resource);
-const sessionForm = scheduleForms.sessions;
-const verifyId = ref<number | null>(null);
-const verifyStatus = ref('Verified');
-const disputeNote = ref('');
-const verifying = ref(false);
-const verificationOptions = ['Pending Verification', 'Verified', 'Dispute Raised'];
+const resource = computed(() => sessionForm.resource);
+const approveId = ref<number | null>(null);
+const approving = ref(false);
 const headers = [
   { title: 'Session', key: 'reference', minWidth: '120px', sortable: false },
   { title: 'Student', key: 'student', minWidth: '160px', sortable: false },
@@ -57,23 +54,21 @@ const {
   rangeEnd
 } = useScheduleList(resource);
 
-function openVerify(id: number) {
-  verifyId.value = id;
-  verifyStatus.value = 'Verified';
-  disputeNote.value = '';
+function askApprove(id: number) {
+  approveId.value = id;
 }
 
-async function saveVerify() {
-  if (!verifyId.value) return;
-  verifying.value = true;
+async function confirmApprove() {
+  if (!approveId.value) return;
+  approving.value = true;
   try {
-    await verifyClassSession(verifyId.value, verifyStatus.value, disputeNote.value);
-    verifyId.value = null;
-    onSaved('Parent verification updated.');
+    await approveClassSession(approveId.value);
+    approveId.value = null;
+    onSaved('Session approved.');
   } catch (error) {
     showError(schedulingErrorMessage(error));
   } finally {
-    verifying.value = false;
+    approving.value = false;
   }
 }
 </script>
@@ -112,8 +107,8 @@ async function saveVerify() {
         no-data-message="No sessions found. Try adjusting your search or add the first one.">
         <template #item.actions="{ item }">
           <div class="d-flex justify-end ga-1">
-            <v-btn size="small" variant="text" color="success" :icon="mdiCheck" aria-label="Verify"
-              @click="openVerify(item.id)" />
+            <v-btn size="small" variant="text" color="success" :icon="mdiCheck" aria-label="Approve"
+              @click="askApprove(item.id)" />
             <v-btn size="small" variant="text" color="primary" :icon="mdiPencilOutline" aria-label="Edit"
               @click="openEdit(item.id)" />
             <v-btn size="small" variant="text" color="error" :icon="mdiDeleteOutline" aria-label="Delete"
@@ -133,7 +128,8 @@ async function saveVerify() {
           <span class="text-body-2 text-right">{{ row[header.key] || '—' }}</span>
         </div>
         <div class="d-flex justify-end ga-2 mt-2">
-          <v-btn size="small" variant="text" color="success" class="text-none" @click="openVerify(row.id)">Verify</v-btn>
+          <v-btn size="small" variant="text" color="success" class="text-none"
+            @click="askApprove(row.id)">Approve</v-btn>
           <v-btn size="small" variant="text" color="primary" class="text-none" @click="openEdit(row.id)">Edit</v-btn>
           <v-btn size="small" variant="text" color="error" class="text-none" @click="askDelete(row.id)">Delete</v-btn>
         </div>
@@ -150,9 +146,12 @@ async function saveVerify() {
               <span class="text-body-2 text-right">{{ row[header.key] || '—' }}</span>
             </div>
             <div class="d-flex justify-end ga-2 mt-2">
-              <v-btn size="small" variant="text" color="success" class="text-none" @click="openVerify(row.id)">Verify</v-btn>
-              <v-btn size="small" variant="text" color="primary" class="text-none" @click="openEdit(row.id)">Edit</v-btn>
-              <v-btn size="small" variant="text" color="error" class="text-none" @click="askDelete(row.id)">Delete</v-btn>
+              <v-btn size="small" variant="text" color="success" class="text-none"
+                @click="askApprove(row.id)">Approve</v-btn>
+              <v-btn size="small" variant="text" color="primary" class="text-none"
+                @click="openEdit(row.id)">Edit</v-btn>
+              <v-btn size="small" variant="text" color="error" class="text-none"
+                @click="askDelete(row.id)">Delete</v-btn>
             </div>
           </v-card>
         </v-col>
@@ -178,32 +177,12 @@ async function saveVerify() {
 
   <ScheduleFormDialog v-model="formOpen" :config="sessionForm" :record="editing" @saved="onSaved" />
 
-  <v-dialog :model-value="Boolean(verifyId)" max-width="480" @update:model-value="verifyId = $event ? verifyId : null">
-    <v-card rounded="md">
-      <v-card-title class="text-h6 pa-4">Parent verification</v-card-title>
-      <v-card-text>
-        <v-select v-model="verifyStatus" :items="verificationOptions" label="Verification status" variant="outlined" />
-        <v-textarea v-if="verifyStatus === 'Dispute Raised'" v-model="disputeNote" label="Dispute note"
-          variant="outlined" rows="3" auto-grow />
-      </v-card-text>
-      <v-card-actions class="pa-4">
-        <v-spacer />
-        <v-btn variant="text" class="text-none" :disabled="verifying" @click="verifyId = null">Cancel</v-btn>
-        <v-btn color="primary" class="text-none" :loading="verifying" @click="saveVerify">Save</v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+  <ConfirmationDialog :model-value="Boolean(approveId)" type="approve" title="Approve this session?"
+    message="This marks the session as approved." :loading="approving"
+    @update:model-value="approveId = $event ? approveId : null" @confirm="confirmApprove" />
 
-  <v-dialog :model-value="Boolean(deleteId)" max-width="420" @update:model-value="deleteId = $event ? deleteId : null">
-    <v-card rounded="md">
-      <v-card-title class="text-h6 pa-4">Delete this session?</v-card-title>
-      <v-card-text class="text-body-2">Draft sessions can be deleted. Submitted sessions can be deleted by staff.</v-card-text>
-      <v-card-actions class="pa-4">
-        <v-spacer />
-        <v-btn variant="text" class="text-none" :disabled="deleting" @click="deleteId = null">Cancel</v-btn>
-        <v-btn color="error" class="text-none" :loading="deleting" @click="confirmDelete">Delete</v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+  <ConfirmationDialog :model-value="Boolean(deleteId)" type="delete" title="Delete this session?"
+    message="Draft sessions can be deleted. Submitted sessions can be deleted by staff." :loading="deleting"
+    @update:model-value="deleteId = $event ? deleteId : null" @confirm="confirmDelete" />
   <AuthSnackbar v-model="visible" :message="message" :type="type" />
 </template>

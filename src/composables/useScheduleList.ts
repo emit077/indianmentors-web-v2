@@ -8,8 +8,8 @@ import {
   schedulingErrorMessage,
   type ScheduleListRow,
   type ScheduleRecord
-} from './api';
-import type { ScheduleResource } from './forms';
+} from '@/utils/scheduling/api';
+import type { ScheduleResource } from '@/utils/scheduling/forms';
 
 export function useScheduleList(resource: Ref<ScheduleResource | null>) {
   const searchQuery = ref('');
@@ -128,6 +128,7 @@ export function useScheduleList(resource: Ref<ScheduleResource | null>) {
     page,
     itemsPerPage,
     items,
+    records,
     loading,
     totalItems,
     totalPages,

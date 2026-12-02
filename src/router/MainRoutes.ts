@@ -129,32 +129,52 @@ const MainRoutes = {
     {
       name: 'CounsellingList',
       path: '/counsellings',
-      meta: { section: 'counsellings' },
-      component: () => import('@/views/workspace/SectionListPage.vue')
+      component: () => import('@/views/counselling/CounsellingList.vue')
+    },
+    {
+      name: 'CounsellingDetails',
+      path: '/counsellings/:id',
+      component: () => import('@/views/counselling/CounsellingDetails.vue')
     },
     {
       name: 'BatchList',
       path: '/batches',
-      meta: { section: 'batches' },
-      component: () => import('@/views/workspace/SectionListPage.vue')
+      component: () => import('@/views/batch/BatchList.vue')
+    },
+    {
+      name: 'BatchDetails',
+      path: '/batches/:id',
+      component: () => import('@/views/batch/BatchDetails.vue')
     },
     {
       name: 'DemoList',
       path: '/demos',
-      meta: { section: 'demos' },
-      component: () => import('@/views/workspace/SectionListPage.vue')
+      component: () => import('@/views/demo/DemoList.vue')
+    },
+    {
+      name: 'DemoDetails',
+      path: '/demos/:id',
+      component: () => import('@/views/demo/DemoDetails.vue')
     },
     {
       name: 'VirtualInteractionList',
       path: '/virtual-interactions',
-      meta: { section: 'virtual-interactions' },
-      component: () => import('@/views/workspace/SectionListPage.vue')
+      component: () => import('@/views/virtual-interaction/VirtualInteractionList.vue')
+    },
+    {
+      name: 'VirtualInteractionDetails',
+      path: '/virtual-interactions/:id',
+      component: () => import('@/views/virtual-interaction/VirtualInteractionDetails.vue')
     },
     {
       name: 'InterviewList',
       path: '/interviews',
-      meta: { section: 'interviews' },
-      component: () => import('@/views/workspace/SectionListPage.vue')
+      component: () => import('@/views/interview/InterviewList.vue')
+    },
+    {
+      name: 'InterviewDetails',
+      path: '/interviews/:id',
+      component: () => import('@/views/interview/InterviewDetails.vue')
     },
     {
       name: 'PaymentTransactions',
