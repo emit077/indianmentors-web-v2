@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
-import { mdiCalendar } from '@mdi/js';
 import ErrorDialog from '@/components/dialog/ErrorDialog.vue';
 import FormDialog from '@/components/dialog/FormDialog.vue';
+import DateInput from '@/components/input/DateInput.vue';
+import TimeInput from '@/components/input/TimeInput.vue';
+import UserDropDown, { type UserOption } from '@/components/input/UserDropDown.vue';
 import MapLocationPicker from '@/components/input/MapLocationPicker.vue';
 import type { MapPlace } from '@/utils/googleMaps';
 import { LOCATION_AUTO, readCurrentLocation } from '@/utils/geolocation';
@@ -16,7 +18,7 @@ import {
   type ScheduleFormState
 } from '@/utils/scheduling/api';
 import { loadScheduleOptions, type ScheduleOption, type ScheduleOptionSet } from '@/utils/scheduling/options';
-import { formatScheduleDate, type ScheduleField, type ScheduleFormConfig, type ScheduleValue, type ScheduleValues } from '@/utils/scheduling/forms';
+import { type ScheduleField, type ScheduleFormConfig, type ScheduleValue, type ScheduleValues } from '@/utils/scheduling/forms';
 
 const props = withDefaults(
   defineProps<{
@@ -38,7 +40,6 @@ const emit = defineEmits<{
 const { smAndDown } = useDisplay();
 const form = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null);
 const values = ref<ScheduleValues>({});
-const dateMenus = ref<Record<string, boolean>>({});
 const labelHints = ref<Record<string, string>>({});
 const seeded = ref<Partial<Record<string, ScheduleOption[]>>>({});
 const options = ref<ScheduleOptionSet>({
@@ -77,7 +78,8 @@ const blankValues = () => {
 };
 
 const textOf = (value: ScheduleValue | undefined) => (Array.isArray(value) ? value.join(', ') : String(value ?? ''));
-const formatDate = (value: ScheduleValue | undefined) => formatScheduleDate(textOf(value));
+
+const timeMin = (field: ScheduleField) => (field.key === 'check_out_time' ? textOf(values.value.check_in_time) || undefined : undefined);
 
 const isRequired = (field: ScheduleField) => {
   if (field.requiredWhen) return field.requiredWhen(values.value);
@@ -119,6 +121,71 @@ const rulesFor = (field: ScheduleField) => {
   return rules;
 };
 
+const isPersonField = (field: ScheduleField) =>
+  field.kind === 'search' && (field.source === 'students' || field.source === 'tutors' || field.source === 'staff');
+
+const userTypeFor = (field: ScheduleField) => {
+  if (field.source === 'students') return 'student';
+  if (field.source === 'tutors') return 'tutor';
+  const key = field.key.toLowerCase();
+  if (key.includes('coordinator')) return 'coordinator';
+  if (key.includes('counsellor') || key.includes('counselor')) return 'counsellor';
+  return 'staff';
+};
+
+const personIds = (field: ScheduleField) => {
+  const raw = values.value[field.key];
+  return (Array.isArray(raw) ? raw : raw ? [String(raw)] : [])
+    .map((item) => Number(item))
+    .filter((id) => Number.isInteger(id));
+};
+
+const personValue = (field: ScheduleField): number | number[] | null => {
+  const ids = personIds(field);
+  if (field.multiple) return ids;
+  return ids[0] ?? null;
+};
+
+const setPerson = (field: ScheduleField, value: number | number[] | null) => {
+  if (Array.isArray(value)) {
+    values.value[field.key] = value.map(String);
+    return;
+  }
+  values.value[field.key] = value == null ? '' : String(value);
+};
+
+const personOption = (id: number, name: string): UserOption => ({
+  id,
+  userId: null,
+  name,
+  image: '',
+  subtitle: '',
+  accountType: ''
+});
+
+const personPreset = (field: ScheduleField): UserOption | UserOption[] | null => {
+  const ids = personIds(field);
+  if (!ids.length) return null;
+  const pool = field.source ? seeded.value[field.source] || [] : [];
+  const options = ids.map((id) => {
+    const match = pool.find((item) => item.value === String(id));
+    const name = match?.title || (ids.length === 1 ? labelHints.value[field.key] : '') || `User ${id}`;
+    return personOption(id, name);
+  });
+  return field.multiple ? options : options[0];
+};
+
+const batchPeople = (field: ScheduleField): UserOption[] | null => {
+  if (field.source !== 'students') return null;
+  const batchId = textOf(values.value.batch);
+  const batch = [...(seeded.value.batches || []), ...options.value.batches].find((item) => item.value === batchId);
+  if (!batch?.students?.length) return null;
+  return batch.students.flatMap((item) => {
+    const id = Number(item.value);
+    return Number.isInteger(id) ? [personOption(id, item.title)] : [];
+  });
+};
+
 const sourceOptions = (field: ScheduleField) => {
   const loaded = field.source ? options.value[field.source] : [];
   const batchId = textOf(values.value.batch);
@@ -147,25 +214,6 @@ const searchItems = (field: ScheduleField) => {
 const choiceItems = (field: ScheduleField) => {
   const remote = field.optionsKey ? options.value.choices[field.optionsKey] : undefined;
   return remote?.length ? remote : field.options || [];
-};
-
-const dateValue = (value: ScheduleValue | undefined) => {
-  const text = textOf(value);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
-  const [year, month, day] = text.split('-').map(Number);
-  return new Date(year, month - 1, day);
-};
-
-const onDatePicked = (field: ScheduleField, picked: unknown) => {
-  const date = picked instanceof Date ? picked : picked ? new Date(String(picked)) : null;
-  if (!date || Number.isNaN(date.getTime())) {
-    values.value[field.key] = '';
-  } else {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    values.value[field.key] = `${date.getFullYear()}-${month}-${day}`;
-  }
-  dateMenus.value[field.key] = false;
 };
 
 const onPlace = (place: MapPlace) => {
@@ -228,11 +276,10 @@ watch(
       labelHints.value = { ...props.labels };
       seeded.value = { ...props.seeds };
     }
-    dateMenus.value = {};
     if (!props.record && props.config.resource === 'sessions') {
       void readCurrentLocation().catch((error) => showLocationError(error));
     }
-    const sources = props.config.fields.flatMap((field) => (field.source ? [field.source] : []));
+    const sources = props.config.fields.flatMap((field) => (field.source && !isPersonField(field) ? [field.source] : []));
     loadingOptions.value = true;
     options.value = await loadScheduleOptions(sources);
     loadingOptions.value = false;
@@ -247,7 +294,11 @@ watch(
       <v-alert v-if="serverError" type="error" variant="tonal" class="mb-4" :text="serverError" />
       <v-row>
         <v-col v-for="field in visibleFields" :key="field.key" cols="12" :sm="field.cols || 12" class="pb-0">
-          <v-autocomplete v-if="field.kind === 'search'" v-model="values[field.key]" :items="searchItems(field)"
+          <UserDropDown v-if="isPersonField(field)" :model-value="personValue(field)" :user-type="userTypeFor(field)"
+            :label="fieldLabel(field)" :placeholder="`Search ${field.label.toLowerCase()}`" :multiple="Boolean(field.multiple)"
+            :rules="rulesFor(field)" :preset="personPreset(field)" :choices="batchPeople(field)"
+            :density="smAndDown ? 'compact' : 'comfortable'" @update:model-value="setPerson(field, $event)" />
+          <v-autocomplete v-else-if="field.kind === 'search'" v-model="values[field.key]" :items="searchItems(field)"
             item-title="title" item-value="value" :label="fieldLabel(field)" :rules="rulesFor(field)"
             :loading="loadingOptions" :multiple="field.multiple" :chips="field.multiple"
             :closable-chips="field.multiple" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'"
@@ -258,23 +309,12 @@ watch(
           <v-select v-else-if="field.kind === 'select'" v-model="values[field.key]" :items="choiceItems(field)"
             :label="fieldLabel(field)" :rules="rulesFor(field)" variant="outlined"
             :density="smAndDown ? 'compact' : 'comfortable'" clearable />
-          <v-menu v-else-if="field.kind === 'date'" v-model="dateMenus[field.key]" :close-on-content-click="false"
-            location="bottom start">
-            <template #activator="{ props: menuProps }">
-              <v-text-field v-bind="menuProps" :model-value="formatDate(values[field.key])" :label="fieldLabel(field)"
-                :rules="rulesFor(field)" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'" readonly
-                clearable @click:clear="values[field.key] = ''">
-                <template #append-inner>
-                  <v-icon :icon="mdiCalendar" />
-                </template>
-              </v-text-field>
-            </template>
-            <v-date-picker :model-value="dateValue(values[field.key])" color="primary" show-adjacent-months
-              class="schedule-date-picker" @update:model-value="onDatePicked(field, $event)" />
-          </v-menu>
-          <v-text-field v-else-if="field.kind === 'time'" v-model="values[field.key]" :label="fieldLabel(field)"
-            :rules="rulesFor(field)" type="time" variant="outlined"
-            :density="smAndDown ? 'compact' : 'comfortable'" />
+          <DateInput v-else-if="field.kind === 'date'" :model-value="textOf(values[field.key])" :label="fieldLabel(field)"
+            :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
+            @update:model-value="values[field.key] = $event" />
+          <TimeInput v-else-if="field.kind === 'time'" :model-value="textOf(values[field.key])" :label="fieldLabel(field)"
+            :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'" :min="timeMin(field)"
+            @update:model-value="values[field.key] = $event" />
           <v-textarea v-else-if="field.kind === 'textarea'" v-model="values[field.key]" :label="fieldLabel(field)"
             :rules="rulesFor(field)" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'" rows="3"
             auto-grow />
@@ -313,8 +353,3 @@ watch(
   <ErrorDialog v-model="errorOpen" type="error" :title="errorTitle" :message="errorMessage" />
 </template>
 
-<style scoped>
-.schedule-date-picker {
-  width: min(328px, calc(100vw - 48px));
-}
-</style>

@@ -167,13 +167,21 @@ export async function fetchSubscriptionPlans(params: {
   page?: number;
   page_size?: number;
   signal?: AbortSignal;
+  grade?: number | null;
+  board?: string;
+  city?: string;
+  plan_mode?: string;
 }): Promise<SubscriptionPlanListResult> {
   const result = await api.get<unknown>(URLS.SUBSCRIPTION_PLAN_LIST, {
     params: {
       search: params.search?.trim() || undefined,
       page: params.page ?? 1,
       page_size: params.page_size ?? 20,
-      include_total: true
+      include_total: true,
+      grade: params.grade ?? undefined,
+      board: params.board?.trim() || undefined,
+      city: params.city?.trim() || undefined,
+      plan_mode: params.plan_mode?.trim() || undefined
     },
     signal: params.signal,
     skipDefaultErrorHandling: true

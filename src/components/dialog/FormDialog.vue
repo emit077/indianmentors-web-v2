@@ -58,14 +58,11 @@ const cardRounded = computed(() => {
 
 <template>
   <component :is="sheet ? VBottomSheet : VDialog" v-model="open" v-bind="shellProps" scrollable>
-    <v-card
-      :rounded="cardRounded"
-      :color="desktopFullscreen ? 'background' : 'surface'"
-      :class="sheet ? 'form-dialog-sheet' : desktopFullscreen ? 'form-dialog-screen d-flex flex-column h-100' : undefined"
-    >
+    <v-card :rounded="cardRounded" :color="desktopFullscreen ? 'background' : 'surface'"
+      :class="sheet ? 'form-dialog-sheet' : desktopFullscreen ? 'form-dialog-screen d-flex flex-column h-100' : undefined">
       <v-sheet v-if="sheet" class="mx-auto mt-2 flex-shrink-0" width="40" height="4" rounded color="grey-lighten-1" />
 
-      <v-toolbar v-if="desktopFullscreen" color="surface" density="comfortable" flat class="flex-shrink-0 px-1 px-md-3">
+      <v-toolbar v-if="desktopFullscreen" " density=" comfortable" flat class="flex-shrink-0 px-1 px-md-3">
         <v-btn icon variant="text" aria-label="Close" @click="open = false">
           <v-icon :icon="mdiClose" />
         </v-btn>
@@ -83,7 +80,7 @@ const cardRounded = computed(() => {
 
       <v-card-text :class="desktopFullscreen ? 'pa-0' : 'pa-4'">
         <v-container v-if="desktopFullscreen" class="form-dialog-screen__content py-4 py-md-6">
-          <v-card color="surface" variant="outlined" rounded="lg" class="pa-4 pa-md-6">
+          <v-card " variant=" outlined" rounded="lg" class="pa-4 pa-md-6">
             <slot />
           </v-card>
         </v-container>
@@ -93,8 +90,7 @@ const cardRounded = computed(() => {
       <v-divider />
 
       <v-card-actions
-        :class="desktopFullscreen ? 'form-dialog-screen__footer bg-surface pa-0 flex-shrink-0' : 'pa-4 flex-shrink-0'"
-      >
+        :class="desktopFullscreen ? 'form-dialog-screen__footer bg-surface pa-0 flex-shrink-0' : 'pa-4 flex-shrink-0'">
         <v-container v-if="desktopFullscreen" class="form-dialog-screen__content py-3">
           <slot name="actions" />
         </v-container>

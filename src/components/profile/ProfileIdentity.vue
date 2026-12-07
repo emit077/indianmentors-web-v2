@@ -73,7 +73,7 @@ const usePhoto = (dataUrl: string) => {
   <v-card variant="outlined" rounded="md" class="pa-6 pa-md-5 h-100 bg-surface">
     <div class="d-flex flex-column align-center">
       <div class="position-relative">
-        <v-avatar size="112" color="surface">
+        <v-avatar size="112" ">
           <v-img :src="photo || profilePlaceholder" :alt="photoAlt" cover />
         </v-avatar>
         <v-btn v-if="editable" class="photo-edit" icon size="small" color="primary" variant="flat"

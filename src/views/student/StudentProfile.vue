@@ -9,6 +9,8 @@ import ProfileAreaPanel from '@/components/profile/ProfileAreaPanel.vue';
 import ProfileSectionBody from '@/components/profile/ProfileSectionBody.vue';
 import ProfileSectionDialog from '@/components/profile/ProfileSectionDialog.vue';
 import StudentIdentityPanel, { type StudentQuickAction } from './components/StudentIdentityPanel.vue';
+import StudentAvailablePlans from './components/StudentAvailablePlans.vue';
+import StudentSessions from './components/StudentSessions.vue';
 import ScheduleFormDialog from '@/components/schedule/ScheduleFormDialog.vue';
 import type { ScheduleFormConfig } from '@/utils/scheduling/forms';
 import counsellingForm from '@/views/counselling/config/counselling_form';
@@ -109,6 +111,12 @@ const sections = computed(() => withOptionChoices(profileSections, optionMaps.va
 const sectionLinks = computed(() =>
   sections.value.map((section) => ({ key: section.sectionKey, title: section.navTitle }))
 );
+const studentCity = computed(() => {
+  const addresses = profileView.value.addresses;
+  const named = addresses.filter((address) => String(address.city || '').trim());
+  const primary = named.find((address) => address.is_primary_service_location);
+  return String((primary || named[0])?.city || '').trim();
+});
 const sectionValues = computed(() => {
   const values: Record<string, unknown> = {
     addresses: profileView.value.addresses,
@@ -367,7 +375,8 @@ onMounted(() => {
       <ComponentTitle :config="pageConfig.pageHeaderConfig" />
     </template>
     <template #identity>
-      <StudentIdentityPanel :profile="profileView" @change="savePhoto" @action="openStudentAction" />
+      <StudentIdentityPanel :profile="profileView" @change="savePhoto" @action="openStudentAction"
+        @sessions="activeWorkspace = 'session'" />
     </template>
     <template #profile>
       <v-alert v-if="!profileExists && !loading && !error" type="info" variant="tonal" class="mb-4" rounded="md">
@@ -415,10 +424,10 @@ onMounted(() => {
       </v-card> -->
     </template>
     <template #panel>
-      <ProfileAreaPanel v-if="activeWorkspace === 'session'" title="Session"
-        message="Sessions for this student will show here." />
-      <ProfileAreaPanel v-else-if="activeWorkspace === 'subscription'" title="Subscription"
-        message="Subscription details for this student will show here." />
+      <StudentSessions v-if="activeWorkspace === 'session'" :student-id="studentId" />
+      <StudentAvailablePlans v-else-if="activeWorkspace === 'subscription'" :student-id="studentId"
+        :class-id="String(profileView.values.class_name || '')" :board="String(profileView.values.board || '')"
+        :city="studentCity" />
       <ProfileAreaPanel v-else title="Setting" message="Settings for this student will show here." />
     </template>
   </ProfileWorkspace>

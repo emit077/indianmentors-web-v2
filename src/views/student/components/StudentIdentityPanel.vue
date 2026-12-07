@@ -5,14 +5,13 @@
   Joined on, Last active, and Account status.
 
   Use case: Call opens the dialer when a mobile number exists, Email opens a mailto
-  link, and Sessions goes to the session list. Those buttons stay visible and
+  link, and Sessions opens this student's session list. Those buttons stay visible and
   disabled when that contact detail is missing. Staff also get an Actions menu.
   Schedule counselling is the first item, then virtual interaction, demo, quote,
   and batch.
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import CommonHelpers from '@/utils/helpers/helper-functions';
 import ProfileIdentity from '@/components/profile/ProfileIdentity.vue';
 import type { ProfileView } from '../config/profile_fields';
@@ -34,11 +33,10 @@ const props = defineProps<{
   profile: ProfileView;
 }>();
 
-const router = useRouter();
-
 const emit = defineEmits<{
   change: [photo: string];
   action: [action: StudentQuickAction];
+  sessions: [];
 }>();
 
 const authStore = useAuthStore();
@@ -111,7 +109,7 @@ const actions = computed(() => [
     label: 'Sessions',
     icon: mdiCalendarBlankOutline,
     disabled: false,
-    run: () => router.push({ name: 'SessionList' })
+    run: () => emit('sessions')
   }
 ]);
 

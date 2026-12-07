@@ -23,7 +23,8 @@ const menulist = ref(['Today', 'Weekly', 'Monthly']);
                 </v-btn>
               </template>
               <v-list elevation="24" class="pa-3" rounded="md" aria-label="menu" aria-busy="true">
-                <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist" :key="index" :value="index">
+                <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist"
+                  :key="index" :value="index">
                   <v-list-item-title class="text-h6 text-lightText">{{ item }}</v-list-item-title>
                 </v-list-item>
               </v-list>
@@ -37,28 +38,28 @@ const menulist = ref(['Today', 'Weekly', 'Monthly']);
                 +2
                 <v-tooltip activator="parent" location="top" aria-label="tooltip">
                   <div class="d-flex align-center justify-center flex-wrap flex-row-reverse">
-                    <v-avatar size="40" variant="outlined" color="surface" class="ml-n2">
+                    <v-avatar size="40" variant="outlined" " class=" ml-n2">
                       <img src="@/assets/images/users/avatar-5.png" width="40" alt="vector" />
                     </v-avatar>
-                    <v-avatar size="40" variant="outlined" color="surface">
-                      <img src="@/assets/images/users/avatar-4.png" width="40" alt="vector" />
-                    </v-avatar>
-                  </div>
-                </v-tooltip>
-              </v-avatar>
-              <v-avatar size="35" variant="outlined" color="surface" class="ml-n2 cursor-pointer">
-                <img src="@/assets/images/users/avatar-3.png" width="35" alt="vector" />
-              </v-avatar>
-              <v-avatar size="35" variant="outlined" color="surface" class="ml-n2 cursor-pointer">
-                <img src="@/assets/images/users/avatar-2.png" width="35" alt="vector" />
-              </v-avatar>
-              <v-avatar size="35" variant="outlined" class="cursor-pointer" color="surface">
-                <img src="@/assets/images/users/avatar-1.png" width="35" alt="vector" />
+                    <v-avatar size="40" variant="outlined" ">
+                      <img src=" @/assets/images/users/avatar-4.png" width="40" alt="vector" />
               </v-avatar>
             </div>
-            <v-btn icon color="primary" aria-label="add" variant="flat" size="small">
-              <SvgSprite name="custom-plus" style="width: 20px; height: 20px" />
-            </v-btn>
+            </v-tooltip>
+            </v-avatar>
+            <v-avatar size="35" variant="outlined" " class=" ml-n2 cursor-pointer">
+              <img src="@/assets/images/users/avatar-3.png" width="35" alt="vector" />
+            </v-avatar>
+            <v-avatar size="35" variant="outlined" " class=" ml-n2 cursor-pointer">
+              <img src="@/assets/images/users/avatar-2.png" width="35" alt="vector" />
+            </v-avatar>
+            <v-avatar size="35" variant="outlined" class="cursor-pointer" ">
+                <img src=" @/assets/images/users/avatar-1.png" width="35" alt="vector" />
+            </v-avatar>
+          </div>
+          <v-btn icon color="primary" aria-label="add" variant="flat" size="small">
+            <SvgSprite name="custom-plus" style="width: 20px; height: 20px" />
+          </v-btn>
           </div>
         </v-list-item>
       </v-list>

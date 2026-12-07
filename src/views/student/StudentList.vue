@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { createDebouncedSearch, api } from '@/utils/api/axios';
 import CommonHelpers from '@/utils/helpers/helper-functions';
 import { encrypt } from '@/utils/helpers/crypto';
 import { mdiPlus, mdiPhone, mdiArrowRight, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
 
+import FilterDrawer from '@/components/filter/FilterDrawer.vue';
+import { activeFilterCount, emptyFilters, filterQueryParams, STUDENT_FILTERS, type FilterValues } from '@/components/filter/filters';
 import URLS from '@/utils/urls';
 import ProfileCard from '@/components/shared/ProfileCard.vue';
 import ProfileList from '@/components/shared/ProfileList.vue';
@@ -30,6 +32,8 @@ const itemsPerPage = ref(20);
 
 // Search setup
 const searchQuery = ref('');
+const filterOpen = ref(false);
+const filters = ref<FilterValues>(emptyFilters());
 const searchLoading = ref(false);
 const activeTab = ref<string>('table');
 // Create search function
@@ -42,7 +46,8 @@ const searchFunction = async (query: string, signal?: AbortSignal) => {
         search: query,
         page: page.value,
         page_size: itemsPerPage.value,
-        include_total: true
+        include_total: true,
+        ...filterQueryParams(filters.value, STUDENT_FILTERS)
       },
       signal // Pass signal to cancel previous requests
     });
@@ -81,6 +86,15 @@ const handleSearch = async () => {
 onMounted(async () => {
   searchFunction('');
 });
+
+watch(filters, () => {
+  page.value = 1;
+  void searchFunction(searchQuery.value?.trim() || '');
+});
+
+function classAndBoard(item: { class_name?: string; board?: string }) {
+  return [item.class_name, item.board].filter(Boolean).join(' - ');
+}
 </script>
 
 <template>
@@ -99,8 +113,11 @@ onMounted(async () => {
     </v-col>
     <v-col cols="4" md="7" class="justify-end d-flex order-md-2">
       <slot name="tableController">
-        <v-btn class="" color="primary" size="small" :icon="mdiTuneVariant" rounded="sm" variant="tonal" title="Filter">
-        </v-btn>
+        <v-badge :model-value="activeFilterCount(filters, STUDENT_FILTERS) > 0"
+          :content="activeFilterCount(filters, STUDENT_FILTERS)" color="primary">
+          <v-btn color="primary" size="small" :icon="mdiTuneVariant" rounded="sm" variant="tonal" title="Filter"
+            aria-label="Filter students" @click="filterOpen = true" />
+        </v-badge>
         <v-btn class="mx-2" color="primary" size="small" rounded="sm" variant="tonal" :icon="mdiTrayArrowDown"
           title="Download"> </v-btn>
         <v-tooltip location="top" color="red">
@@ -126,7 +143,7 @@ onMounted(async () => {
           no-data-message="No students found. Try adjusting your search criteria or add your first student.">
           <template #item.class_name="{ item }">
             <div>
-              <span class="text-body-2 font-weight-medium">{{ [item.class_name, item.board].filter(Boolean).join(' - ') }}</span>
+              <span class="text-body-2 font-weight-medium">{{ classAndBoard(item) }}</span>
             </div>
           </template>
           <!-- Action Buttons -->
@@ -166,7 +183,7 @@ onMounted(async () => {
               <template #classAndBoard="{ item, con }">
                 <div class="">
                   <div class="text-caption text-medium-emphasis mb-1">Class & board</div>
-                  <div class="text-subtitle-2 text-truncate">{{ [item.class_name, item.board].filter(Boolean).join(' - ') }}</div>
+                  <div class="text-subtitle-2 text-truncate">{{ classAndBoard(item) }}</div>
                 </div>
               </template>
 
@@ -202,4 +219,5 @@ onMounted(async () => {
         rounded v-model="page" :length="totalPages" :total-visible="7"
         @update:model-value="searchFunction(searchQuery)"></v-pagination></v-col>
   </v-row>
+  <FilterDrawer v-model="filterOpen" v-model:filters="filters" :enabled="STUDENT_FILTERS" />
 </template>

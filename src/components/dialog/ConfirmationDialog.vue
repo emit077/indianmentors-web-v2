@@ -134,7 +134,7 @@ function close() {
 <template>
     <component :is="sheet ? VBottomSheet : VDialog" v-model="open" :max-width="sheet ? undefined : 400"
         :persistent="persistent || loading">
-        <v-card :rounded="sheet ? 't-lg' : 'lg'" color="surface" :class="sheet ? 'confirmation-sheet' : undefined">
+        <v-card :rounded="sheet ? 't-lg' : 'lg'" " :class="sheet ? 'confirmation-sheet' : undefined">
             <v-sheet v-if="sheet" class="mx-auto mt-2 flex-shrink-0" width="40" height="4" rounded
                 color="grey-lighten-1" />
 

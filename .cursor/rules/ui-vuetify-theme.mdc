@@ -1,6 +1,6 @@
 ---
 description: Prefer Vuetify utilities and LightTheme colors; avoid custom CSS; layouts must work on mobile.
-globs: "**/*.{vue,scss,css}"
+globs: '**/*.{vue,scss,css}'
 alwaysApply: false
 ---
 
@@ -24,7 +24,7 @@ Use Vuetify components and utility classes first. Use theme tokens from `src/the
 
 <!-- ✅ GOOD -->
 <span class="text-primary">Label</span>
-<v-card color="surface" class="pa-4 text-darkText">...</v-card>
+<v-card " class="pa-4 text-darkText">...</v-card>
 ```
 
 ## Prefer Vuetify over custom CSS

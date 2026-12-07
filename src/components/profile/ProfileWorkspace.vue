@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
 
     <v-row v-else-if="error" class="justify-center">
       <v-col cols="12" md="8">
-        <v-card rounded="md" variant="flat" color="surface" class="pa-8 text-center">
+        <v-card rounded="md" variant="flat" " class=" pa-8 text-center">
           <v-icon :icon="mdiAlertCircleOutline" size="80" color="error" class="mb-4" />
           <h2 class="text-h5 mb-3">Oops! Something went wrong</h2>
           <p class="text-body-1 text-medium-emphasis mb-6">{{ error }}</p>
@@ -170,8 +170,7 @@ onBeforeUnmount(() => {
       </v-col>
 
       <v-col class="profile-main-col" cols="12" md="8" lg="9">
-        <v-card v-if="tabs.length > 1" class="workspace-nav bg-surface d-none d-md-block" variant="outlined"
-          rounded="none">
+        <v-card v-if="tabs.length > 1" class="workspace-nav bg-surface" variant="outlined" rounded="none">
           <v-tabs v-model="workspace" color="primary" align-tabs="start" density="comfortable" show-arrows>
             <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value"
               class="text-uppercase text-caption text-medium-emphasis">

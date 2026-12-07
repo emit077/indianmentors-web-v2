@@ -113,7 +113,7 @@ watch([recordId, () => props.detail], load, { immediate: true });
 
   <v-row v-else-if="error" class="justify-center">
     <v-col cols="12" md="8">
-      <v-card variant="outlined" color="surface" class="pa-8 text-center">
+      <v-card variant="outlined" " class=" pa-8 text-center">
         <v-icon :icon="mdiAlertCircleOutline" size="64" color="error" class="mb-4" />
         <h2 class="text-h6 mb-3">Could not open this {{ detail?.singular?.toLowerCase() || 'record' }}</h2>
         <p class="text-body-2 text-medium-emphasis mb-6">{{ error }}</p>
@@ -127,7 +127,7 @@ watch([recordId, () => props.detail], load, { immediate: true });
 
   <v-row v-else-if="view && detail">
     <v-col cols="12" md="4">
-      <v-card variant="outlined" color="surface" class="pa-4 pa-md-5">
+      <v-card variant="outlined" " class=" pa-4 pa-md-5">
         <div class="text-caption text-medium-emphasis">{{ detail.singular }}</div>
         <h2 class="text-h5 font-weight-bold text-break mt-1 mb-3">{{ view.title }}</h2>
         <v-chip v-if="view.status" size="small" variant="tonal" :color="statusColor(view.status)">
@@ -155,7 +155,8 @@ watch([recordId, () => props.detail], load, { immediate: true });
           <div v-for="person in view.people" :key="person.label" class="py-2">
             <div class="d-flex flex-wrap justify-space-between ga-2">
               <span class="text-body-2 text-medium-emphasis">{{ person.label }}</span>
-              <RouterLink v-if="person.profile && person.id" class="text-body-2 text-primary text-decoration-none text-right"
+              <RouterLink v-if="person.profile && person.id"
+                class="text-body-2 text-primary text-decoration-none text-right"
                 :to="profileTo(person.profile, person.id)">
                 {{ person.name || person.code }}
               </RouterLink>
@@ -176,7 +177,7 @@ watch([recordId, () => props.detail], load, { immediate: true });
     </v-col>
 
     <v-col cols="12" md="8">
-      <v-card variant="outlined" color="surface" class="pa-4">
+      <v-card variant="outlined" " class=" pa-4">
         <div class="text-subtitle-1 font-weight-medium mb-3">Notes</div>
         <div v-if="!view.notes.length" class="text-body-2 text-medium-emphasis">No notes yet.</div>
         <div v-for="(note, index) in view.notes" :key="note.label" :class="index < view.notes.length - 1 ? 'mb-4' : ''">

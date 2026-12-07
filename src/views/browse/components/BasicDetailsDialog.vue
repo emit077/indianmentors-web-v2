@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { boards, genderLabels, grades, learningModeLabels, subjects as subjectOptions } from '@/utils/choice';
+import DateInput from '@/components/input/DateInput.vue';
 import { ref, computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -196,12 +197,11 @@ const onSubmit = handleSubmit((formValues) => {
                   />
                 </v-col>
                 <v-col cols="12" md="4">
-                  <v-text-field
+                  <DateInput
                     v-model="dateOfBirth"
                     label="Date of Birth *"
-                    type="date"
-                    variant="outlined"
                     density="comfortable"
+                    :max="new Date()"
                     :error-messages="errors.dateOfBirth"
                   />
                 </v-col>

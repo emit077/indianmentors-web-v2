@@ -77,6 +77,11 @@ const MainRoutes = {
       component: () => import('@/views/student/StudentProfile.vue')
     },
     {
+      name: 'SubscriptionCheckout',
+      path: '/students/profile/:id/subscribe/:planId',
+      component: () => import('@/views/student/SubscriptionCheckout.vue')
+    },
+    {
       name: 'SessionList',
       path: '/sessions/list',
       component: () => import('@/views/session/SessionList.vue')

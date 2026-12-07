@@ -63,7 +63,7 @@
 
                 <v-list-item-title class="text-body-1 font-weight-medium opacity-70">{{
                   getConversationName(conversation)
-                }}
+                  }}
                   <div class="text-caption">{{ formatTime(conversation.last_message?.created_at) }}</div>
 
 
@@ -213,9 +213,8 @@
           <v-text-field v-if="newChatType === 'group'" v-model="newGroupName" label="Group Name" variant="outlined"
             class="mb-4"></v-text-field>
 
-          <v-autocomplete v-model="selectedUsers" :items="availableUsers" :loading="loadingUsers" item-title="name"
-            item-value="id" label="Select Users" variant="outlined" :multiple="newChatType === 'group'" chips
-            closable-chips></v-autocomplete>
+          <UserDropDown v-model="selectedUsers" user-type="all" label="Select users"
+            :multiple="newChatType === 'group'" />
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -234,7 +233,7 @@ import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
-import { useUserSearch } from '@/composables/useChat';
+import UserDropDown from '@/components/input/UserDropDown.vue';
 import { formatDistanceToNow } from '@/utils/dateUtils';
 import { mdiSend, mdiInformation } from '@mdi/js';
 
@@ -242,10 +241,6 @@ import { mdiSend, mdiInformation } from '@mdi/js';
 const authStore = useAuthStore();
 const chatStore = useChatStore();
 
-// Composables
-const { users: availableUsers, loading: loadingUsers, searchUsers } = useUserSearch();
-
-// Refs
 const searchQuery = ref('');
 const selectedConversation = ref<any>(null);
 const newMessage = ref('');
@@ -253,7 +248,7 @@ const messagesContainer = ref<HTMLElement | null>(null);
 const newChatDialog = ref(false);
 const newChatType = ref<'one_to_one' | 'group'>('one_to_one');
 const newGroupName = ref('');
-const selectedUsers = ref<any[]>([]);
+const selectedUsers = ref<number | number[] | null>(null);
 const loadingConversations = ref(false);
 const loadingMessages = ref(false);
 const loadingMoreMessages = ref(false);
@@ -273,11 +268,16 @@ const filteredConversations = computed(() => {
   );
 });
 
+const chosenUserIds = computed(() => {
+  if (Array.isArray(selectedUsers.value)) return selectedUsers.value;
+  return typeof selectedUsers.value === 'number' ? [selectedUsers.value] : [];
+});
+
 const canCreateConversation = computed(() => {
   if (newChatType.value === 'group') {
-    return newGroupName.value.trim() && selectedUsers.value.length >= 2;
+    return newGroupName.value.trim().length > 0 && chosenUserIds.value.length >= 2;
   }
-  return selectedUsers.value.length === 1;
+  return chosenUserIds.value.length === 1;
 });
 
 // Methods
@@ -360,20 +360,11 @@ const loadMoreMessages = async () => {
   }
 };
 
-const openNewChatDialog = async (type: 'one_to_one' | 'group') => {
+const openNewChatDialog = (type: 'one_to_one' | 'group') => {
   newChatType.value = type;
   newChatDialog.value = true;
   newGroupName.value = '';
-  selectedUsers.value = [];
-  await loadAvailableUsers();
-};
-
-const loadAvailableUsers = async () => {
-  try {
-    await searchUsers();
-  } catch (error) {
-    console.error('Failed to load users:', error);
-  }
+  selectedUsers.value = type === 'group' ? [] : null;
 };
 
 const createConversation = async () => {
@@ -384,9 +375,9 @@ const createConversation = async () => {
 
     if (newChatType.value === 'group') {
       payload.name = newGroupName.value;
-      payload.participant_ids = selectedUsers.value;
+      payload.participant_ids = chosenUserIds.value;
     } else {
-      payload.other_user_id = selectedUsers.value[0];
+      payload.other_user_id = chosenUserIds.value[0];
     }
 
     const conversation = await chatStore.createConversation(payload);

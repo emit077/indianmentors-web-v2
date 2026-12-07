@@ -9,8 +9,10 @@
 import { computed, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { VBottomSheet, VDialog } from 'vuetify/components';
-import { mdiCalendar, mdiClose } from '@mdi/js';
+import { mdiClose } from '@mdi/js';
 import { choiceOptions } from '@/utils/choice';
+import DateInput from '@/components/input/DateInput.vue';
+import TimeInput from '@/components/input/TimeInput.vue';
 import MapLocationPicker from '@/components/input/MapLocationPicker.vue';
 import MobileInputField from '@/components/input/MobileInputField.vue';
 import type { MapPlace } from '@/utils/googleMaps';
@@ -50,7 +52,6 @@ const emit = defineEmits<{
 const { smAndDown } = useDisplay();
 const form = ref();
 const draft = ref<Record<string, unknown>>({});
-const dateMenus = ref<Record<string, boolean>>({});
 const phoneCountryIds = ref<Record<string, number | null>>({});
 const phoneDialingCodes = ref<Record<string, string>>({});
 const today = new Date();
@@ -145,31 +146,6 @@ const isPhoneField = (field: ProfileField) => {
 };
 
 const isBirthDate = (field: ProfileField) => /birth|dob/i.test(field.key);
-
-const dateValue = (value: unknown) => {
-  const iso = dateInput(value);
-  if (!iso) return null;
-  const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day);
-};
-
-const dateLabel = (value: unknown) => {
-  const date = dateValue(value);
-  if (!date) return '';
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-};
-
-const onDatePicked = (field: ProfileField, value: unknown) => {
-  const date = value instanceof Date ? value : value ? new Date(String(value)) : null;
-  if (!date || Number.isNaN(date.getTime())) {
-    draft.value[field.key] = '';
-  } else {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    draft.value[field.key] = `${date.getFullYear()}-${month}-${day}`;
-  }
-  dateMenus.value[field.key] = false;
-};
 
 const phoneDigits = (value: unknown) => {
   const raw = String(value ?? '').trim();
@@ -317,22 +293,10 @@ const submit = async () => {
                 :items="chipItems(field)" :label="field.label" :rules="rulesFor(field)" variant="outlined"
                 :density="smAndDown ? 'compact' : 'comfortable'" multiple chips closable-chips
                 :disabled="isFieldDisabled(field, draft)" :readonly="isFieldReadonly(field, draft)" />
-              <v-menu v-else-if="isDateField(field)" v-model="dateMenus[field.key]" :close-on-content-click="false"
-                location="bottom start">
-                <template #activator="{ props: menuProps }">
-                  <v-text-field v-bind="fieldLocked(field) ? {} : menuProps" :model-value="dateLabel(draft[field.key])"
-                    :label="field.label" :rules="rulesFor(field)" variant="outlined"
-                    :density="smAndDown ? 'compact' : 'comfortable'" readonly clearable :disabled="fieldLocked(field)"
-                    @click:clear="draft[field.key] = ''">
-                    <template #append-inner>
-                      <v-icon :icon="mdiCalendar" />
-                    </template>
-                  </v-text-field>
-                </template>
-                <v-date-picker :model-value="dateValue(draft[field.key])" color="primary" show-adjacent-months
-                  :max="isBirthDate(field) ? today : undefined" class="profile-date-picker"
-                  @update:model-value="onDatePicked(field, $event)" />
-              </v-menu>
+              <DateInput v-else-if="isDateField(field)" :model-value="String(draft[field.key] || '')"
+                :label="field.label" :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
+                :disabled="fieldLocked(field)" :max="isBirthDate(field) ? today : undefined"
+                @update:model-value="draft[field.key] = $event" />
               <div v-else-if="isPhoneField(field)">
                 <div class="text-body-2 text-medium-emphasis mb-1">
                   {{ field.label }}
@@ -345,9 +309,13 @@ const submit = async () => {
                   @update:country-id="phoneCountryIds[field.key] = $event"
                   @update:dialing-code="phoneDialingCodes[field.key] = $event" />
               </div>
-              <v-text-field v-else-if="fieldFormat(field, 'edit') === 'time' || fieldFormat(field, 'edit') === 'datetime'"
-                v-model="draft[field.key]" :label="field.label" :rules="rulesFor(field)"
-                :type="fieldFormat(field, 'edit') === 'time' ? 'time' : 'datetime-local'" variant="outlined"
+              <TimeInput v-else-if="fieldFormat(field, 'edit') === 'time'" :model-value="String(draft[field.key] || '')"
+                :label="field.label" :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
+                :disabled="isFieldDisabled(field, draft)" :readonly="isFieldReadonly(field, draft)"
+                :min="field.key === 'end_time' ? String(draft.start_time || '') : undefined"
+                @update:model-value="draft[field.key] = $event" />
+              <v-text-field v-else-if="fieldFormat(field, 'edit') === 'datetime'" v-model="draft[field.key]"
+                :label="field.label" :rules="rulesFor(field)" type="datetime-local" variant="outlined"
                 :density="smAndDown ? 'compact' : 'comfortable'" :disabled="isFieldDisabled(field, draft)"
                 :readonly="isFieldReadonly(field, draft)" />
               <v-textarea v-else-if="fieldFormat(field, 'edit') === 'longtext' || fieldFormat(field, 'edit') === 'json'"
@@ -397,9 +365,5 @@ const submit = async () => {
 
 .chip-select :deep(.v-chip-group) {
   padding: 0;
-}
-
-.profile-date-picker {
-  width: min(328px, calc(100vw - 48px));
 }
 </style>
