@@ -8,8 +8,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { debounce } from 'lodash';
-import { api } from '@/utils/api/axios';
-import $keys from '@/utils/keys';
+import { api } from '@/utils/axios';
+import $keys from '@/constants/keys';
 import URLS from '@/utils/urls';
 
 export interface UserOption {
@@ -415,41 +415,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <v-autocomplete
-    v-model="selected"
-    :items="items"
-    item-title="name"
-    item-value="id"
-    :label="fieldLabel"
-    :placeholder="fieldPlaceholder"
-    :multiple="multiple"
-    :chips="multiple"
-    :closable-chips="multiple"
-    :disabled="disabled"
-    :clearable="clearable"
-    :density="density"
-    :hide-details="hideDetails"
-    :error-messages="messages"
-    :rules="rules"
-    :loading="loading"
-    :custom-filter="() => true"
-    no-data-text="No matching users"
-    variant="outlined"
-    autocomplete="off"
-    :menu-props="{ maxHeight: 320 }"
-    @update:search="onSearch"
-  >
+  <v-autocomplete v-model="selected" :items="items" item-title="name" item-value="id" :label="fieldLabel"
+    :placeholder="fieldPlaceholder" :multiple="multiple" :chips="multiple" :closable-chips="multiple"
+    :disabled="disabled" :clearable="clearable" :density="density" :hide-details="hideDetails"
+    :error-messages="messages" :rules="rules" :loading="loading" :custom-filter="() => true"
+    no-data-text="No matching users" variant="outlined" autocomplete="off" :menu-props="{ maxHeight: 320 }"
+    @update:search="onSearch">
     <template #item="{ props: itemProps, item }">
       <v-list-item v-bind="itemProps" :subtitle="optionOf(item.raw)?.subtitle || undefined">
         <template #prepend>
           <v-avatar size="36" color="primary" variant="tonal">
-            <v-img
-              v-if="optionOf(item.raw)?.image"
-              :src="optionOf(item.raw)?.image"
-              :alt="optionOf(item.raw)?.name"
-              cover
-            />
-            <span v-else class="text-caption font-weight-medium">{{ initials(optionOf(item.raw)?.name || String(item.title || '')) }}</span>
+            <v-img v-if="optionOf(item.raw)?.image" :src="optionOf(item.raw)?.image" :alt="optionOf(item.raw)?.name"
+              cover />
+            <span v-else class="text-caption font-weight-medium">{{ initials(optionOf(item.raw)?.name ||
+              String(item.title || '')) }}</span>
           </v-avatar>
         </template>
       </v-list-item>
@@ -458,8 +437,10 @@ onBeforeUnmount(() => {
     <template v-if="!multiple" #selection="{ item }">
       <span class="d-inline-flex align-center overflow-hidden">
         <v-avatar size="24" color="primary" variant="tonal" class="mr-2">
-          <v-img v-if="optionOf(item.raw)?.image" :src="optionOf(item.raw)?.image" cover :alt="optionOf(item.raw)?.name || ''" />
-          <span v-else class="text-caption font-weight-medium">{{ initials(optionOf(item.raw)?.name || String(item.title || '')) }}</span>
+          <v-img v-if="optionOf(item.raw)?.image" :src="optionOf(item.raw)?.image" cover
+            :alt="optionOf(item.raw)?.name || ''" />
+          <span v-else class="text-caption font-weight-medium">{{ initials(optionOf(item.raw)?.name || String(item.title
+            || '')) }}</span>
         </v-avatar>
         <span class="text-body-2 text-truncate">{{ optionOf(item.raw)?.name || item.title }}</span>
       </span>
@@ -469,8 +450,10 @@ onBeforeUnmount(() => {
       <v-chip v-bind="chipProps" size="small">
         <template #prepend>
           <v-avatar start color="primary" variant="tonal">
-            <v-img v-if="optionOf(item.raw)?.image" :src="optionOf(item.raw)?.image" cover :alt="optionOf(item.raw)?.name || ''" />
-            <span v-else class="text-caption">{{ initials(optionOf(item.raw)?.name || String(item.title || '')) }}</span>
+            <v-img v-if="optionOf(item.raw)?.image" :src="optionOf(item.raw)?.image" cover
+              :alt="optionOf(item.raw)?.name || ''" />
+            <span v-else class="text-caption">{{ initials(optionOf(item.raw)?.name || String(item.title || ''))
+            }}</span>
           </v-avatar>
         </template>
         {{ optionOf(item.raw)?.name || item.title }}

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { mdiArrowRight, mdiDeleteOutline, mdiPencilOutline, mdiPlus, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
-import { encrypt } from '@/utils/helpers/crypto';
+import { encrypt } from '@/utils/crypto';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import ConfirmationDialog from '@/components/dialog/ConfirmationDialog.vue';
 import ProfileCard from '@/components/shared/ProfileCard.vue';
@@ -121,12 +121,13 @@ function detailTo(id: number) {
     <DtListTabbedUI v-model="activeTab">
       <template #table>
         <DataTable :headers="pageConfig.dataTableConfig.headers" :items="rows" :total-items="totalItems"
-          navigate="DemoDetails" :loading="loading" :items-per-page="itemsPerPage" :search="searchQuery"
-          item-value="id" search-placeholder="Search demos..."
+          navigate="DemoDetails" :loading="loading" :items-per-page="itemsPerPage" :search="searchQuery" item-value="id"
+          search-placeholder="Search demos..."
           no-data-message="No demos found. Try adjusting your search or schedule the first one.">
           <template #item.student_name="{ item }">
             <div class="text-body-2 font-weight-medium">{{ item.student_name }}</div>
-            <div v-if="item.student_code !== '—'" class="text-caption text-medium-emphasis">{{ item.student_code }}</div>
+            <div v-if="item.student_code !== '—'" class="text-caption text-medium-emphasis">{{ item.student_code }}
+            </div>
           </template>
           <template #item.status="{ item }">
             <v-chip size="small" variant="tonal" :color="statusColor(item.status)">
@@ -156,8 +157,10 @@ function detailTo(id: number) {
             </template>
             <template #actionBtn="{ item }">
               <div class="mb-3 d-flex flex-wrap justify-end ga-2">
-                <v-btn size="small" variant="text" color="primary" class="text-none" @click="openEdit(item.id)">Edit</v-btn>
-                <v-btn size="small" variant="text" color="error" class="text-none" @click="askDelete(item.id)">Delete</v-btn>
+                <v-btn size="small" variant="text" color="primary" class="text-none"
+                  @click="openEdit(item.id)">Edit</v-btn>
+                <v-btn size="small" variant="text" color="error" class="text-none"
+                  @click="askDelete(item.id)">Delete</v-btn>
                 <v-btn color="primary" variant="outlined" :to="detailTo(item.id)">View demo</v-btn>
               </div>
             </template>
@@ -177,8 +180,10 @@ function detailTo(id: number) {
               </template>
               <template #actionBtn="{ item }">
                 <div class="mb-3 d-flex flex-wrap justify-end ga-2">
-                  <v-btn size="small" variant="text" color="primary" class="text-none" @click="openEdit(item.id)">Edit</v-btn>
-                  <v-btn size="small" variant="text" color="error" class="text-none" @click="askDelete(item.id)">Delete</v-btn>
+                  <v-btn size="small" variant="text" color="primary" class="text-none"
+                    @click="openEdit(item.id)">Edit</v-btn>
+                  <v-btn size="small" variant="text" color="error" class="text-none"
+                    @click="askDelete(item.id)">Delete</v-btn>
                   <v-btn color="primary" variant="outlined" :to="detailTo(item.id)">View demo</v-btn>
                 </div>
               </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { professionLabels, parentJobTypes, parentIncomes, relationshipLabels } from '@/utils/choice';
+import { professionLabels, parentJobTypes, parentIncomes, relationshipLabels } from '@/constants/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -147,230 +147,108 @@ const onSubmit = handleSubmit((formValues) => {
               <h3 class="text-h6 mb-4">Father's Details</h3>
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.fatherName"
-                label="Full Name"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.fatherName" label="Full Name" variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.fatherMobile"
-                label="Mobile"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.fatherMobile" label="Mobile" variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.fatherEmail"
-                label="Email"
-                variant="outlined"
-                density="comfortable"
-                type="email"
-              />
+              <v-text-field v-model="values.fatherEmail" label="Email" variant="outlined" density="comfortable"
+                type="email" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-select
-                v-model="values.fatherProfession"
-                :items="professionLabels"
-                label="Profession"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.fatherProfession" :items="professionLabels" label="Profession"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-select
-                v-model="values.fatherJobType"
-                :items="parentJobTypes"
-                label="Job Type"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.fatherJobType" :items="parentJobTypes" label="Job Type" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-text-field
-                v-model="values.fatherDesignation"
-                label="Designation"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.fatherDesignation" label="Designation" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-select
-                v-model="values.fatherAnnualEarning"
-                :items="parentIncomes"
-                label="Annual Earning"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.fatherAnnualEarning" :items="parentIncomes" label="Annual Earning"
+                variant="outlined" density="comfortable" />
             </v-col>
 
             <v-col cols="12" class="mt-4">
               <h3 class="text-h6 mb-4">Mother's Details</h3>
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.motherName"
-                label="Full Name"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.motherName" label="Full Name" variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.motherMobile"
-                label="Mobile"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.motherMobile" label="Mobile" variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.motherEmail"
-                label="Email"
-                variant="outlined"
-                density="comfortable"
-                type="email"
-              />
+              <v-text-field v-model="values.motherEmail" label="Email" variant="outlined" density="comfortable"
+                type="email" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-select
-                v-model="values.motherProfession"
-                :items="professionLabels"
-                label="Profession"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.motherProfession" :items="professionLabels" label="Profession"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-select
-                v-model="values.motherJobType"
-                :items="parentJobTypes"
-                label="Job Type"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.motherJobType" :items="parentJobTypes" label="Job Type" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-text-field
-                v-model="values.motherDesignation"
-                label="Designation"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.motherDesignation" label="Designation" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="3">
-              <v-select
-                v-model="values.motherAnnualEarning"
-                :items="parentIncomes"
-                label="Annual Earning"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.motherAnnualEarning" :items="parentIncomes" label="Annual Earning"
+                variant="outlined" density="comfortable" />
             </v-col>
 
             <v-col cols="12" class="mt-4">
               <h3 class="text-h6 mb-4">Primary Contact (POC) *</h3>
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="primaryContactName"
-                label="Full Name *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.primaryContactName"
-              />
+              <v-text-field v-model="primaryContactName" label="Full Name *" variant="outlined" density="comfortable"
+                :error-messages="errors.primaryContactName" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="primaryContactRelation"
-                :items="relationshipLabels"
-                label="Relation *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.primaryContactRelation"
-              />
+              <v-select v-model="primaryContactRelation" :items="relationshipLabels" label="Relation *"
+                variant="outlined" density="comfortable" :error-messages="errors.primaryContactRelation" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="primaryContactMobile"
-                label="Mobile & WhatsApp Number *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.primaryContactMobile"
-                maxlength="10"
-              />
+              <v-text-field v-model="primaryContactMobile" label="Mobile & WhatsApp Number *" variant="outlined"
+                density="comfortable" :error-messages="errors.primaryContactMobile" maxlength="10" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.primaryContactWhatsApp"
-                label="WhatsApp Number"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.primaryContactWhatsApp" label="WhatsApp Number" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-text-field
-                v-model="values.primaryContactAlternate"
-                label="Alternate Contact Number"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.primaryContactAlternate" label="Alternate Contact Number" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="primaryContactEmail"
-                label="Email *"
-                variant="outlined"
-                density="comfortable"
-                type="email"
-                :error-messages="errors.primaryContactEmail"
-              />
+              <v-text-field v-model="primaryContactEmail" label="Email *" variant="outlined" density="comfortable"
+                type="email" :error-messages="errors.primaryContactEmail" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.billingContactPOC"
-                :items="relationshipLabels"
-                label="Billing Contact POC"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.billingContactPOC" :items="relationshipLabels" label="Billing Contact POC"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.academicContactPOC"
-                :items="relationshipLabels"
-                label="Academic Contact POC"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.academicContactPOC" :items="relationshipLabels" label="Academic Contact POC"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.approvalRights"
-                :items="relationshipLabels"
-                label="Approval Rights"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.approvalRights" :items="relationshipLabels" label="Approval Rights"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="values.emergencyContactName"
-                label="Emergency Contact Name"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.emergencyContactName" label="Emergency Contact Name" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="values.emergencyContactNumber"
-                label="Emergency Contact Number"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.emergencyContactNumber" label="Emergency Contact Number" variant="outlined"
+                density="comfortable" />
             </v-col>
           </v-row>
         </v-form>

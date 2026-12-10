@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores/auth';
-import { basicGenderOptions, formAddressTypes, learningModeOptions } from '@/utils/choice';
-import $keys from '@/utils/keys';
+import { basicGenderOptions, formAddressTypes, learningModeOptions } from '@/constants/choice';
+import $keys from '@/constants/keys';
 
 type ProfileRecord = Record<string, unknown>;
 const authStore = useAuthStore();

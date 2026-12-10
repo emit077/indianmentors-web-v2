@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
 
 export interface CountryOption {

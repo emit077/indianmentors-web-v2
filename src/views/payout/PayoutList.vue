@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { createDebouncedSearch, api } from '@/utils/api/axios';
+import { createDebouncedSearch, api } from '@/utils/axios';
 import { mdiTrayArrowDown, mdiTuneVariant, mdiArrowRight, mdiCashMultiple } from '@mdi/js';
 
 import URLS from '@/utils/urls';
+import $format from '@/utils/format';
 import ProfileCard from '@/components/shared/ProfileCard.vue';
 import ProfileList from '@/components/shared/ProfileList.vue';
 import DataTable from '@/components/datatable/DataTable.vue';
@@ -21,8 +22,7 @@ const searchQuery = ref('');
 const searchLoading = ref(false);
 const activeTab = ref<string>('table');
 
-const formatAmount = (amount: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+const formatAmount = (amount: number) => $format.money(amount);
 
 const getStatusColor = (status: string) => {
   const statusMap: Record<string, string> = {
@@ -126,15 +126,8 @@ onMounted(() => searchFunction(''));
   <ComponentTitle :config="pageConfig.pageHeaderConfig" />
   <v-row class="mb-4">
     <v-col cols="12" md="5" class="order-2 order-md-1">
-      <v-text-field
-        v-model="searchQuery"
-        placeholder="Search by payout ID or payee..."
-        variant="outlined"
-        clearable
-        hide-details
-        @update:model-value="handleSearch"
-        @keyup.enter="handleSearch"
-      >
+      <v-text-field v-model="searchQuery" placeholder="Search by payout ID or payee..." variant="outlined" clearable
+        hide-details @update:model-value="handleSearch" @keyup.enter="handleSearch">
         <template v-slot:prepend-inner>
           <div class="text-lightText d-flex align-center">
             <SvgSprite name="custom-search" style="width: 16px; height: 16px" />
@@ -144,31 +137,17 @@ onMounted(() => searchFunction(''));
     </v-col>
     <v-col cols="12" md="7" class="justify-end d-flex order-1 order-md-2">
       <v-btn color="primary" size="small" :icon="mdiTuneVariant" rounded="sm" variant="tonal" title="Filter" />
-      <v-btn
-        class="mx-2"
-        color="primary"
-        size="small"
-        rounded="sm"
-        variant="tonal"
-        :icon="mdiTrayArrowDown"
-        title="Download"
-      />
+      <v-btn class="mx-2" color="primary" size="small" rounded="sm" variant="tonal" :icon="mdiTrayArrowDown"
+        title="Download" />
     </v-col>
   </v-row>
   <div class="text-left">
     <DtListTabbedUI v-model="activeTab">
       <template #table>
-        <DataTable
-          :headers="pageConfig.dataTableConfig.headers"
-          :items="payoutList"
-          :total-items="totalItems"
-          :loading="searchLoading"
-          :items-per-page="itemsPerPage"
-          :search="searchQuery"
-          item-value="id"
+        <DataTable :headers="pageConfig.dataTableConfig.headers" :items="payoutList" :total-items="totalItems"
+          :loading="searchLoading" :items-per-page="itemsPerPage" :search="searchQuery" item-value="id"
           search-placeholder="Search payouts..."
-          no-data-message="No payouts found. Try adjusting your search criteria."
-        >
+          no-data-message="No payouts found. Try adjusting your search criteria.">
           <template #item.amount="{ item }">
             <span class="font-weight-medium text-success">{{ item.amount }}</span>
           </template>
@@ -179,14 +158,8 @@ onMounted(() => searchFunction(''));
           </template>
           <template #item.DT_BTNS>
             <v-btn size="small" color="primary" variant="tonal" :icon="mdiCashMultiple" title="View Payout" />
-            <v-btn
-              size="small"
-              color="primary"
-              variant="tonal"
-              :icon="mdiArrowRight"
-              class="ml-2"
-              title="View Details"
-            />
+            <v-btn size="small" color="primary" variant="tonal" :icon="mdiArrowRight" class="ml-2"
+              title="View Details" />
           </template>
         </DataTable>
       </template>
@@ -230,18 +203,9 @@ onMounted(() => searchFunction(''));
       <span class="font-weight-bold px-1">{{ totalItems }}</span>
     </v-col>
     <v-col cols="12" md="6" class="justify-center justify-md-end d-flex">
-      <v-pagination
-        class="dt_table_pagination"
-        active-color="primary"
-        color="secondary"
-        variant="text"
-        size="small"
-        rounded
-        v-model="page"
-        :length="totalPages"
-        :total-visible="7"
-        @update:model-value="searchFunction(searchQuery)"
-      />
+      <v-pagination class="dt_table_pagination" active-color="primary" color="secondary" variant="text" size="small"
+        rounded v-model="page" :length="totalPages" :total-visible="7"
+        @update:model-value="searchFunction(searchQuery)" />
     </v-col>
   </v-row>
 </template>

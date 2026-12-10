@@ -55,22 +55,26 @@ const URLS = {
   SCHEDULING_VIRTUAL: (id: number | string) => `/api/scheduling/virtual-interactions/${id}/`,
   SCHEDULING_VIRTUAL_UPDATE: (id: number | string) => `/api/scheduling/virtual-interactions/${id}/update/`,
   SCHEDULING_VIRTUAL_DELETE: (id: number | string) => `/api/scheduling/virtual-interactions/${id}/delete/`,
-  SCHEDULING_DEMO_LIST: '/api/scheduling/demo-sessions/',
-  SCHEDULING_DEMO_CREATE: '/api/scheduling/demo-sessions/create/',
-  SCHEDULING_DEMO: (id: number | string) => `/api/scheduling/demo-sessions/${id}/`,
-  SCHEDULING_DEMO_UPDATE: (id: number | string) => `/api/scheduling/demo-sessions/${id}/update/`,
-  SCHEDULING_DEMO_DELETE: (id: number | string) => `/api/scheduling/demo-sessions/${id}/delete/`,
-  SCHEDULING_BATCH_LIST: '/api/scheduling/batches/',
-  SCHEDULING_BATCH_CREATE: '/api/scheduling/batches/create/',
-  SCHEDULING_BATCH: (id: number | string) => `/api/scheduling/batches/${id}/`,
-  SCHEDULING_BATCH_UPDATE: (id: number | string) => `/api/scheduling/batches/${id}/update/`,
-  SCHEDULING_BATCH_DELETE: (id: number | string) => `/api/scheduling/batches/${id}/delete/`,
-  SCHEDULING_CLASS_LIST: '/api/scheduling/class-sessions/',
-  SCHEDULING_CLASS_CREATE: '/api/scheduling/class-sessions/create/',
-  SCHEDULING_CLASS: (id: number | string) => `/api/scheduling/class-sessions/${id}/`,
-  SCHEDULING_CLASS_UPDATE: (id: number | string) => `/api/scheduling/class-sessions/${id}/update/`,
-  SCHEDULING_CLASS_DELETE: (id: number | string) => `/api/scheduling/class-sessions/${id}/delete/`,
-  SCHEDULING_CLASS_VERIFY: (id: number | string) => `/api/scheduling/class-sessions/${id}/verify/`
+  // DEMO ENDPOINTS
+  SCHEDULING_DEMO_LIST: '/api/batch/demo-sessions/',
+  SCHEDULING_DEMO_CREATE: '/api/batch/demo-sessions/create/',
+  SCHEDULING_DEMO: (id: number | string) => `/api/batch/demo-sessions/${id}/`,
+  SCHEDULING_DEMO_UPDATE: (id: number | string) => `/api/batch/demo-sessions/${id}/update/`,
+  SCHEDULING_DEMO_DELETE: (id: number | string) => `/api/batch/demo-sessions/${id}/delete/`,
+  // BATCH ENDPOINTS
+
+  SCHEDULING_BATCH_LIST: '/api/batch/batches/',
+  SCHEDULING_BATCH_CREATE: '/api/batch/batches/create/',
+  SCHEDULING_BATCH: (id: number | string) => `/api/batch/batches/${id}/`,
+  SCHEDULING_BATCH_UPDATE: (id: number | string) => `/api/batch/batches/${id}/update/`,
+  SCHEDULING_BATCH_DELETE: (id: number | string) => `/api/batch/batches/${id}/delete/`,
+  // CLASS ENDPOINTS
+  SCHEDULING_CLASS_LIST: '/api/batch/class-sessions/',
+  SCHEDULING_CLASS_CREATE: '/api/batch/class-sessions/create/',
+  SCHEDULING_CLASS: (id: number | string) => `/api/batch/class-sessions/${id}/`,
+  SCHEDULING_CLASS_UPDATE: (id: number | string) => `/api/batch/class-sessions/${id}/update/`,
+  SCHEDULING_CLASS_DELETE: (id: number | string) => `/api/batch/class-sessions/${id}/delete/`,
+  SCHEDULING_CLASS_VERIFY: (id: number | string) => `/api/batch/class-sessions/${id}/verify/`
 } as const;
 
 export default URLS;

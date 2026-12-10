@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { referralSources } from '@/utils/choice';
+import { referralSources } from '@/constants/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -69,22 +69,12 @@ const onSubmit = handleSubmit((formValues) => {
         <v-form @submit.prevent="onSubmit">
           <v-row>
             <v-col cols="12">
-              <v-select
-                v-model="referralSource"
-                :items="referralSources"
-                label="Referral Source *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.referralSource"
-              />
+              <v-select v-model="referralSource" :items="referralSources" label="Referral Source *" variant="outlined"
+                density="comfortable" :error-messages="errors.referralSource" />
             </v-col>
             <v-col cols="12" v-if="referralSource === 'Others'">
-              <v-text-field
-                v-model="values.referralOther"
-                label="Please Specify"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.referralOther" label="Please Specify" variant="outlined"
+                density="comfortable" />
             </v-col>
           </v-row>
         </v-form>

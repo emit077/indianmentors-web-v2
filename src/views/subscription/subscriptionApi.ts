@@ -1,4 +1,4 @@
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
 
 export type PaymentType = 'Upfront' | 'Installment';

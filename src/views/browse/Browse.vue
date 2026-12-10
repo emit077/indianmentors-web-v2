@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { createDebouncedSearch, api } from '@/utils/api/axios';
-import CommonHelpers from '@/utils/helpers/helper-functions';
-import { encrypt } from '@/utils/helpers/crypto';
+import { createDebouncedSearch, api } from '@/utils/axios';
+import CommonHelpers from '@/utils/helper-functions';
+import { encrypt } from '@/utils/crypto';
 import { mdiTuneVariant, mdiTrayArrowDown, mdiTrendingUp, mdiCheckDecagram, mdiTranslate, mdiMapMarker, mdiStar, mdiNotebookOutline } from '@mdi/js';
 import studentProfile from '@/assets/images/profile-placeholder.png';
 const mobileScreen = CommonHelpers.isMobile();

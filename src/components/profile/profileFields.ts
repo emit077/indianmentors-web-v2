@@ -1,4 +1,4 @@
-import type { ChoiceMap } from '@/utils/choice';
+import type { ChoiceMap } from '@/constants/choice';
 
 export type FieldFormat =
   | ''
@@ -157,7 +157,11 @@ export const valuesFromRecord = (fields: ProfileField[], record: Record<string, 
     const current = readFieldValue(source, field);
     const format = fieldFormat(field, 'edit');
     if (format === 'chips' || (format === 'choice' && field.multiple)) next[field.key] = chipValues(current, field.choices);
-    else if (format === 'boolean') next[field.key] = current === true;
+    else if (format === 'boolean') {
+      if ((current === undefined || current === null || current === '') && field.defaultValue !== undefined) {
+        next[field.key] = field.defaultValue === true;
+      } else next[field.key] = current === true;
+    }
     else if (format === 'choice' || format === 'chip') {
       const chosen = choiceValue(current, field.choices);
       next[field.key] = chosen || field.defaultValue || '';

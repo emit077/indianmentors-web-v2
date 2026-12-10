@@ -2,10 +2,10 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { AxiosResponse } from 'axios';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
-import $keys from '@/utils/keys';
-import { requiredRule } from '@/utils/rules';
+import $keys from '@/constants/keys';
+import { requiredRule } from '@/constants/validation_rules';
 import MobileInputField from '@/components/input/MobileInputField.vue';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';

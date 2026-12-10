@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import ProfileSectionDialog from '@/components/profile/ProfileSectionDialog.vue';
 import type { ProfileField as FormField } from '@/components/profile/profileFields';
-import CommonHelpers from '@/utils/helpers/helper-functions';
+import CommonHelpers from '@/utils/helper-functions.js';
 import CounsellorDocuments from './components/CounsellorDocuments.vue';
 import CounsellorIdentityPanel from './components/CounsellorIdentityPanel.vue';
 import CounsellorWorkspacePanel from './components/CounsellorWorkspacePanel.vue';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tutorGenders, religions, tutorAges, tutorTypes, qualifications, experiences, tutorLanguages, teachingStyles } from '@/utils/choice';
+import { tutorGenders, religions, tutorAges, tutorTypes, qualifications, experiences, tutorLanguages, teachingStyles } from '@/constants/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 
@@ -91,104 +91,52 @@ const onSubmit = handleSubmit((formValues) => {
         <v-form @submit.prevent="onSubmit">
           <v-row>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.genderPreference"
-                :items="tutorGenders"
-                label="Gender Preference"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.genderPreference" :items="tutorGenders" label="Gender Preference"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.religionPreference"
-                :items="religions"
-                label="Religion Preference (Optional)"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.religionPreference" :items="religions" label="Religion Preference (Optional)"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.agePreference"
-                :items="tutorAges"
-                label="Age Preference"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.agePreference" :items="tutorAges" label="Age Preference" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.tutorTypePreference"
-                :items="tutorTypes"
-                label="Tutor Type Preference"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.tutorTypePreference" :items="tutorTypes" label="Tutor Type Preference"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.qualificationPreference"
-                :items="qualifications"
-                label="Qualification Preference"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.qualificationPreference" :items="qualifications"
+                label="Qualification Preference" variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.experiencePreference"
-                :items="experiences"
-                label="Experience Preference"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.experiencePreference" :items="experiences" label="Experience Preference"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.languagePreference"
-                :items="tutorLanguages"
-                label="Language Preference"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.languagePreference" :items="tutorLanguages" label="Language Preference"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.teachingStylePreference"
-                :items="teachingStyles"
-                label="Teaching Style Preference"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.teachingStylePreference" :items="teachingStyles"
+                label="Teaching Style Preference" variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-switch
-                v-model="values.backgroundVerification"
-                label="Background Verification Required"
-                color="primary"
-              />
+              <v-switch v-model="values.backgroundVerification" label="Background Verification Required"
+                color="primary" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-switch
-                v-model="values.qualificationVerification"
-                label="Qualification Verification Required"
-                color="primary"
-              />
+              <v-switch v-model="values.qualificationVerification" label="Qualification Verification Required"
+                color="primary" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-switch
-                v-model="values.experienceVerification"
-                label="Experience Verification Required"
-                color="primary"
-              />
+              <v-switch v-model="values.experienceVerification" label="Experience Verification Required"
+                color="primary" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-switch
-                v-model="values.backupTutorPreference"
-                label="Backup Tutor Preference (replacement in case of unavailability)"
-                color="primary"
-              />
+              <v-switch v-model="values.backupTutorPreference"
+                label="Backup Tutor Preference (replacement in case of unavailability)" color="primary" />
             </v-col>
           </v-row>
         </v-form>

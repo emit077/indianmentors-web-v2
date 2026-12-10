@@ -8,9 +8,9 @@ import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';
 import { useCountryStore } from '@/stores/country';
-import { boards } from '@/utils/choice';
+import { boards } from '@/constants/choice';
 import type { MapPlace } from '@/utils/googleMaps';
-import { decrypt } from '@/utils/helpers/crypto';
+import { decrypt } from '@/utils/crypto';
 import pageConfig from './config/edit_subscription_plan';
 import SubscriptionSectionTabs from './components/SubscriptionSectionTabs.vue';
 import {
@@ -213,134 +213,56 @@ onMounted(async () => {
       <template v-else>
         <v-row dense>
           <v-col cols="12" sm="6" md="4">
-            <v-select
-              v-model="planType"
-              :items="[...PLAN_TYPES]"
-              label="Plan type"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-            />
+            <v-select v-model="planType" :items="[...PLAN_TYPES]" label="Plan type" variant="outlined"
+              density="comfortable" hide-details="auto" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <v-select
-              v-model="planMode"
-              :items="[...PLAN_MODES]"
-              label="Plan mode"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-            />
+            <v-select v-model="planMode" :items="[...PLAN_MODES]" label="Plan mode" variant="outlined"
+              density="comfortable" hide-details="auto" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <v-select
-              v-model="board"
-              :items="boards"
-              label="Board"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-              clearable
-            />
+            <v-select v-model="board" :items="boards" label="Board" variant="outlined" density="comfortable"
+              hide-details="auto" clearable />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <v-select
-              v-model="gradeId"
-              :items="grades"
-              item-title="grade_name"
-              item-value="id"
-              label="Grade"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-              clearable
-            />
+            <v-select v-model="gradeId" :items="grades" item-title="grade_name" item-value="id" label="Grade"
+              variant="outlined" density="comfortable" hide-details="auto" clearable />
           </v-col>
           <v-col cols="6" sm="6" md="4">
-            <v-select
-              v-model="daysInAWeek"
-              :items="[...DAY_OPTIONS]"
-              label="Days / week"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-            />
+            <v-select v-model="daysInAWeek" :items="[...DAY_OPTIONS]" label="Days / week" variant="outlined"
+              density="comfortable" hide-details="auto" />
           </v-col>
           <v-col cols="6" sm="6" md="4">
-            <v-text-field
-              v-model.number="hoursPerDay"
-              type="number"
-              min="1"
-              max="24"
-              label="Hours / day"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-            />
+            <v-text-field v-model.number="hoursPerDay" type="number" min="1" max="24" label="Hours / day"
+              variant="outlined" density="comfortable" hide-details="auto" />
           </v-col>
         </v-row>
 
         <v-row dense class="mt-1">
           <v-col cols="12" sm="6" md="4">
-            <CityAutoCompleted
-              v-model="city"
-              label="City"
-              placeholder="Search city"
-              density="comfortable"
-              hide-details="auto"
-              @selected="onCitySelected"
-            />
+            <CityAutoCompleted v-model="city" label="City" placeholder="Search city" density="comfortable"
+              hide-details="auto" @selected="onCitySelected" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <v-text-field
-              v-model="state"
-              label="State"
-              placeholder="e.g. Delhi"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-              :error-messages="city.trim() && !state.trim() ? 'State is required.' : ''"
-            />
+            <v-text-field v-model="state" label="State" placeholder="e.g. Delhi" variant="outlined"
+              density="comfortable" hide-details="auto"
+              :error-messages="city.trim() && !state.trim() ? 'State is required.' : ''" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <v-text-field
-              v-model="country"
-              label="Country"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-              :error-messages="!country.trim() ? 'Country is required.' : ''"
-            />
+            <v-text-field v-model="country" label="Country" variant="outlined" density="comfortable" hide-details="auto"
+              :error-messages="!country.trim() ? 'Country is required.' : ''" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <v-text-field
-              v-model="franchise"
-              label="Franchise"
-              placeholder="Optional"
-              variant="outlined"
-              density="comfortable"
-              hide-details="auto"
-            />
+            <v-text-field v-model="franchise" label="Franchise" placeholder="Optional" variant="outlined"
+              density="comfortable" hide-details="auto" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <AmountInput
-              v-model="price"
-              label="Price"
-              placeholder="0"
-              :min="0"
-              step="1"
-              :error-messages="price.trim() ? priceError : ''"
-            />
+            <AmountInput v-model="price" label="Price" placeholder="0" :min="0" step="1"
+              :error-messages="price.trim() ? priceError : ''" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <AmountInput
-              v-model="displayPrice"
-              label="Display price"
-              placeholder="0"
-              :min="0"
-              step="1"
-              :error-messages="displayPrice.trim() ? displayPriceError : ''"
-            />
+            <AmountInput v-model="displayPrice" label="Display price" placeholder="0" :min="0" step="1"
+              :error-messages="displayPrice.trim() ? displayPriceError : ''" />
           </v-col>
         </v-row>
 
@@ -349,14 +271,8 @@ onMounted(async () => {
             Cancel
           </v-btn>
           <v-spacer />
-          <v-btn
-            class="text-none"
-            color="primary"
-            :prepend-icon="mdiContentSaveOutline"
-            :loading="saving"
-            :disabled="!canSave"
-            @click="savePlan"
-          >
+          <v-btn class="text-none" color="primary" :prepend-icon="mdiContentSaveOutline" :loading="saving"
+            :disabled="!canSave" @click="savePlan">
             Save plan
           </v-btn>
         </div>

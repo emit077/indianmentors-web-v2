@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
-import { decrypt } from '@/utils/helpers/crypto';
-import CommonHelpers from '@/utils/helpers/helper-functions';
+import { decrypt } from '@/utils/crypto';
+import CommonHelpers from '@/utils/helper-functions';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import ProfileIdentity from '@/components/profile/ProfileIdentity.vue';
 import ProfileWorkspace from '@/components/profile/ProfileWorkspace.vue';
@@ -120,27 +120,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <ProfileWorkspace
-    v-model:workspace="activeWorkspace"
-    v-model:section="activeSection"
-    :tabs="workspaceTabs"
-    :sections="tutorSections"
-    :loading="loading"
-    :error="error"
-    @retry="fetchTutorProfile"
-  >
+  <ProfileWorkspace v-model:workspace="activeWorkspace" v-model:section="activeSection" :tabs="workspaceTabs"
+    :sections="tutorSections" :loading="loading" :error="error" @retry="fetchTutorProfile">
     <template #title>
       <ComponentTitle :config="pageConfig.pageHeaderConfig" />
     </template>
     <template #identity>
-      <ProfileIdentity
-        :name="displayName"
-        subtitle="Mathematics | English"
-        :photo="photo"
-        photo-alt="Tutor photo"
-        :actions="actions"
-        :quick-info="quickInfo"
-      />
+      <ProfileIdentity :name="displayName" subtitle="Mathematics | English" :photo="photo" photo-alt="Tutor photo"
+        :actions="actions" :quick-info="quickInfo" />
     </template>
     <template #profile>
       <v-card id="about" class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">

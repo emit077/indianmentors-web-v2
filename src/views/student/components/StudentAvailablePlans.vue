@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mdiAlertCircleOutline, mdiRefresh } from '@mdi/js';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios.js';
 import URLS from '@/utils/urls';
 import SubscriptionPlanCard from '@/components/cards/SubscriptionPlanCard.vue';
 import StudentCurrentPlanCard from './StudentCurrentPlanCard.vue';
@@ -287,8 +287,7 @@ function onPage(next: number) {
       <v-row v-else align="stretch">
         <v-col v-for="plan in plans" :key="plan.id" cols="12" md="6" lg="4" class="d-flex">
           <SubscriptionPlanCard class="w-100" :plan="plan" :featured="plan.id === featuredPlanId"
-            :selected="plan.id === selectedPlanId" :audience="plan.grade_name || gradeName"
-            @select="buyPlan(plan)" />
+            :selected="plan.id === selectedPlanId" :audience="plan.grade_name || gradeName" @select="buyPlan(plan)" />
         </v-col>
       </v-row>
 

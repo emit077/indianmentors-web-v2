@@ -1,4 +1,4 @@
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
 import { useAuthStore } from '@/stores/auth';
 import URLS from '@/utils/urls';
 

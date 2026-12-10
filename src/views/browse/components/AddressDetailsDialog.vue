@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { addressTypeLabels } from '@/utils/choice';
+import { addressTypeLabels } from '@/constants/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';

@@ -47,7 +47,7 @@ export const useAuthStore = defineStore({
     },
     async logout() {
       try {
-        const { api } = await import('@/utils/api/axios');
+        const { api } = await import('@/utils/axios');
         const { default: URLS } = await import('@/utils/urls');
         await api.post(URLS.USER_LOGOUT, undefined, { skipDefaultErrorHandling: true });
       } catch {

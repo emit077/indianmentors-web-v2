@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import { createDebouncedSearch } from '@/utils/api/axios';
-import { encrypt } from '@/utils/helpers/crypto';
+import { createDebouncedSearch } from '@/utils/axios';
+import { encrypt } from '@/utils/crypto';
+import $format from '@/utils/format';
 import { mdiPlus, mdiArrowRight, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
 
 import ProfileCard from '@/components/shared/ProfileCard.vue';
@@ -67,17 +68,11 @@ function countOf(details: unknown, ids: unknown) {
 }
 
 function money(value: unknown) {
-  const raw = text(value);
-  const amount = Number(raw);
-  if (!raw || !Number.isFinite(amount)) return '—';
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+  return $format.money(value);
 }
 
 function createdOn(value: unknown) {
-  const raw = text(value);
-  const date = new Date(raw);
-  if (!raw || Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return $format.date(value);
 }
 
 function statusColor(status: string) {
@@ -238,7 +233,8 @@ onMounted(() => {
               </template>
               <template #actionBtn="{ item }">
                 <div class="mb-3 d-flex justify-end">
-                  <v-btn color="primary" variant="outlined" :to="{ name: 'BatchDetails', params: { id: encrypt(item.id) } }">
+                  <v-btn color="primary" variant="outlined"
+                    :to="{ name: 'BatchDetails', params: { id: encrypt(item.id) } }">
                     View batch
                   </v-btn>
                 </div>

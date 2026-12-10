@@ -1,0 +1,21 @@
+---
+description: Use shared display formatters from src/utils/format.ts
+globs: src/**/*.{ts,vue}
+alwaysApply: true
+---
+
+# Display formatting
+
+Use `$format` from `@/utils/format` for dates, times, money, hours, phone, booleans, and empty values. Do not add local `Intl.NumberFormat`, `toLocaleDateString`, or `toLocaleString` helpers.
+
+```ts
+import $format from '@/utils/format';
+
+$format.date(value);
+$format.datetime(value);
+$format.money(value);
+$format.hours(value);
+$format.dash(value);
+```
+
+Empty display is `—` (`$format.empty`). Extend `src/utils/format.ts` when a new display format is needed, then reuse it. Show new helpers on `/utils/formats`.

@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { mdiRefresh } from '@mdi/js';
-import { encrypt } from '@/utils/helpers/crypto';
+import { encrypt } from '@/utils/crypto';
 import { listScheduling, schedulingErrorMessage, type ScheduleRecord } from '@/utils/scheduling/api';
 import { formatScheduleDate } from '@/utils/scheduling/forms';
 

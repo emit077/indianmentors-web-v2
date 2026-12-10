@@ -1,34 +1,40 @@
-import type { ChoiceMap } from '@/utils/choice';
+import type { ChoiceMap } from '@/constants/choice';
 import {
   studentAddressTypeChoices,
   studentAgeChoices,
   studentBatchChoices,
   studentBoardChoices,
+  studentBudgetChoices,
   studentClassLocationChoices,
   studentClassModeChoices,
   studentCourseChoices,
+  studentDisciplineChoices,
+  studentDocumentTypeChoices,
+  studentExamCategoryChoices,
   studentExperienceChoices,
   studentGenderChoices,
+  studentGuardianTagChoices,
   studentHobbyChoices,
   studentIncomeChoices,
   studentJobTypeChoices,
   studentLanguageChoices,
+  studentLearningModeChoices,
   studentMaritalChoices,
   studentMediumChoices,
-  studentPerformanceChoices,
-  studentPriorityChoices,
+  studentProfessionChoices,
+  studentProfileStatusChoices,
   studentQualificationChoices,
   studentReferralChoices,
   studentRegistrationChoices,
   studentRelationChoices,
   studentReligionChoices,
-  studentSessionChoices,
+  studentRequirementTypeChoices,
+  studentServiceTypeChoices,
   studentStreamChoices,
   studentSyllabusTypeChoices,
   studentTutorGenderChoices,
-  studentTutorTypeChoices,
-  studentWeekdayChoices
-} from '@/utils/choice';
+  studentTutorTypeChoices
+} from '@/constants/choice';
 import {
   fieldFormat,
   isEmptyValue,
@@ -36,6 +42,7 @@ import {
   type ProfileField,
   type ProfileSection
 } from '@/components/profile/profileFields';
+import $format from '@/utils/format';
 
 export type { FieldFormat, ProfileField, ProfileSection } from '@/components/profile/profileFields';
 export {
@@ -56,8 +63,9 @@ export type ProfileView = {
   values: ProfileRecord;
   addresses: ProfileRecord[];
   guardians: ProfileRecord[];
-  subjectRequirements: ProfileRecord[];
+  serviceRequirements: ProfileRecord[];
   preferredTimeSlots: ProfileRecord[];
+  documents: ProfileRecord[];
   optionLabels: Record<MasterOptionKey, ChoiceMap>;
   picture: string;
   contactMobile: string;
@@ -74,12 +82,13 @@ export type ProfileView = {
 export type StudentProfileBody = {
   student?: ProfileRecord;
   academic_details?: ProfileRecord;
-  subject_requirements?: ProfileRecord[];
   tutoring_preferences?: ProfileRecord;
   preferred_time_slots?: ProfileRecord[];
   tutor_preference?: ProfileRecord;
   addresses?: ProfileRecord[];
   guardians?: ProfileRecord[];
+  service_requirements?: ProfileRecord[];
+  documents?: ProfileRecord[];
   referral_source?: ProfileRecord;
 };
 
@@ -146,7 +155,9 @@ export const profileSections: ProfileSection[] = [
       text('WhatsApp number', 'whatsapp_number', { displayFormat: 'phone', editFormat: 'phone', maxLength: 15, group: 'student' }),
       text('Alternate mobile', 'alternate_mobile', { displayFormat: 'phone', editFormat: 'phone', maxLength: 15, group: 'student' }),
       choice('Registration type', 'registration_type', studentRegistrationChoices, { group: 'student' }),
-      text('Signing date', 'signing_date', { displayFormat: 'datetime', editFormat: 'datetime', group: 'student' })
+      text('Signing date', 'signing_date', { displayFormat: 'datetime', editFormat: 'datetime', group: 'student' }),
+      flag('Email verified', 'email_verified', { editable: false }),
+      choice('Profile status', 'student_profile_status', studentProfileStatusChoices, { editable: false })
     ]
   },
   {
@@ -157,6 +168,7 @@ export const profileSections: ProfileSection[] = [
     fields: [
       choice('Class', 'class_name', {}, { optionsKey: 'classes', group: 'academic_details' }),
       choice('Academic stream', 'academic_stream', studentStreamChoices, { group: 'academic_details' }),
+      choice('Discipline', 'academic_discipline', studentDisciplineChoices, { group: 'academic_details' }),
       text('School or college', 'institute', { maxLength: 255, group: 'academic_details' }),
       text('University', 'university', { maxLength: 255, group: 'academic_details' }),
       choice('Board', 'board', studentBoardChoices, { group: 'academic_details' }),
@@ -171,42 +183,16 @@ export const profileSections: ProfileSection[] = [
     ]
   },
   {
-    title: 'Subject requirements',
-    navTitle: 'Subjects',
-    sectionKey: 'subject_requirements',
-    layout: 'split',
-    fields: [
-      recordId,
-      choice('Subject', 'subject', {}, { required: true, optionsKey: 'subjects', cols: 12 }),
-      choice('Priority', 'priority', studentPriorityChoices, { defaultValue: 'Medium' }),
-      text('Classes per week', 'classes_per_week', { editFormat: 'number', displayFormat: 'number', min: 1, max: 14 }),
-      choice('Session duration', 'session_duration', studentSessionChoices),
-      choice('Current performance', 'current_performance', studentPerformanceChoices),
-      notes('Focus areas', 'focus_areas'),
-      notes('Notes', 'notes')
-    ]
-  },
-  {
-    title: 'Class arrangement and schedule',
-    navTitle: 'Schedule',
+    title: 'Class arrangement',
+    navTitle: 'Classes',
     sectionKey: 'tutoring_preferences',
     layout: 'fields',
     fields: [
-      chips('Subjects opted', 'subjects_opted', {}, {
-        editFormat: 'choice',
-        multiple: true,
-        optionsKey: 'subjects',
-        group: 'tutoring_preferences'
-      }),
-      choice('Class mode', 'class_mode', studentClassModeChoices, { required: true, group: 'tutoring_preferences' }),
-      choice('Batch type', 'batch_type', studentBatchChoices, { required: true, group: 'tutoring_preferences' }),
-      choice('Class location', 'class_location', studentClassLocationChoices, { required: true, group: 'tutoring_preferences' }),
-      chips('Preferred days', 'preferred_days', studentWeekdayChoices, { group: 'tutoring_preferences' }),
-      text('Preferred start date', 'preferred_start_date', {
-        displayFormat: 'date',
-        editFormat: 'date',
-        group: 'tutoring_preferences'
-      }),
+      choice('Learning mode', 'learning_mode', studentLearningModeChoices, { group: 'tutoring_preferences' }),
+      choice('Service type', 'service_type', studentServiceTypeChoices, { group: 'tutoring_preferences' }),
+      choice('Class mode', 'class_mode', studentClassModeChoices, { group: 'tutoring_preferences' }),
+      choice('Batch type', 'batch_type', studentBatchChoices, { group: 'tutoring_preferences' }),
+      choice('Class location', 'class_location', studentClassLocationChoices, { group: 'tutoring_preferences' }),
       notes('Scheduling instructions', 'additional_scheduling_instructions', { group: 'tutoring_preferences' })
     ]
   },
@@ -231,10 +217,12 @@ export const profileSections: ProfileSection[] = [
       choice('Address type', 'address_type', studentAddressTypeChoices, { required: true, cols: 12 }),
       text('Country', 'country', { defaultValue: 'India' }),
       text('State', 'state', { required: true }),
+      text('District', 'district'),
       text('City', 'city', { required: true }),
       text('Locality', 'locality'),
-      notes('Street address', 'street_address', { required: true }),
-      text('Pincode', 'pincode', { required: true, maxLength: 10 }),
+      text('House number', 'house_number', { maxLength: 100 }),
+      notes('Street address', 'street_address'),
+      text('Pincode', 'pincode', { maxLength: 10 }),
       text('Landmark', 'landmark'),
       text('Map pin', 'location', { displayFormat: 'location', editFormat: 'location', cols: 12 }),
       flag('Commute available', 'commute_available'),
@@ -253,24 +241,18 @@ export const profileSections: ProfileSection[] = [
       choice('Religion', 'religion_preference', studentReligionChoices, { group: 'tutor_preference' }),
       choice('Marital status', 'marital_status', studentMaritalChoices, { group: 'tutor_preference' }),
       choice('Age', 'age_preference', studentAgeChoices, { group: 'tutor_preference' }),
-      choice('Tutor type', 'tutor_type', studentTutorTypeChoices, { required: true, group: 'tutor_preference' }),
-      choice('Minimum qualification', 'minimum_qualification', studentQualificationChoices, { required: true, group: 'tutor_preference' }),
-      choice('Experience', 'experience', studentExperienceChoices, { required: true, group: 'tutor_preference' }),
-      choice('Preferred language', 'preferred_languages', studentLanguageChoices, { required: true, group: 'tutor_preference' }),
-      notes('Additional requirements', 'additional_requirements', { group: 'tutor_preference' }),
-      flag('Background verification', 'background_verification', { group: 'tutor_preference' }),
-      flag('Qualification verification', 'qualification_verification', { group: 'tutor_preference' }),
-      flag('Experience verification', 'experience_verification', { group: 'tutor_preference' }),
-      flag('Backup tutor required', 'backup_tutor_required', { group: 'tutor_preference' }),
-      text('Budget', 'budget', {
-        required: true,
-        editFormat: 'number',
-        displayFormat: 'number',
-        min: 0,
-        max: 1000000,
+      chips('Tutor categories', 'tutor_categories', studentTutorTypeChoices, { group: 'tutor_preference' }),
+      choice('Minimum qualification', 'minimum_qualification', studentQualificationChoices, { group: 'tutor_preference' }),
+      choice('Experience', 'experience', studentExperienceChoices, { group: 'tutor_preference' }),
+      chips('Subject specialisations', 'subject_specialisations', {}, {
+        editFormat: 'choice',
+        multiple: true,
+        optionsKey: 'subjects',
         group: 'tutor_preference'
       }),
-      choice('Hobbies', 'hobbies', studentHobbyChoices, { required: true, group: 'tutor_preference' })
+      chips('Preferred languages', 'preferred_languages', studentLanguageChoices, { group: 'tutor_preference' }),
+      notes('Additional requirements', 'additional_requirements', { group: 'tutor_preference' }),
+      chips('Hobbies', 'hobbies', studentHobbyChoices, { group: 'tutor_preference' })
     ]
   },
   {
@@ -281,16 +263,59 @@ export const profileSections: ProfileSection[] = [
     fields: [
       recordId,
       text('First name', 'first_name', { required: true, maxLength: 100 }),
-      text('Last name', 'last_name', { required: true, maxLength: 100 }),
+      text('Last name', 'last_name', { maxLength: 100 }),
       choice('Relation', 'relation', studentRelationChoices, { required: true }),
-      text('Mobile', 'mobile', { required: true, displayFormat: 'phone', editFormat: 'phone', maxLength: 15 }),
+      text('Mobile', 'mobile', { displayFormat: 'phone', editFormat: 'phone', maxLength: 15 }),
       text('WhatsApp', 'whatsapp', { displayFormat: 'phone', editFormat: 'phone', maxLength: 15 }),
-      text('Email', 'email', { required: true, displayFormat: 'email', editFormat: 'email' }),
-      text('Profession', 'profession', { required: true, maxLength: 100 }),
-      choice('Job type', 'job_type', studentJobTypeChoices, { required: true }),
+      text('Email', 'email', { displayFormat: 'email', editFormat: 'email' }),
+      choice('Profession', 'profession', studentProfessionChoices),
+      choice('Job type', 'job_type', studentJobTypeChoices),
       text('Designation', 'designation', { maxLength: 100 }),
-      choice('Annual income', 'annual_income', studentIncomeChoices, { required: true }),
-      flag('Primary contact', 'is_primary_contact')
+      choice('Annual income', 'annual_income', studentIncomeChoices),
+      choice('Tag', 'tag', studentGuardianTagChoices),
+      flag('Notifications', 'enable_notifications', { defaultValue: true })
+    ]
+  },
+  {
+    title: 'Service requirements',
+    navTitle: 'Requirements',
+    sectionKey: 'service_requirements',
+    layout: 'split',
+    fields: [
+      recordId,
+      choice('Requirement', 'requirement_type', studentRequirementTypeChoices, { required: true, cols: 12 }),
+      choice('Service type', 'service_type', studentServiceTypeChoices),
+      choice('Teaching mode', 'teaching_mode', studentLearningModeChoices),
+      choice('Budget', 'budget_range', studentBudgetChoices),
+      choice('Subject', 'subject', {}, { optionsKey: 'subjects' }),
+      choice('Class', 'class_name', {}, { optionsKey: 'classes' }),
+      choice('Board', 'board', studentBoardChoices),
+      choice('Medium', 'medium', studentMediumChoices),
+      text('Exam', 'exam_name', { maxLength: 150, when: (values) => values.requirement_type === 'Competitive exam prep' }),
+      choice('Exam category', 'examination_category', studentExamCategoryChoices, {
+        when: (values) => values.requirement_type === 'Competitive exam prep'
+      }),
+      text('Language', 'language_name', {
+        maxLength: 100,
+        when: (values) => values.requirement_type === 'Language'
+      }),
+      notes('Details', 'requirement_details')
+    ]
+  },
+  {
+    title: 'Documents',
+    navTitle: 'Documents',
+    sectionKey: 'documents',
+    layout: 'documents',
+    fields: [
+      recordId,
+      choice('Document type', 'document_type', studentDocumentTypeChoices, { required: true, cols: 12 }),
+      notes('Notes', 'notes', { maxLength: 255 }),
+      flag('Consent given', 'consent_given', {
+        required: (values) => values.document_type === 'Learning Support Assessment'
+      }),
+      flag('Verified', 'is_verified', { editable: false }),
+      text('File', 'file', { editable: false })
     ]
   },
   {
@@ -364,14 +389,7 @@ const isoDate = (value: unknown) => {
   return `${named[3]}-${String(month + 1).padStart(2, '0')}-${named[1].padStart(2, '0')}`;
 };
 
-const formatDate = (value: unknown) => {
-  const iso = isoDate(value);
-  if (!iso) return textOf(value).trim();
-  const [year, month, day] = iso.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-};
+const formatDate = (value: unknown) => $format.date(value, textOf(value).trim());
 
 const countryName = (value: unknown) => {
   if (typeof value === 'string') return value;
@@ -459,7 +477,7 @@ const recordPayload = (fields: ProfileField[], values: ProfileRecord) => {
 export const sectionBody = (section: ProfileSection, values: ProfileRecord): StudentProfileBody => {
   const grouped: Record<string, ProfileRecord> = {};
   for (const field of section.fields) {
-    if (!field.group) continue;
+    if (!field.group || field.editable === false || field.key === 'id') continue;
     if (!grouped[field.group]) grouped[field.group] = {};
     grouped[field.group][field.key] = writeField(field, values);
   }
@@ -471,7 +489,8 @@ export const collectionBody = (section: ProfileSection, rows: ProfileRecord[]): 
   if (section.sectionKey === 'addresses') return { addresses: list };
   if (section.sectionKey === 'guardians') return { guardians: list };
   if (section.sectionKey === 'preferred_time_slots') return { preferred_time_slots: list };
-  return { subject_requirements: list };
+  if (section.sectionKey === 'documents') return { documents: list };
+  return { service_requirements: list };
 };
 
 export const withOptionChoices = (sections: ProfileSection[], maps: Record<MasterOptionKey, ChoiceMap>) =>
@@ -485,8 +504,10 @@ const mapAddress = (item: ProfileRecord): ProfileRecord => ({
   address_type: textOf(item.address_type || item.addressType),
   country: textOf(item.country || 'India'),
   state: textOf(item.state),
+  district: textOf(item.district),
   city: textOf(item.city),
   locality: textOf(item.locality),
+  house_number: textOf(item.house_number || item.houseNumber),
   street_address: textOf(item.street_address || item.streetAddress),
   pincode: textOf(item.pincode),
   landmark: textOf(item.landmark),
@@ -510,20 +531,35 @@ const mapGuardian = (item: ProfileRecord): ProfileRecord => {
     job_type: textOf(item.job_type),
     designation: textOf(item.designation),
     annual_income: textOf(item.annual_income || item.annual_income_range),
-    is_primary_contact: item.is_primary_contact === true || item.isPrimaryContact === true
+    tag: textOf(item.tag),
+    enable_notifications: item.enable_notifications !== false
   };
 };
 
-const mapRequirement = (item: ProfileRecord): ProfileRecord => ({
+const mapServiceRequirement = (item: ProfileRecord): ProfileRecord => ({
   id: item.id ?? '',
+  requirement_type: textOf(item.requirement_type),
+  service_type: textOf(item.service_type),
   subject: idText(item.subject),
   subject_name: textOf(item.subject_name || asRecord(item.subject).subject_name),
-  subject_type: textOf(item.subject_type || asRecord(item.subject).subject_type),
-  priority: textOf(item.priority || 'Medium'),
-  classes_per_week: item.classes_per_week ?? '',
-  session_duration: textOf(item.session_duration),
-  current_performance: textOf(item.current_performance),
-  focus_areas: textOf(item.focus_areas),
+  class_name: idText(item.class_name),
+  class_name_label: textOf(item.class_name_label || asRecord(item.class_name).class_name),
+  board: textOf(item.board),
+  medium: textOf(item.medium),
+  teaching_mode: textOf(item.teaching_mode),
+  budget_range: textOf(item.budget_range),
+  exam_name: textOf(item.exam_name),
+  examination_category: textOf(item.examination_category),
+  language_name: textOf(item.language_name),
+  requirement_details: textOf(item.requirement_details)
+});
+
+const mapDocument = (item: ProfileRecord): ProfileRecord => ({
+  id: item.id ?? '',
+  document_type: textOf(item.document_type || item.documentType),
+  file: textOf(item.file),
+  consent_given: item.consent_given === true,
+  is_verified: item.is_verified === true,
   notes: textOf(item.notes)
 });
 
@@ -542,9 +578,10 @@ export const normalizeStudentProfile = (input: ProfileRecord | null | undefined)
   const tutor = asRecord(data.tutor_preference);
   const referral = asRecord(data.referral_source);
   const user = asRecord(data.user);
-  const subjects = subjectRows(tutoring.subjects_opted);
-  const requirements = (Array.isArray(data.subject_requirements) ? data.subject_requirements.map(asRecord) : []).map(mapRequirement);
+  const specialisations = subjectRows(tutor.subject_specialisations);
+  const requirements = (Array.isArray(data.service_requirements) ? data.service_requirements.map(asRecord) : []).map(mapServiceRequirement);
   const timeSlots = (Array.isArray(data.preferred_time_slots) ? data.preferred_time_slots.map(asRecord) : []).map(mapTimeSlot);
+  const documents = (Array.isArray(data.documents) ? data.documents.map(asRecord) : []).map(mapDocument);
   const classId = idText(academic.class_name);
   const classLabel = textOf(academic.class_name_label);
   const fullName =
@@ -566,8 +603,11 @@ export const normalizeStudentProfile = (input: ProfileRecord | null | undefined)
     alternate_mobile: textOf(data.alternate_mobile),
     registration_type: textOf(data.registration_type),
     signing_date: textOf(data.signing_date),
+    email_verified: data.email_verified === true,
+    student_profile_status: textOf(data.student_profile_status),
     class_name: classId,
     academic_stream: textOf(academic.academic_stream),
+    academic_discipline: textOf(academic.academic_discipline),
     institute: textOf(academic.institute),
     university: textOf(academic.university),
     board: textOf(academic.board),
@@ -579,28 +619,23 @@ export const normalizeStudentProfile = (input: ProfileRecord | null | undefined)
     learning_challenges: textOf(academic.learning_challenges),
     previous_tuition: academic.previous_tuition === true,
     previous_tuition_details: textOf(academic.previous_tuition_details),
-    subjects_opted: idList(subjects),
+    learning_mode: textOf(tutoring.learning_mode),
+    service_type: textOf(tutoring.service_type),
     class_mode: textOf(tutoring.class_mode),
     batch_type: textOf(tutoring.batch_type),
     class_location: textOf(tutoring.class_location),
-    preferred_days: stringList(tutoring.preferred_days),
-    preferred_start_date: isoDate(tutoring.preferred_start_date),
     additional_scheduling_instructions: textOf(tutoring.additional_scheduling_instructions),
     gender_preference: textOf(tutor.gender_preference),
     religion_preference: textOf(tutor.religion_preference),
     marital_status: textOf(tutor.marital_status),
     age_preference: textOf(tutor.age_preference),
-    tutor_type: textOf(tutor.tutor_type),
+    tutor_categories: stringList(tutor.tutor_categories),
     minimum_qualification: textOf(tutor.minimum_qualification),
     experience: textOf(tutor.experience),
-    preferred_languages: textOf(tutor.preferred_languages),
+    subject_specialisations: idList(specialisations),
+    preferred_languages: stringList(tutor.preferred_languages),
     additional_requirements: textOf(tutor.additional_requirements),
-    background_verification: tutor.background_verification === true,
-    qualification_verification: tutor.qualification_verification === true,
-    experience_verification: tutor.experience_verification === true,
-    backup_tutor_required: tutor.backup_tutor_required === true,
-    budget: tutor.budget ?? '',
-    hobbies: textOf(tutor.hobbies),
+    hobbies: stringList(tutor.hobbies),
     source: textOf(referral.source),
     other_details: textOf(referral.other_details),
     display_name: fullName || 'Student'
@@ -609,18 +644,22 @@ export const normalizeStudentProfile = (input: ProfileRecord | null | undefined)
   const addresses = (Array.isArray(data.addresses) ? data.addresses.map(asRecord) : []).map(mapAddress);
   const guardians = (Array.isArray(data.guardians) ? data.guardians.map(asRecord) : []).map(mapGuardian);
   const picture = textOf(data.profile_picture);
-  const primaryGuardian = guardians.find((guardian) => guardian.is_primary_contact) || guardians[0];
+  const primaryGuardian = guardians.find((guardian) => guardian.tag === 'Primary Contact') || guardians[0];
 
   return {
     values,
     addresses,
     guardians,
-    subjectRequirements: requirements,
+    serviceRequirements: requirements,
     preferredTimeSlots: timeSlots,
+    documents,
     optionLabels: {
-      classes: labelMap(classId && classLabel ? [[classId, classLabel]] : []),
+      classes: labelMap([
+        ...(classId && classLabel ? [[classId, classLabel] as [string, string]] : []),
+        ...requirements.map((requirement) => [textOf(requirement.class_name), textOf(requirement.class_name_label)] as [string, string])
+      ]),
       subjects: labelMap([
-        ...subjects.map((subject) => [idText(subject), textOf(subject.subject_name)] as [string, string]),
+        ...specialisations.map((subject) => [idText(subject), textOf(subject.subject_name)] as [string, string]),
         ...requirements.map((requirement) => [textOf(requirement.subject), textOf(requirement.subject_name)] as [string, string])
       ])
     },

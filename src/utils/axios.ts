@@ -3,7 +3,7 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosReq
 import { debounce } from 'lodash';
 import type { DebouncedFunc } from 'lodash';
 import { useAuthStore } from '@/stores/auth';
-import MESSAGES from '@/utils/messages';
+import MESSAGES from '@/constants/messages';
 
 // Axios Instance Configuration
 const axiosInstance: AxiosInstance = axios.create({

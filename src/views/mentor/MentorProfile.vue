@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
-import { decrypt } from '@/utils/helpers/crypto';
-import CommonHelpers from '@/utils/helpers/helper-functions';
+import { decrypt } from '@/utils/crypto';
+import CommonHelpers from '@/utils/helper-functions';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import ConfigField from '@/components/shared/ConfigField.vue';
 import ProfileAreaPanel from '@/components/profile/ProfileAreaPanel.vue';
@@ -229,39 +229,18 @@ onMounted(() => {
 </script>
 
 <template>
-  <ProfileWorkspace
-    v-model:workspace="activeWorkspace"
-    v-model:section="activeSection"
-    :tabs="workspaceTabs"
-    :sections="sectionLinks"
-    :loading="loading"
-    :error="error"
-    @retry="fetchTutorProfile"
-  >
+  <ProfileWorkspace v-model:workspace="activeWorkspace" v-model:section="activeSection" :tabs="workspaceTabs"
+    :sections="sectionLinks" :loading="loading" :error="error" @retry="fetchTutorProfile">
     <template #title>
       <ComponentTitle :config="pageConfig.pageHeaderConfig" />
     </template>
     <template #identity>
-      <ProfileIdentity
-        :name="tutorData.name || 'Mentor'"
-        :subtitle="subtitle"
-        :photo="photo"
-        photo-alt="Mentor photo"
-        editable
-        :actions="actions"
-        :quick-info="quickInfo"
-        @change="savePhoto"
-      />
+      <ProfileIdentity :name="tutorData.name || 'Mentor'" :subtitle="subtitle" :photo="photo" photo-alt="Mentor photo"
+        editable :actions="actions" :quick-info="quickInfo" @change="savePhoto" />
     </template>
     <template #profile>
-      <v-card
-        v-for="section in mentorSections"
-        :id="section.sectionKey"
-        :key="section.sectionKey"
-        class="profile-section mb-4 bg-surface"
-        variant="outlined"
-        rounded="md"
-      >
+      <v-card v-for="section in mentorSections" :id="section.sectionKey" :key="section.sectionKey"
+        class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
         <v-card-item class="px-4 px-md-5 py-3">
           <div class="d-flex align-center justify-space-between ga-3">
             <div class="text-h5 font-weight-medium">{{ section.title }}</div>
@@ -279,7 +258,8 @@ onMounted(() => {
               <template v-if="field.label === 'Educations'">
                 <v-col v-for="edu in educationsFor(section.sectionKey)" :key="edu.id" cols="12">
                   <v-card variant="tonal" color="secondary" rounded="sm" class="mb-3">
-                    <v-card-title class="d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center">
+                    <v-card-title
+                      class="d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center">
                       <div class="mb-2 mb-sm-0 w-100">
                         <v-chip color="primary" size="small" variant="flat" class="mt-1 mt-sm-0 float-right">
                           {{ edu.year_of_passing }} • {{ edu.grade_or_percentage }}
@@ -294,11 +274,13 @@ onMounted(() => {
                       <v-row>
                         <v-col cols="6" sm="4">
                           <div class="text-caption text-medium-emphasis">Board</div>
-                          <div class="text-body-2 font-weight-medium text-wrap">{{ edu.board_name || 'Not provided' }}</div>
+                          <div class="text-body-2 font-weight-medium text-wrap">{{ edu.board_name || 'Not provided' }}
+                          </div>
                         </v-col>
                         <v-col cols="6" sm="4">
                           <div class="text-caption text-medium-emphasis">Medium</div>
-                          <div class="text-body-2 font-weight-medium text-wrap">{{ edu.medium_of_study || 'Not provided' }}</div>
+                          <div class="text-body-2 font-weight-medium text-wrap">{{ edu.medium_of_study || 'Not provided'
+                            }}</div>
                         </v-col>
                         <v-col cols="6" sm="4">
                           <div class="text-caption text-medium-emphasis">Status</div>
@@ -317,11 +299,8 @@ onMounted(() => {
                   </v-card>
                 </v-col>
               </template>
-              <ConfigField
-                v-else
-                :config="field"
-                :data="tutorData[section.sectionKey] ? tutorData[section.sectionKey] : tutorData"
-              />
+              <ConfigField v-else :config="field"
+                :data="tutorData[section.sectionKey] ? tutorData[section.sectionKey] : tutorData" />
             </template>
           </v-row>
         </v-card-text>

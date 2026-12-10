@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { createDebouncedSearch, api } from '@/utils/api/axios';
-import CommonHelpers from '@/utils/helpers/helper-functions';
-import { encrypt } from '@/utils/helpers/crypto';
+import { createDebouncedSearch, api } from '@/utils/axios';
+import CommonHelpers from '@/utils/helper-functions';
+import { encrypt } from '@/utils/crypto';
 import { mdiPlus, mdiPhone, mdiArrowRight, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
 
 import URLS from '@/utils/urls';
@@ -156,7 +156,7 @@ onMounted(async () => {
                 <div class="">
                   <div class="text-caption text-medium-emphasis mb-1">Class & board</div>
                   <div class="text-subtitle-2 text-truncate">{{ item.class_name }} - {{ item.board_name?.toUpperCase()
-                  }}</div>
+                    }}</div>
                 </div>
               </template>
 

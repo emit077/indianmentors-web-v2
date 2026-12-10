@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { mdiCheckDecagram } from '@mdi/js';
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
 import male from '@/assets/images/gender/male.png';
 
 interface ProfileCardConfigItem {

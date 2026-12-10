@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { VBottomSheet, VDialog } from 'vuetify/components';
 import { mdiClose } from '@mdi/js';
-import { choiceOptions } from '@/utils/choice';
+import { choiceOptions } from '@/constants/choice';
 import DateInput from '@/components/input/DateInput.vue';
 import TimeInput from '@/components/input/TimeInput.vue';
 import MapLocationPicker from '@/components/input/MapLocationPicker.vue';
@@ -320,13 +320,12 @@ const submit = async () => {
                 :readonly="isFieldReadonly(field, draft)" />
               <v-textarea v-else-if="fieldFormat(field, 'edit') === 'longtext' || fieldFormat(field, 'edit') === 'json'"
                 v-model="draft[field.key]" :label="field.label" :rules="rulesFor(field)" variant="outlined"
-                :density="smAndDown ? 'compact' : 'comfortable'" rows="3" auto-grow
-                :maxlength="field.maxLength" :disabled="isFieldDisabled(field, draft)"
-                :readonly="isFieldReadonly(field, draft)" />
+                :density="smAndDown ? 'compact' : 'comfortable'" rows="3" auto-grow :maxlength="field.maxLength"
+                :disabled="isFieldDisabled(field, draft)" :readonly="isFieldReadonly(field, draft)" />
               <v-text-field v-else v-model="draft[field.key]" :label="field.label" :rules="rulesFor(field)"
                 :type="inputType(field)" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'"
-                :maxlength="field.maxLength" :min="field.min" :max="field.max"
-                :disabled="isFieldDisabled(field, draft)" :readonly="isFieldReadonly(field, draft)" />
+                :maxlength="field.maxLength" :min="field.min" :max="field.max" :disabled="isFieldDisabled(field, draft)"
+                :readonly="isFieldReadonly(field, draft)" />
             </v-col>
           </v-row>
         </v-form>

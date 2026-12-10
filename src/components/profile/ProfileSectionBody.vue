@@ -14,9 +14,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { mdiOpenInNew, mdiPencilOutline, mdiPhoneOutline, mdiTrashCanOutline } from '@mdi/js';
-import CommonHelpers from '@/utils/helpers/helper-functions';
+import CommonHelpers from '@/utils/helper-functions';
 import $format from '@/utils/format';
-import MESSAGES from '@/utils/messages';
+import MESSAGES from '@/constants/messages';
 import SvgSprite from '@/components/shared/SvgSprite.vue';
 
 const props = defineProps<{
@@ -49,23 +49,13 @@ const shown = (field: any, value: unknown) => {
   }
   if (field.displayFormat === 'json' && value && typeof value === 'object') return JSON.stringify(value);
   if (field.displayFormat === 'time' && value) {
-    const match = String(value).match(/^(\d{2}):(\d{2})/);
-    return match ? `${match[1]}:${match[2]}` : String(value);
+    return $format.time(value, String(value));
   }
   if (field.displayFormat === 'datetime' && value) {
-    const date = new Date(String(value));
-    if (!Number.isNaN(date.getTime())) {
-      return date.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    }
+    return $format.datetime(value, String(value));
   }
   if (field.displayFormat === 'date' && value) {
-    const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (match) {
-      const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-      if (!Number.isNaN(date.getTime())) {
-        return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      }
-    }
+    return $format.date(value, String(value));
   }
   if (field.displayFormat === 'choice' || field.displayFormat === 'chip' || field.displayFormat === 'chips') {
     return choiceLabel(field, value);
@@ -197,7 +187,8 @@ const isLink = (file: string) => /^https?:\/\//.test(file);
                       :color="recordValue(value, field) === true ? 'success' : 'secondary'" variant="tonal">
                       {{ $format.booleanFormat(recordValue(value, field) === true) }}
                     </v-chip>
-                    <div v-else class="text-body-1 font-weight-medium text-break">{{ shown(field, recordValue(value, field)) }}
+                    <div v-else class="text-body-1 font-weight-medium text-break">{{ shown(field, recordValue(value,
+                      field)) }}
                     </div>
                   </v-sheet>
                 </slot>
@@ -227,9 +218,9 @@ const isLink = (file: string) => /^https?:\/\//.test(file);
                   Remove
                 </v-btn>
               </div>
-              <v-chip v-if="guardian.is_primary_contact || guardian.isPrimaryContact" color="primary" variant="flat"
-                rounded="sm" size="small" class="font-weight-bold mb-2">
-                Primary
+              <v-chip v-if="guardian.tag" color="primary" variant="flat" rounded="sm" size="small"
+                class="font-weight-bold mb-2">
+                {{ guardian.tag }}
               </v-chip>
               <div class="text-subtitle-1 font-weight-bold">
                 {{ guardian.name || [guardian.first_name, guardian.last_name].filter(Boolean).join(' ') }}
@@ -242,6 +233,10 @@ const isLink = (file: string) => /^https?:\/\//.test(file);
                 {{ guardian.mobile || guardian.mobileNumber }}
               </v-btn>
               <div v-if="guardian.email" class="text-body-2 text-break">{{ guardian.email }}</div>
+              <div v-if="guardian.profession || guardian.job_type" class="text-body-2 text-break">
+                {{ [guardian.profession, guardian.job_type].filter(Boolean).join(' · ') }}
+              </div>
+              <div v-if="guardian.enable_notifications === false" class="text-caption text-medium-emphasis">Notifications off</div>
             </div>
           </v-card>
         </v-col>
@@ -253,18 +248,37 @@ const isLink = (file: string) => /^https?:\/\//.test(file);
         <v-col v-for="(document, index) in props.values[props.section.sectionKey]" :key="`document-${index}`" cols="12"
           md="4">
           <v-card variant="outlined" rounded="md" class="pa-4 h-100">
+            <div class="d-flex justify-end ga-1 mb-2">
+              <v-btn size="small" variant="text" color="primary" class="text-none" aria-label="Edit document"
+                @click="emit('edit', index)">
+                <v-icon :icon="mdiPencilOutline" start />
+                Edit
+              </v-btn>
+              <v-btn size="small" variant="text" color="error" class="text-none" aria-label="Remove document"
+                @click="emit('remove', index)">
+                <v-icon :icon="mdiTrashCanOutline" start />
+                Remove
+              </v-btn>
+            </div>
             <div class="d-flex align-start ga-3">
               <v-avatar color="primary" variant="tonal" size="42" rounded="md">
                 <SvgSprite name="custom-document-text-outline" style="width: 20px; height: 20px" />
               </v-avatar>
               <div class="flex-grow-1 min-width-0">
-                <div class="text-subtitle-1 font-weight-medium text-break">{{ document.documentType || 'Document' }}
+                <div class="text-subtitle-1 font-weight-medium text-break">{{ document.document_type || document.documentType || 'Document' }}
                 </div>
-                <div class="text-body-2 text-break">{{ document.description || document.file || '-' }}</div>
-                <div v-if="document.uploadedAt" class="text-caption text-medium-emphasis mt-1">Uploaded {{
-                  document.uploadedAt }}</div>
-                <v-btn v-if="isLink(document.file)" :href="document.file" target="_blank" rel="noopener" variant="text"
-                  color="primary" class="text-none px-0 mt-1" :aria-label="`Open ${document.documentType}`">
+                <div class="text-body-2 text-break">{{ document.notes || document.description || $format.empty }}</div>
+                <div class="d-flex flex-wrap ga-1 mt-2">
+                  <v-chip size="small" :color="document.consent_given ? 'success' : 'secondary'" variant="tonal">
+                    {{ document.consent_given ? 'Consent given' : 'No consent' }}
+                  </v-chip>
+                  <v-chip size="small" :color="document.is_verified ? 'success' : 'secondary'" variant="tonal">
+                    {{ document.is_verified ? 'Verified' : 'Not verified' }}
+                  </v-chip>
+                </div>
+                <v-btn v-if="isLink(String(document.file || ''))" :href="document.file" target="_blank" rel="noopener"
+                  variant="text" color="primary" class="text-none px-0 mt-1"
+                  :aria-label="`Open ${document.document_type || 'document'}`">
                   <v-icon start size="18" :icon="mdiOpenInNew" />
                   Open
                 </v-btn>

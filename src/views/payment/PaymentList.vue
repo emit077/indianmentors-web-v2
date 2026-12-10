@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { createDebouncedSearch, api } from '@/utils/api/axios';
+import { createDebouncedSearch, api } from '@/utils/axios';
 import { mdiTrayArrowDown, mdiTuneVariant, mdiArrowRight, mdiReceipt } from '@mdi/js';
 
 import URLS from '@/utils/urls';
+import $format from '@/utils/format';
 import ProfileCard from '@/components/shared/ProfileCard.vue';
 import ProfileList from '@/components/shared/ProfileList.vue';
 import DataTable from '@/components/datatable/DataTable.vue';
@@ -27,9 +28,7 @@ const searchQuery = ref('');
 const searchLoading = ref(false);
 const activeTab = ref<string>('table');
 
-const formatAmount = (amount: number) => {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
-};
+const formatAmount = (amount: number) => $format.money(amount);
 
 const getStatusColor = (status: string) => {
   const statusMap: Record<string, string> = {

@@ -234,7 +234,7 @@ import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
 import UserDropDown from '@/components/input/UserDropDown.vue';
-import { formatDistanceToNow } from '@/utils/dateUtils';
+import $format from '@/utils/format';
 import { mdiSend, mdiInformation } from '@mdi/js';
 
 // Stores 
@@ -298,7 +298,7 @@ const getConversationInitials = (conversation: any) => {
 const formatTime = (timestamp?: string) => {
   if (!timestamp) return '';
   try {
-    return formatDistanceToNow(timestamp);
+    return $format.relative(timestamp);
   } catch (e) {
     return '';
   }

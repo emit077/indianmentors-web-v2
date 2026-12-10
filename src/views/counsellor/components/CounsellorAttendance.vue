@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import $format from '@/utils/format';
 import { attendanceRecords, type AttendanceRecord } from '../config/counsellor_profile';
 import { mdiChevronLeft, mdiChevronRight } from '@mdi/js';
 
@@ -26,7 +27,7 @@ const recordByDate = new Map(attendanceRecords.map((record) => [record.date, rec
 
 const monthKey = computed(() => keyFor(cursor.value).slice(0, 7));
 const monthLabel = computed(() =>
-  cursor.value.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+  $format.monthYear(cursor.value)
 );
 
 const monthRecords = computed(() => attendanceRecords.filter((record) => record.date.startsWith(monthKey.value)));
@@ -56,7 +57,7 @@ const selectedDate = computed(() => parseKey(selectedKey.value));
 const selectedLabel = computed(() => {
   const date = selectedDate.value;
   if (!date) return '';
-  return date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  return $format.weekdayDate(date);
 });
 
 const emptyDetail = computed(() => {
@@ -77,7 +78,7 @@ const attendanceColor = (status: AttendanceRecord['status']) => {
 const isWeekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
 
 const dayLabel = (date: Date, record?: AttendanceRecord) => {
-  const label = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const label = $format.longDate(date);
   return record ? `${label}, ${record.status}` : label;
 };
 

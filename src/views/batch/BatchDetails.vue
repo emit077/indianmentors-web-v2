@@ -5,14 +5,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { mdiAlertCircleOutline, mdiRefresh } from '@mdi/js';
+import { mdiAlertCircleOutline, mdiPencilOutline, mdiPlay, mdiRefresh } from '@mdi/js';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import ConfirmationDialog from '@/components/dialog/ConfirmationDialog.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
-import SvgSprite from '@/components/shared/SvgSprite.vue';
+import ProfileSectionBody from '@/components/profile/ProfileSectionBody.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';
-import { decrypt, encrypt } from '@/utils/helpers/crypto';
-import CommonHelpers from '@/utils/helpers/helper-functions';
+import { decrypt, encrypt } from '@/utils/crypto';
 import {
   asScheduleRecord,
   getScheduling,
@@ -21,12 +20,20 @@ import {
   startClassSession,
   type ScheduleRecord
 } from '@/utils/scheduling/api';
-import { formatScheduleDate } from '@/utils/scheduling/forms';
+import $format from '@/utils/format';
 import ScheduleFormDialog from '@/components/schedule/ScheduleFormDialog.vue';
 import batchForm from './config/batch_form';
-import BatchHoursProgress from './components/BatchHoursProgress.vue';
-import BatchHourStats from './components/BatchHourStats.vue';
-import BatchRoster, { type RosterPerson } from './components/BatchRoster.vue';
+import {
+  detailsPageHeader,
+  detailSections,
+  staffRoles,
+  startClassConfirm,
+  startClassMessage,
+  startClassTitle,
+  unassignedLabel
+} from './config/batchdetails';
+import { hoursLabel } from './components/batchHours';
+import BatchRoster, { type RosterPerson, type RosterStaff } from './components/BatchRoster.vue';
 import BatchSessions, { type BatchSessionItem } from './components/BatchSessions.vue';
 
 interface PersonLink {
@@ -72,11 +79,12 @@ interface BatchView {
   tutor: PersonLink | null;
   students: PersonLink[];
   subjects: string[];
-  coordinator: StaffPerson | null;
   counsellor: StaffPerson | null;
+  admissionCounsellor: StaffPerson | null;
   plan: BatchPlan | null;
   created: string;
   createdBy: string;
+  endDate: string;
 }
 
 const route = useRoute();
@@ -104,17 +112,7 @@ const batchId = computed(() => {
   }
 });
 
-const pageHeaderConfig = computed(() => ({
-  pageTitle: batch.value?.code || 'Batch',
-  pageDescription: 'Tutor, students, teaching hours, and classes',
-  breadcrumbs: [
-    { title: 'Home', disabled: false, to: { name: 'Default' } },
-    { title: 'Batches', disabled: false, to: { name: 'BatchList' } },
-    { title: batch.value?.code || 'Details', disabled: true }
-  ]
-}));
-
-const tutorPerson = computed(() => rosterFrom(batch.value?.tutor || null, 'MentorProfile'));
+const pageHeaderConfig = computed(() => detailsPageHeader(batch.value?.code || ''));
 
 const studentPeople = computed(() =>
   (batch.value?.students || []).map((student, index) => {
@@ -123,53 +121,55 @@ const studentPeople = computed(() =>
   }).filter((person): person is RosterPerson => person != null)
 );
 
-const team = computed(() => {
+function displayValue(value: string) {
+  return value && value !== '—' ? value : '';
+}
+
+const sectionValues = computed(() => {
   const current = batch.value;
-  return [
-    { label: 'Academic coordinator', person: current?.coordinator || null },
-    { label: 'Academic counsellor', person: current?.counsellor || null }
-  ];
+  if (!current) return {};
+  const remaining = current.totalHours != null && current.totalHours > 0
+    ? hoursLabel(current.remainingHours)
+    : '';
+  return {
+    details: {
+      batch_id: current.code,
+      created: current.created,
+      created_by: current.createdBy,
+      status: current.status,
+      end_date: current.endDate
+    },
+    rates: {
+      total_hours: displayValue(hoursLabel(current.totalHours)),
+      remaining_hours: displayValue(remaining),
+      subject: current.subjects.join(', '),
+      pay_rate: displayValue(current.fee),
+      travel_allowance: displayValue(current.travel)
+    }
+  };
 });
 
-const bannerSummary = computed(() => {
-  const current = batch.value;
-  if (!current) return '';
-  const tutor = current.tutor?.name || 'No tutor assigned';
-  const count = current.students.length;
-  const students = count === 1 ? '1 student' : `${count} students`;
-  const subjects = current.subjects.join(', ');
-  return [tutor, students, subjects].filter(Boolean).join(' · ');
-});
-
-const planFacts = computed(() => {
+const staffPeople = computed((): RosterStaff[] => {
   const current = batch.value;
   if (!current) return [];
-  const facts = [
-    { label: 'Fee / hour', value: current.fee, color: 'primary' },
-    { label: 'Travel allowance', value: current.travel, color: 'warning' }
-  ];
-  const plan = current.plan;
-  if (!plan) return facts;
-  const period = [plan.start, plan.end].filter(Boolean).join(' – ');
-  return [
-    ...facts,
-    { label: 'Plan', value: plan.name || '—', color: 'success' },
-    { label: 'Type', value: plan.type || '—', color: 'primary' },
-    { label: 'Status', value: plan.status || '—', color: plan.status ? statusColor(plan.status) : 'primary' },
-    { label: 'Payable', value: plan.payable, color: 'warning' },
-    { label: 'Plan hours', value: plan.teachingHours || '—', color: 'success' },
-    { label: 'Classes / week', value: plan.classesPerWeek || '—', color: 'primary' },
-    { label: 'Grade', value: plan.grade || '—', color: 'secondary' },
-    { label: 'Board', value: plan.board || '—', color: 'secondary' },
-    { label: 'Subjects on plan', value: plan.subjects || '—', color: 'primary' },
-    ...(period ? [{ label: 'Period', value: period, color: 'warning' }] : [])
-  ];
+  const tutor = rosterFrom(current.tutor, 'MentorProfile');
+  const people = {
+    tutor: { name: tutor?.name, detail: tutor?.code, to: tutor?.to || null },
+    'academic-counsellor': { name: current.counsellor?.name, detail: current.counsellor?.mobile, to: null },
+    'admission-counsellor': { name: current.admissionCounsellor?.name, detail: current.admissionCounsellor?.mobile, to: null }
+  };
+  return staffRoles.map((role) => {
+    const person = people[role.key];
+    return {
+      key: role.key,
+      role: role.role,
+      name: person.name || unassignedLabel,
+      detail: person.detail || role.fallbackDetail,
+      icon: role.icon,
+      to: person.to
+    };
+  });
 });
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || '?';
-}
 
 function text(value: unknown) {
   return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
@@ -187,69 +187,23 @@ function hoursValue(value: unknown) {
 }
 
 function money(value: unknown) {
-  const raw = text(value);
-  const amount = Number(raw);
-  if (!raw || !Number.isFinite(amount)) return '—';
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+  return $format.money(value);
 }
 
 function clock(value: unknown) {
-  const raw = text(value);
-  return /^\d{2}:\d{2}/.test(raw) ? raw.slice(0, 5) : raw;
-}
-
-function minutesOf(value: unknown) {
-  const raw = clock(value);
-  const match = /^(\d{2}):(\d{2})$/.exec(raw);
-  if (!match) return null;
-  return Number(match[1]) * 60 + Number(match[2]);
+  return $format.clock(value);
 }
 
 function durationLabel(start: unknown, end: unknown) {
-  const from = minutesOf(start);
-  const to = minutesOf(end);
-  if (from == null || to == null || to <= from) return '';
-  const minutes = to - from;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (!hours) return `${rest} min`;
-  if (!rest) return `${hours} h`;
-  return `${hours} h ${rest} min`;
+  return $format.duration(start, end);
 }
 
 function dateParts(value: unknown) {
-  const raw = text(value);
-  const label = formatScheduleDate(raw);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { label, day: '', month: '' };
-  const [year, month, day] = raw.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-  return {
-    label,
-    day: date.toLocaleDateString('en-GB', { day: '2-digit' }),
-    month: date.toLocaleDateString('en-GB', { month: 'short' })
-  };
+  return $format.dateParts(value);
 }
 
 function formatStamp(value: unknown) {
-  const raw = text(value);
-  const date = new Date(raw);
-  if (!raw || Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
-
-function statusColor(status: string) {
-  const value = status.toLowerCase();
-  if (value === 'active' || value === 'approved' || value === 'completed') return 'success';
-  if (value === 'on hold' || value === 'suspended' || value === 'pending' || value === 'pending approval') return 'warning';
-  if (value === 'cancelled' || value === 'discontinued' || value === 'rejected') return 'error';
-  if (value === 'expired') return 'secondary';
-  return 'primary';
+  return $format.datetime(value, '');
 }
 
 function person(idValue: unknown, name: string, code: string): PersonLink | null {
@@ -317,7 +271,7 @@ function subjectsOf(record: ScheduleRecord) {
   return names;
 }
 
-function staff(record: ScheduleRecord, idKey: string, nameKey: string, mobileKey: string, emailKey: string): StaffPerson | null {
+function staff(record: Record<string, unknown>, idKey: string, nameKey: string, mobileKey: string, emailKey: string): StaffPerson | null {
   const id = Number(record[idKey]);
   const name = text(record[nameKey]);
   if ((!Number.isInteger(id) || id <= 0) && !name) return null;
@@ -327,6 +281,25 @@ function staff(record: ScheduleRecord, idKey: string, nameKey: string, mobileKey
     mobile: text(record[mobileKey]),
     email: text(record[emailKey])
   };
+}
+
+function nestedRecord(value: unknown): Record<string, unknown> | null {
+  return recordOf(value);
+}
+
+function admissionCounsellorOf(record: ScheduleRecord): StaffPerson | null {
+  const fromBatch = staff(record, 'admission_counsellor', 'admission_counsellor_name', 'admission_counsellor_mobile', 'admission_counsellor_email');
+  if (fromBatch) return fromBatch;
+  const subscription = nestedRecord(record.subscription_details);
+  if (subscription) {
+    const fromPlan = staff(subscription, 'admission_counsellor', 'admission_counsellor_name', 'admission_counsellor_mobile', 'admission_counsellor_email');
+    if (fromPlan) return fromPlan;
+  }
+  const student = nestedRecord(record.student_details) || nestedRecord(record.student);
+  if (student) {
+    return staff(student, 'admission_counsellor', 'admission_counsellor_name', 'admission_counsellor_mobile', 'admission_counsellor_email');
+  }
+  return null;
 }
 
 function toPlan(value: unknown): BatchPlan | null {
@@ -342,8 +315,8 @@ function toPlan(value: unknown): BatchPlan | null {
     status: text(item.subscription_status),
     teachingHours: text(item.teaching_hours),
     payable: payable !== '—' ? payable : money(item.price),
-    start: formatScheduleDate(text(item.start_date)),
-    end: formatScheduleDate(text(item.end_date)),
+    start: $format.date(item.start_date, ''),
+    end: $format.date(item.end_date, ''),
     classesPerWeek: text(item.classes_per_week),
     grade: text(item.grade_name),
     board: text(item.board),
@@ -355,6 +328,7 @@ function toBatchView(record: ScheduleRecord): BatchView {
   const status = text(record.batch_status) || text(record.status);
   const code = text(record.batch_id) || text(record.batch_code) || `#${record.id}`;
   const name = text(record.name);
+  const plan = toPlan(record.subscription_details);
   return {
     id: record.id,
     code,
@@ -370,11 +344,12 @@ function toBatchView(record: ScheduleRecord): BatchView {
     tutor: person(record.tutor, text(record.tutor_name), text(record.tutor_code)),
     students: studentsOf(record),
     subjects: subjectsOf(record),
-    coordinator: staff(record, 'academic_coordinator', 'academic_coordinator_name', 'academic_coordinator_mobile', 'academic_coordinator_email'),
     counsellor: staff(record, 'academic_counsellor', 'academic_counsellor_name', 'academic_counsellor_mobile', 'academic_counsellor_email'),
-    plan: toPlan(record.subscription_details),
+    admissionCounsellor: admissionCounsellorOf(record),
+    plan,
     created: formatStamp(record.created),
-    createdBy: text(record.created_by_name)
+    createdBy: text(record.created_by_name),
+    endDate: plan?.end || $format.date(record.end_date, '')
   };
 }
 
@@ -469,10 +444,7 @@ function onSessionPage(next: number) {
   loadSessions();
 }
 
-const startMessage = computed(() => {
-  const label = batch.value?.code || 'this batch';
-  return `This creates a class session for ${label}.`;
-});
+const startMessage = computed(() => startClassMessage(batch.value?.code || ''));
 
 function askStartClass() {
   if (!batch.value?.active) return;
@@ -510,16 +482,16 @@ watch(batchId, () => {
 
   <v-row v-if="loading">
     <v-col cols="12">
-      <v-skeleton-loader type="image" />
-    </v-col>
-    <v-col v-for="index in 4" :key="index" cols="12" sm="6" lg="3">
       <v-skeleton-loader type="article" />
+    </v-col>
+    <v-col cols="12">
+      <v-skeleton-loader type="list-item-avatar-two-line@3" />
     </v-col>
   </v-row>
 
   <v-row v-else-if="error" class="justify-center">
     <v-col cols="12" md="8">
-      <v-card variant="outlined" class="bg-surface pa-8 text-center" rounded="lg">
+      <v-card variant="outlined" class="bg-surface pa-8 text-center" rounded="md">
         <v-icon :icon="mdiAlertCircleOutline" size="64" color="error" class="mb-4" />
         <h2 class="text-h6 mb-3">Could not open this batch</h2>
         <p class="text-body-1 text-lightText mb-6">{{ error }}</p>
@@ -534,159 +506,40 @@ watch(batchId, () => {
   </v-row>
 
   <template v-else-if="batch">
-    <v-row>
-      <v-col cols="12">
-        <v-card class="batchBanner text-surface overflow-hidden" elevation="0" rounded="lg">
-          <v-card-text class="py-6 px-6 px-md-8">
-            <v-row align="center">
-              <v-col cols="12" md="8">
-                <p class="text-body-1 mb-2">Batch</p>
-                <h2 class="text-h4 text-sm-h3 text-break mb-2">{{ batch.code }}</h2>
-                <p v-if="batch.name" class="text-h6 text-break mb-2">{{ batch.name }}</p>
-                <p class="text-body-1 text-break mb-0">{{ bannerSummary }}</p>
-                <div class="d-flex flex-wrap ga-2 mt-4">
-                  <v-chip v-if="batch.status" size="small" variant="flat" color="surface" class="text-primary">
-                    {{ batch.status }}
-                  </v-chip>
-                  <v-chip v-if="batch.mode" size="small" variant="outlined" color="surface">{{ batch.mode }}</v-chip>
-                  <v-chip v-for="subject in batch.subjects" :key="subject" size="small" variant="outlined" color="surface">
-                    {{ subject }}
-                  </v-chip>
-                </div>
-                <p v-if="batch.created || batch.createdBy" class="text-body-2 mt-4 mb-0">
-                  <span v-if="batch.created">Created {{ batch.created }}</span>
-                  <span v-if="batch.created && batch.createdBy"> · </span>
-                  <span v-if="batch.createdBy">by {{ batch.createdBy }}</span>
-                </p>
-              </v-col>
-              <v-col cols="12" md="4">
-                <div class="d-flex flex-column ga-2">
-                  <v-btn color="surface" variant="flat" rounded="md" class="text-primary" block :disabled="!batch.active"
-                    @click="askStartClass">
-                    <template #prepend>
-                      <SvgSprite name="custom-play" style="width: 18px; height: 18px" />
-                    </template>
-                    Start class
-                  </v-btn>
-                  <v-btn variant="outlined" color="surface" rounded="md" block @click="formOpen = true">
-                    <template #prepend>
-                      <SvgSprite name="custom-edit-outline" style="width: 18px; height: 18px" />
-                    </template>
-                    Edit batch
-                  </v-btn>
-                </div>
-                <p v-if="!batch.active" class="text-body-2 mb-0 mt-3">
-                  Classes can be started when the batch is active.
-                </p>
-              </v-col>
-            </v-row>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-
-    <BatchHourStats :total="batch.totalHours" :delivered="batch.deliveredHours" :remaining="batch.remainingHours"
-      :classes="sessionsLoading && sessionTotal === 0 ? null : sessionTotal" />
+    <ProfileSectionBody v-for="section in detailSections" :key="section.sectionKey" :section="section"
+      :values="sectionValues">
+      <template v-if="section.sectionKey === 'details'" #card-actions>
+        <div class="d-flex flex-column flex-sm-row ga-2">
+          <v-btn variant="flat" color="primary" size="small" class="text-none font-weight-medium"
+            :disabled="!batch.active" @click="askStartClass">
+            <v-icon :icon="mdiPlay" start />
+            Start class
+          </v-btn>
+          <v-btn variant="flat" color="primary" size="small" class="text-none font-weight-medium"
+            @click="formOpen = true">
+            <v-icon :icon="mdiPencilOutline" start />
+            Edit
+          </v-btn>
+        </div>
+      </template>
+    </ProfileSectionBody>
+    <p v-if="!batch.active" class="text-body-2 text-medium-emphasis mb-4">
+      Classes can be started when the batch is active.
+    </p>
 
     <v-row>
       <v-col cols="12" md="8">
         <BatchSessions :sessions="sessions" :loading="sessionsLoading" :error="sessionError" :page="sessionPage"
           :pages="sessionPages" :total="sessionTotal" @page="onSessionPage" />
       </v-col>
-
       <v-col cols="12" md="4">
-        <v-row>
-          <v-col cols="12">
-            <BatchHoursProgress :total="batch.totalHours" :delivered="batch.deliveredHours"
-              :remaining="batch.remainingHours" />
-          </v-col>
-          <v-col cols="12">
-            <BatchRoster :tutor="tutorPerson" :students="studentPeople" />
-          </v-col>
-          <v-col cols="12">
-            <v-card variant="outlined" class="bg-surface" rounded="lg">
-              <v-card-text class="pb-2">
-                <h5 class="text-h5 mb-0">Academic team</h5>
-              </v-card-text>
-              <v-divider />
-              <v-list class="py-0" aria-label="Academic team">
-                <v-list-item v-for="member in team" :key="member.label" class="py-4 px-4 px-sm-6">
-                  <template #prepend>
-                    <v-avatar size="40" variant="tonal" color="secondary" rounded="md">
-                      <span class="text-subtitle-1">{{ member.person ? initials(member.person.name) : '—' }}</span>
-                    </v-avatar>
-                  </template>
-                  <h6 class="text-subtitle-1 mb-0 text-break">{{ member.person?.name || 'Not assigned' }}</h6>
-                  <span class="text-caption text-lightText">{{ member.label }}</span>
-                  <v-btn v-if="member.person?.mobile" variant="text" color="primary" class="px-0" size="small"
-                    @click="CommonHelpers.launchDialpad(member.person.mobile)">
-                    {{ member.person.mobile }}
-                  </v-btn>
-                  <a v-if="member.person?.email" class="d-block text-caption text-primary text-decoration-none text-break"
-                    :href="`mailto:${member.person.email}`">
-                    {{ member.person.email }}
-                  </a>
-                </v-list-item>
-              </v-list>
-            </v-card>
-          </v-col>
-          <v-col cols="12">
-            <v-card variant="outlined" class="bg-surface" rounded="lg">
-              <v-card-text class="pb-2">
-                <h5 class="text-h5 mb-0">Plan and rates</h5>
-              </v-card-text>
-              <v-divider />
-              <v-list class="py-2" aria-label="Plan and rates">
-                <v-list-item v-for="fact in planFacts" :key="fact.label" rounded="md" class="px-4 px-sm-6">
-                  <template #prepend>
-                    <v-avatar size="8" :color="fact.color" />
-                  </template>
-                  <div class="d-flex justify-space-between align-start ga-3">
-                    <span class="text-body-1 flex-shrink-0">{{ fact.label }}</span>
-                    <span class="text-body-1 text-right text-break min-width-0">{{ fact.value }}</span>
-                  </div>
-                </v-list-item>
-              </v-list>
-              <p v-if="!batch.plan" class="text-body-1 text-lightText px-6 pb-6 mb-0">
-                No subscription is linked to this batch.
-              </p>
-            </v-card>
-          </v-col>
-        </v-row>
+        <BatchRoster :staff="staffPeople" :students="studentPeople" />
       </v-col>
     </v-row>
   </template>
 
   <ScheduleFormDialog v-model="formOpen" :config="batchForm" :record="editing" @saved="onSaved" />
-  <ConfirmationDialog v-model="startOpen" type="confirm" title="Start this class?" :message="startMessage"
-    confirm-text="Start class" :loading="starting" @confirm="confirmStartClass" />
+  <ConfirmationDialog v-model="startOpen" type="confirm" :title="startClassTitle" :message="startMessage"
+    :confirm-text="startClassConfirm" :loading="starting" @confirm="confirmStartClass" />
   <AuthSnackbar v-model="visible" :message="message" :type="type" />
 </template>
-
-<style lang="scss" scoped>
-.batchBanner {
-  background: rgb(var(--v-theme-darkprimary));
-  position: relative;
-
-  &::after {
-    content: '';
-    background-image: url(@/assets/images/analytics/img-dropbox-bg.svg);
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 0;
-    opacity: 0.5;
-    background-position: bottom right;
-    background-size: 100%;
-    background-repeat: no-repeat;
-    pointer-events: none;
-  }
-
-  :deep(.v-card-text) {
-    position: relative;
-    z-index: 1;
-  }
-}
-</style>

@@ -1,4 +1,4 @@
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
 import { LOCATION_AUTO, LOCATION_MANUAL } from '@/utils/geolocation';
 import { formatScheduleDate, type ScheduleFormConfig, type ScheduleResource, type ScheduleValues } from './forms';

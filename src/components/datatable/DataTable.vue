@@ -58,9 +58,9 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
 import DtProfile from '@/components/datatable/DtProfile.vue';
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
 import { useRouter } from 'vue-router';
-import { encrypt } from '@/utils/helpers/crypto';
+import { encrypt } from '@/utils/crypto';
 const router = useRouter();
 
 

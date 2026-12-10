@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { createDebouncedSearch, api } from '@/utils/api/axios';
-import CommonHelpers from '@/utils/helpers/helper-functions';
-import { encrypt } from '@/utils/helpers/crypto';
+import { createDebouncedSearch, api } from '@/utils/axios';
+import CommonHelpers from '@/utils/helper-functions';
+import { encrypt } from '@/utils/crypto';
 import { mdiPlus, mdiPhone, mdiArrowRight, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
 
 import FilterDrawer from '@/components/filter/FilterDrawer.vue';

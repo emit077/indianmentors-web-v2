@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { mdiCalendar } from '@mdi/js';
+import $format from '@/utils/format';
 
 const props = withDefaults(
   defineProps<{
@@ -75,7 +76,7 @@ const pickerValue = computed(() => toDate(isoFrom(props.modelValue)));
 const displayValue = computed(() => {
   const date = pickerValue.value;
   if (!date) return '';
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return $format.date(date, '');
 });
 const minIso = computed(() => isoFrom(props.min) || undefined);
 const maxIso = computed(() => isoFrom(props.max) || undefined);

@@ -1,8 +1,8 @@
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
 import { useAuthStore } from '@/stores/auth';
 const authStore = useAuthStore();
 const user = authStore.getUser();
-import { encrypt } from '@/utils/helpers/crypto';
+import { encrypt } from '@/utils/crypto';
 
 const leftDrawerConfig: Record<string, any> = {
   [$keys.ACCOUNT_ADMIN]: {
@@ -185,6 +185,11 @@ const leftDrawerConfig: Record<string, any> = {
         icon: 'custom-shapes',
         to: '/utils/icons'
       },
+      {
+        title: 'Formats',
+        icon: 'custom-document-text',
+        to: '/utils/formats'
+      },
       { header: 'Pages' },
       {
         title: 'Login',
@@ -356,6 +361,11 @@ const leftDrawerConfig: Record<string, any> = {
         title: 'Icons',
         icon: 'custom-shapes',
         to: '/utils/icons'
+      },
+      {
+        title: 'Formats',
+        icon: 'custom-document-text',
+        to: '/utils/formats'
       },
     ]
   }

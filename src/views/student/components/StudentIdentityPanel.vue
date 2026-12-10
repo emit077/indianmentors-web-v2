@@ -12,11 +12,11 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
-import CommonHelpers from '@/utils/helpers/helper-functions';
+import CommonHelpers from '@/utils/helper-functions';
 import ProfileIdentity from '@/components/profile/ProfileIdentity.vue';
 import type { ProfileView } from '../config/profile_fields';
 import { useAuthStore } from '@/stores/auth';
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
 import SvgSprite from '@/components/shared/SvgSprite.vue';
 import { mdiCalendarBlankOutline, mdiDotsHorizontal, mdiEmailOutline, mdiPhoneOutline } from '@mdi/js';
 

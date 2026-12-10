@@ -9,7 +9,7 @@ import { mdiAlertCircleOutline, mdiRefresh } from '@mdi/js';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';
-import { decrypt, encrypt } from '@/utils/helpers/crypto';
+import { decrypt, encrypt } from '@/utils/crypto.js';
 import { asScheduleRecord, getScheduling, schedulingErrorMessage, type ScheduleRecord } from '@/utils/scheduling/api';
 import {
   statusColor,

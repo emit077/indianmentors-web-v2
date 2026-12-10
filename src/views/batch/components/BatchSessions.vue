@@ -41,14 +41,13 @@ function mark(session: BatchSessionItem) {
 }
 
 function subtitle(session: BatchSessionItem) {
-  const date = session.day && session.month ? session.month : session.dateLabel;
-  const when = [date, session.time, session.duration].filter(Boolean).join(' · ');
-  return [when, session.subject, session.student, session.mode].filter(Boolean).join(' · ');
+  const date = session.day && session.month ? `${session.day} ${session.month}` : session.dateLabel;
+  return [date, session.time, session.duration, session.subject, session.student, session.mode].filter(Boolean).join(' · ');
 }
 </script>
 
 <template>
-  <v-card variant="outlined" class="bg-surface" rounded="lg">
+  <v-card variant="outlined" class="bg-surface" rounded="md">
     <v-card-text class="pb-2">
       <div class="d-flex justify-space-between align-center ga-3">
         <h5 class="text-h5 mb-0">Classes</h5>
@@ -65,24 +64,32 @@ function subtitle(session: BatchSessionItem) {
     </div>
     <v-list v-else class="py-0" aria-label="Class sessions">
       <v-list-item v-for="session in sessions" :key="session.id" class="py-4 px-4 px-sm-6">
-        <template #prepend>
-          <v-avatar size="40" variant="tonal" :color="statusColor(session.status)" rounded="md">
+        <div class="d-flex ga-3 align-start">
+          <v-avatar size="40" variant="tonal" :color="statusColor(session.status)" rounded="md" class="flex-shrink-0">
             <span class="text-subtitle-1">{{ mark(session) }}</span>
           </v-avatar>
-        </template>
-        <h6 class="text-subtitle-1 mb-0 text-break">{{ session.topic || session.reference }}</h6>
-        <span class="text-caption text-lightText text-break">{{ subtitle(session) || session.reference }}</span>
-        <div v-if="session.note" class="text-caption text-lightText text-break">{{ session.note }}</div>
-        <template #append>
-          <div v-if="session.status" class="text-right flex-shrink-0">
-            <h6 class="text-subtitle-1 mb-0" :class="`text-${statusColor(session.status)}`">{{ session.status }}</h6>
+          <div class="min-width-0 flex-grow-1">
+            <div class="d-flex flex-column flex-sm-row align-sm-start justify-space-between ga-1 ga-sm-3">
+              <div class="min-width-0">
+                <h6 class="text-subtitle-1 mb-0 text-break">{{ session.topic || session.reference }}</h6>
+                <span class="text-caption text-lightText text-break">{{ subtitle(session) || session.reference }}</span>
+                <div v-if="session.note" class="text-caption text-lightText text-break">{{ session.note }}</div>
+              </div>
+              <span v-if="session.status" class="text-subtitle-2 font-weight-medium flex-shrink-0"
+                :class="`text-${statusColor(session.status)}`">
+                {{ session.status }}
+              </span>
+            </div>
           </div>
-        </template>
+        </div>
       </v-list-item>
     </v-list>
-    <div v-if="pages > 1" class="d-flex justify-center pa-4">
-      <v-pagination :model-value="page" :length="pages" :total-visible="5" density="comfortable" size="small"
-        @update:model-value="emit('page', $event)" />
-    </div>
+    <template v-if="pages > 1">
+      <v-divider />
+      <div class="d-flex justify-center pa-4">
+        <v-pagination :model-value="page" :length="pages" :total-visible="5" density="comfortable" size="small"
+          @update:model-value="emit('page', $event)" />
+      </div>
+    </template>
   </v-card>
 </template>

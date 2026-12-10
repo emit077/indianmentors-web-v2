@@ -8,6 +8,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { mdiCalendar } from '@mdi/js';
+import $format from '@/utils/format';
 
 const props = withDefaults(
   defineProps<{
@@ -65,7 +66,7 @@ function toDate(iso: string) {
 function formatDay(iso: string) {
   const date = toDate(iso);
   if (!date) return '';
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return $format.date(date, '');
 }
 
 const start = computed(() => isoFrom(props.from));

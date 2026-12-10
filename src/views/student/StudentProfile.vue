@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios.js';
 import URLS from '@/utils/urls';
-import { decrypt } from '@/utils/helpers/crypto';
+import { decrypt } from '@/utils/crypto.js';
 import ProfileWorkspace from '@/components/profile/ProfileWorkspace.vue';
 import ProfileAreaPanel from '@/components/profile/ProfileAreaPanel.vue';
 import ProfileSectionBody from '@/components/profile/ProfileSectionBody.vue';
@@ -30,11 +30,11 @@ import {
   type ProfileSection,
   type StudentProfileBody
 } from './config/profile_fields';
-import type { ChoiceMap } from '@/utils/choice';
+import type { ChoiceMap } from '@/constants/choice.js';
 import type { MasterOptionKey } from '@/components/profile/profileFields';
 import { valuesFromRecord } from '@/components/profile/profileFields';
 import { useAuthStore } from '@/stores/auth';
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys.js';
 import { mdiAccountOutline, mdiArrowLeft, mdiCalendarBlankOutline, mdiCogOutline, mdiCreditCardOutline, mdiPencilOutline, mdiPlus } from '@mdi/js';
 
 const route = useRoute();
@@ -121,8 +121,9 @@ const sectionValues = computed(() => {
   const values: Record<string, unknown> = {
     addresses: profileView.value.addresses,
     guardians: profileView.value.guardians,
-    subject_requirements: profileView.value.subjectRequirements,
-    preferred_time_slots: profileView.value.preferredTimeSlots
+    service_requirements: profileView.value.serviceRequirements,
+    preferred_time_slots: profileView.value.preferredTimeSlots,
+    documents: profileView.value.documents
   };
   for (const section of sections.value) {
     if (section.layout === 'fields') values[section.sectionKey] = profileView.value.values;
@@ -266,8 +267,9 @@ const persist = async (body: StudentProfileBody) => {
 const collectionOf = (section: ProfileSection) => {
   if (section.sectionKey === 'addresses') return profileView.value.addresses;
   if (section.sectionKey === 'guardians') return profileView.value.guardians;
-  if (section.sectionKey === 'subject_requirements') return profileView.value.subjectRequirements;
+  if (section.sectionKey === 'service_requirements') return profileView.value.serviceRequirements;
   if (section.sectionKey === 'preferred_time_slots') return profileView.value.preferredTimeSlots;
+  if (section.sectionKey === 'documents') return profileView.value.documents;
   return null;
 };
 
@@ -311,13 +313,9 @@ const saveEditor = async (values: ProfileRecord) => {
   if (editorMode.value === 'add') next.push(values);
   else if (editorIndex.value !== null) next.splice(editorIndex.value, 1, values);
 
-  if (section.sectionKey === 'subject_requirements') {
-    const subjectId = String(values.subject || '');
-    const duplicate = next.filter((row) => String(row.subject || '') === subjectId).length > 1;
-    if (subjectId && duplicate) {
-      showNotice('This subject is already on the profile.', 'error');
-      return;
-    }
+  if (section.sectionKey === 'documents' && values.document_type === 'Learning Support Assessment' && values.consent_given !== true) {
+    showNotice('Consent is required for a learning support assessment.', 'error');
+    return;
   }
   if (section.sectionKey === 'preferred_time_slots') {
     const clock = (value: unknown) => {
@@ -400,28 +398,6 @@ onMounted(() => {
           </template>
         </ProfileSectionBody>
       </template>
-      <!-- <v-card v-for="section in profileSections" :id="section.sectionKey" :key="section.sectionKey"
-        class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
-        <v-card-item class="px-4 px-md-5 py-3">
-          <div class="d-flex align-center justify-space-between ga-3">
-            <div class="text-h5 font-weight-medium">{{ section.title }}</div>
-            <v-btn v-if="section.layout === 'fields'" variant="text" color="primary" class="text-none"
-              :disabled="saving" @click="openEditor(section)">
-              <v-icon :icon="mdiPencilOutline" start />
-              Edit
-            </v-btn>
-            <v-btn v-else variant="text" color="primary" class="text-none" :disabled="saving"
-              @click="openEditor(section, null)">
-              <v-icon :icon="mdiPlus" start />
-              Add
-            </v-btn>
-          </div>
-        </v-card-item>
-        <v-divider />
-        <v-card-text class="pa-4 pa-md-5">
-
-        </v-card-text>
-      </v-card> -->
     </template>
     <template #panel>
       <StudentSessions v-if="activeWorkspace === 'session'" :student-id="studentId" />

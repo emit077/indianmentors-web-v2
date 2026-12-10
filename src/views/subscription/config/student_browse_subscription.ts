@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/stores/auth';
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
 const authStore = useAuthStore();
 const user = authStore.getUser();
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { mdiCheckDecagram } from '@mdi/js';
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
 interface ProfileListGroup {
   className?: string;
   childs: Array<{
@@ -49,7 +49,8 @@ const props = defineProps<{
 
                   <p class="text-caption text-lightText font-weight-medium my-2 d-block">#{{ props.data.student_id }}
                   </p>
-                  <div class="text-caption">{{ props.data.class_name }} - {{ (props.data.board || props.data.board_name || '').toString().toUpperCase() }}
+                  <div class="text-caption">{{ props.data.class_name }} - {{ (props.data.board || props.data.board_name
+                    || '').toString().toUpperCase() }}
                   </div>
                   <p class="text-caption my-2">{{ props.data.signup_date }}</p>
                 </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { boards, genderLabels, grades, learningModeLabels, subjects as subjectOptions } from '@/utils/choice';
+import { boards, genderLabels, grades, learningModeLabels, subjects as subjectOptions } from '@/constants/choice';
 import DateInput from '@/components/input/DateInput.vue';
 import { ref, computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
@@ -166,125 +166,59 @@ const onSubmit = handleSubmit((formValues) => {
                   <v-img v-if="profilePictureUrl" :src="profilePictureUrl" />
                   <v-icon v-else size="60">mdi-account</v-icon>
                 </v-avatar>
-                <v-file-input
-                  label="Upload Photo"
-                  prepend-icon="mdi-camera"
-                  variant="outlined"
-                  density="compact"
-                  accept="image/*"
-                  @change="handleProfilePictureUpload"
-                />
+                <v-file-input label="Upload Photo" prepend-icon="mdi-camera" variant="outlined" density="compact"
+                  accept="image/*" @change="handleProfilePictureUpload" />
               </v-card>
             </v-col>
             <v-col cols="12" md="9">
               <v-row>
                 <v-col cols="12" md="6">
-                  <v-text-field
-                    v-model="firstName"
-                    label="First Name *"
-                    variant="outlined"
-                    density="comfortable"
-                    :error-messages="errors.firstName"
-                  />
+                  <v-text-field v-model="firstName" label="First Name *" variant="outlined" density="comfortable"
+                    :error-messages="errors.firstName" />
                 </v-col>
                 <v-col cols="12" md="6">
-                  <v-text-field
-                    v-model="lastName"
-                    label="Last Name *"
-                    variant="outlined"
-                    density="comfortable"
-                    :error-messages="errors.lastName"
-                  />
+                  <v-text-field v-model="lastName" label="Last Name *" variant="outlined" density="comfortable"
+                    :error-messages="errors.lastName" />
                 </v-col>
                 <v-col cols="12" md="4">
-                  <DateInput
-                    v-model="dateOfBirth"
-                    label="Date of Birth *"
-                    density="comfortable"
-                    :max="new Date()"
-                    :error-messages="errors.dateOfBirth"
-                  />
+                  <DateInput v-model="dateOfBirth" label="Date of Birth *" density="comfortable" :max="new Date()"
+                    :error-messages="errors.dateOfBirth" />
                 </v-col>
                 <v-col cols="12" md="4">
-                  <v-text-field :model-value="age" label="Age (Auto-calculated)" variant="outlined" density="comfortable" readonly />
+                  <v-text-field :model-value="age" label="Age (Auto-calculated)" variant="outlined"
+                    density="comfortable" readonly />
                 </v-col>
                 <v-col cols="12" md="4">
-                  <v-select
-                    v-model="gender"
-                    :items="genderLabels"
-                    label="Gender *"
-                    variant="outlined"
-                    density="comfortable"
-                    :error-messages="errors.gender"
-                  />
+                  <v-select v-model="gender" :items="genderLabels" label="Gender *" variant="outlined"
+                    density="comfortable" :error-messages="errors.gender" />
                 </v-col>
                 <v-col cols="12" md="6">
-                  <v-select
-                    v-model="grade"
-                    :items="grades"
-                    label="Grade/Class *"
-                    variant="outlined"
-                    density="comfortable"
-                    :error-messages="errors.grade"
-                  />
+                  <v-select v-model="grade" :items="grades" label="Grade/Class *" variant="outlined"
+                    density="comfortable" :error-messages="errors.grade" />
                 </v-col>
                 <v-col cols="12" md="6">
-                  <v-text-field
-                    v-model="schoolName"
-                    label="School/College Name *"
-                    variant="outlined"
-                    density="comfortable"
-                    :error-messages="errors.schoolName"
-                  />
+                  <v-text-field v-model="schoolName" label="School/College Name *" variant="outlined"
+                    density="comfortable" :error-messages="errors.schoolName" />
                 </v-col>
                 <v-col cols="12" md="6">
-                  <v-select
-                    v-model="board"
-                    :items="boards"
-                    label="Board/University/Curriculum *"
-                    variant="outlined"
-                    density="comfortable"
-                    :error-messages="errors.board"
-                  />
+                  <v-select v-model="board" :items="boards" label="Board/University/Curriculum *" variant="outlined"
+                    density="comfortable" :error-messages="errors.board" />
                 </v-col>
                 <v-col cols="12" md="6">
-                  <v-select
-                    v-model="subjects"
-                    :items="subjectOptions"
-                    label="Subjects Opted *"
-                    variant="outlined"
-                    density="comfortable"
-                    multiple
-                    chips
-                    :error-messages="errors.subjects"
-                  />
+                  <v-select v-model="subjects" :items="subjectOptions" label="Subjects Opted *" variant="outlined"
+                    density="comfortable" multiple chips :error-messages="errors.subjects" />
                 </v-col>
                 <v-col cols="12" md="6">
-                  <v-select
-                    v-model="learningMode"
-                    :items="learningModeLabels"
-                    label="Preferred Learning Mode *"
-                    variant="outlined"
-                    density="comfortable"
-                    :error-messages="errors.learningMode"
-                  />
+                  <v-select v-model="learningMode" :items="learningModeLabels" label="Preferred Learning Mode *"
+                    variant="outlined" density="comfortable" :error-messages="errors.learningMode" />
                 </v-col>
                 <v-col cols="12" md="6" v-if="grade && (grade.includes('UG') || grade.includes('PG'))">
-                  <v-text-field
-                    v-model="values.courseName"
-                    label="Course Name (e.g., B.Tech/B.Sc/B.Com)"
-                    variant="outlined"
-                    density="comfortable"
-                  />
+                  <v-text-field v-model="values.courseName" label="Course Name (e.g., B.Tech/B.Sc/B.Com)"
+                    variant="outlined" density="comfortable" />
                 </v-col>
                 <v-col cols="12" md="6">
-                  <v-text-field
-                    :model-value="studentId"
-                    label="Unique Student ID (Auto-generated)"
-                    variant="outlined"
-                    density="comfortable"
-                    readonly
-                  />
+                  <v-text-field :model-value="studentId" label="Unique Student ID (Auto-generated)" variant="outlined"
+                    density="comfortable" readonly />
                 </v-col>
               </v-row>
             </v-col>

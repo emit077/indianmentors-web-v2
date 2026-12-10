@@ -42,6 +42,11 @@ const MainRoutes = {
       component: () => import('@/views/utilities/icons/IconsPage.vue')
     },
     {
+      name: 'Formats',
+      path: '/utils/formats',
+      component: () => import('@/views/utilities/formats/FormatsPage.vue')
+    },
+    {
       name: 'StudentList',
       path: '/students/',
       component: () => import('@/views/student/StudentList.vue')

@@ -15,7 +15,7 @@ import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import { useAuthSnackbar } from '@/composables/useAuthSnackbar';
 import { useCountryStore } from '@/stores/country';
-import { boards } from '@/utils/choice';
+import { boards } from '@/constants/choice';
 import type { MapPlace } from '@/utils/googleMaps';
 import $format from '@/utils/format';
 import pageConfig from './config/create_subscription_plan';

@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores/auth';
-import { formAddressTypes } from '@/utils/choice';
-import $keys from '@/utils/keys';
+import { formAddressTypes } from '@/constants/choice';
+import $keys from '@/constants/keys';
 
 const authStore = useAuthStore();
 const user = authStore.getUser();

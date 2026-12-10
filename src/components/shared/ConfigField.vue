@@ -14,7 +14,8 @@ interface FieldConfig {
   defaultValue?: any;
 }
 
-import $keys from '@/utils/keys';
+import $keys from '@/constants/keys';
+import $format from '@/utils/format';
 
 const props = defineProps<{
   config: FieldConfig;
@@ -35,12 +36,12 @@ const formatValue = (value: any, formatType?: string): string => {
   switch (formatType) {
     case 'date':
       if (!value) return 'Not provided';
-      return new Date(value).toLocaleDateString('en-GB');
+      return $format.date(value, 'Not provided');
     case 'array':
       if (!Array.isArray(value) || value.length === 0) return 'Not provided';
       return value.join(', ');
     case 'boolean':
-      return value ? 'Yes' : 'No';
+      return $format.booleanFormat(Boolean(value));
     case 'phone':
       return value || 'Not provided';
     case 'email':

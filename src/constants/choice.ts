@@ -360,6 +360,11 @@ export const studentReligionChoices = exactChoices([
   'Christian',
   'Jain',
   'Buddhist',
+  'Zoroastrian (Parsi)',
+  'Jewish',
+  'Baháʼí',
+  'Indigenous / Tribal',
+  'Other',
   'No Preference'
 ]);
 
@@ -369,7 +374,109 @@ export const studentMediumChoices = exactChoices(['English', 'Hindi', 'Regional'
 
 export const studentSyllabusTypeChoices = exactChoices(['Annual', 'Semester', 'Trimester']);
 
-export const studentStreamChoices = exactChoices(['Science', 'Commerce', 'Arts', 'General']);
+export const studentStreamChoices = exactChoices([
+  'Science',
+  'Science – PCM',
+  'Science – PCB',
+  'Science – PCMB',
+  'Commerce',
+  'Commerce with Mathematics',
+  'Commerce without Mathematics',
+  'Arts',
+  'Arts & Humanities',
+  'General',
+  'Vocational',
+  'Other'
+]);
+
+export const studentDisciplineChoices = exactChoices([
+  'Science',
+  'Commerce',
+  'Arts & Humanities',
+  'Engineering & Technology',
+  'Computer Science & IT',
+  'Management',
+  'Medical & Healthcare',
+  'Pharmacy',
+  'Law',
+  'Education',
+  'Architecture & Design',
+  'Hotel Management',
+  'Professional Studies',
+  'Other'
+]);
+
+export const studentLearningModeChoices = exactChoices(['Online', 'Offline', 'Hybrid', 'Flexible']);
+
+export const studentServiceTypeChoices = exactChoices([
+  'Home Tutor',
+  'Online Tutor',
+  'Hybrid Tutor',
+  'Shadow Tutor',
+  'Travel Tutor',
+  'Live in Tutor',
+  'Special Educators',
+  'Homeschooling support',
+  'Other'
+]);
+
+export const studentRequirementTypeChoices = exactChoices([
+  'Academic tuition',
+  'Competitive exam prep',
+  'Language',
+  'Other'
+]);
+
+export const studentExamCategoryChoices = exactChoices([
+  'School Entrance',
+  'Engineering Entrance',
+  'Medical Entrance',
+  'University Entrance',
+  'Management Entrance',
+  'Law Entrance',
+  'Government Recruitment',
+  'Defence',
+  'Teaching Eligibility',
+  'Professional Examination',
+  'Olympiad',
+  'Other'
+]);
+
+export const studentDocumentTypeChoices = exactChoices([
+  'Student Profile Photograph',
+  'School / College ID',
+  'Academic Report Card',
+  'Assignment / Syllabus',
+  'Academic Certificates',
+  'Learning Support Assessment',
+  'Learning Plan / Educational Report',
+  'Address Proof',
+  'Parent / Guardian Verification',
+  'Additional Documents'
+]);
+
+export const studentGuardianTagChoices = exactChoices([
+  'Primary Contact',
+  'Billing',
+  'Academic',
+  'Tutor Allocation',
+  'Fee Payment',
+  'Class Schedule'
+]);
+
+export const studentProfessionChoices = exactChoices([
+  'Salaried Employee',
+  'Government Employee',
+  'Private Employee',
+  'Business Owner',
+  'Self-employed',
+  'Homemaker',
+  'Retired',
+  'Other',
+  'Prefer Not to Say'
+]);
+
+export const studentProfileStatusChoices = exactChoices(['In-compete', 'Verification Pending', 'Profile Verified']);
 
 export const studentPriorityChoices = exactChoices(['High', 'Medium', 'Low']);
 
@@ -377,7 +484,7 @@ export const studentPerformanceChoices = exactChoices(['Below Average', 'Average
 
 export const studentSessionChoices = exactChoices(['1 Hour', '1.5 Hours', '2 Hours', 'Custom']);
 
-export const studentAddressTypeChoices = exactChoices(['Permanent', 'Current', 'Hostel', 'Service']);
+export const studentAddressTypeChoices = exactChoices(['Permanent', 'Current', 'Hostel', 'Other', 'Service']);
 
 export const studentClassModeChoices = exactChoices([
   'Online',
@@ -424,19 +531,25 @@ export const studentHireChoices = exactChoices([
 
 export const studentTutorGenderChoices = exactChoices(['Male', 'Female', 'No Preference']);
 
-export const studentAgeChoices = exactChoices(['20–30', '30–45', '45+', 'No Preference']);
+export const studentAgeChoices = exactChoices(['20–30', '30–45', '31–45', '45+', '46+', 'No Preference']);
 
 export const studentTutorTypeChoices = exactChoices([
+  'College Student',
   'College-going Student',
   'Graduate',
+  'Postgraduate',
   'School Teacher',
   'College Lecturer',
+  'Coaching Faculty',
   'Coaching Tutor',
   'Professional Home Tutor',
-  'Anyone'
+  'Special Educator',
+  'Anyone',
+  'No Preference'
 ]);
 
 export const studentQualificationChoices = exactChoices([
+  '12th Passed',
   'Undergraduate',
   'Graduate',
   'Post Graduate',
@@ -446,7 +559,7 @@ export const studentQualificationChoices = exactChoices([
   'No Preference'
 ]);
 
-export const studentExperienceChoices = exactChoices(['0–2 years', '3–5 years', '6–10 years', '10+ years']);
+export const studentExperienceChoices = exactChoices(['0–2 years', '3–5 years', '6–10 years', '10+ years', 'No Preference']);
 
 export const studentTeachingStyleChoices = exactChoices([
   'Strict',
@@ -457,9 +570,16 @@ export const studentTeachingStyleChoices = exactChoices([
   'Anyone'
 ]);
 
-export const studentRelationChoices = exactChoices(['Father', 'Mother', 'Guardian', 'Other']);
+export const studentRelationChoices = exactChoices([
+  'Father',
+  'Mother',
+  'Guardian',
+  'Legal Guardian',
+  'Relative',
+  'Other'
+]);
 
-export const studentJobTypeChoices = exactChoices(['Government', 'Private', 'Self-employed', 'Not Applicable']);
+export const studentJobTypeChoices = exactChoices(['Government', 'Private', 'Self-employed', 'Not Applicable', 'Other']);
 
 export const studentIncomeChoices = exactChoices(['₹1–4 Lacs', '₹5–9 Lacs', '₹10–14 Lacs', '₹15+ Lacs']);
 
@@ -468,18 +588,69 @@ export const studentCourseChoices = exactChoices([
   'BCom',
   'BSc',
   'BBA',
-  'BCA',
-  'BTech',
-  'MA',
-  'MCom',
-  'MSc',
   'MCA',
+  'MSc',
+  'MCom',
+  'BCA',
+  'MA',
   'MBA',
+  'BTech',
   'MTech',
   'PhD',
   'LLB',
   'LLM',
-  'Other'
+  'Other',
+  'BS',
+  'B.Sc.',
+  'B.Sc. (Hons.)',
+  'B.Com.',
+  'B.Com. (Hons.)',
+  'BA (Hons.)',
+  'BFA',
+  'MFA',
+  'BE',
+  'ME',
+  'B.Sc. IT',
+  'B.Sc. Computer Science',
+  'M.Sc.',
+  'M.Sc. IT',
+  'M.Sc. Computer Science',
+  'M.Com.',
+  'BBM',
+  'BMS',
+  'MMS',
+  'PGDM',
+  'MBBS',
+  'BDS',
+  'BAMS',
+  'BHMS',
+  'BPT',
+  'B.Sc. Nursing',
+  'MD',
+  'MS (Medical)',
+  'MDS',
+  'MPT',
+  'M.Sc. Nursing',
+  'B.Pharm.',
+  'M.Pharm.',
+  'BA LLB',
+  'BBA LLB',
+  'B.Com. LLB',
+  'B.Ed.',
+  'B.El.Ed.',
+  'Integrated B.Ed.',
+  'M.Ed.',
+  'MA Education',
+  'B.Arch.',
+  'B.Des.',
+  'M.Arch.',
+  'M.Des.',
+  'BHM',
+  'B.Sc. Hospitality',
+  'MHM',
+  'M.Sc. Hospitality',
+  'Other Undergraduate Course',
+  'Other Postgraduate Course'
 ]);
 
 export const studentClassLocationChoices = exactChoices([
@@ -496,7 +667,7 @@ export const studentRegistrationChoices = exactChoices([
   'Other'
 ]);
 
-export const studentMaritalChoices = exactChoices(['Single', 'Married', 'Widow']);
+export const studentMaritalChoices = exactChoices(['Single', 'Married', 'Widow', 'No Preference']);
 
 export const studentLanguageChoices = exactChoices([
   'Marathi',
@@ -527,6 +698,8 @@ export const studentLanguageChoices = exactChoices([
   'Russian',
   'Turkish',
   'Arabic',
+  'Regional Language',
+  'Bilingual',
   'No Preference'
 ]);
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { createDebouncedSearch } from '@/utils/api/axios';
+import { createDebouncedSearch } from '@/utils/axios';
 import {
   mdiCrownOutline,
   mdiDiamondStone,
@@ -24,7 +24,7 @@ import goldPlanImage from '@/assets/icons/gold.png';
 import platinumPlanImage from '@/assets/icons/platinum.png';
 import { useCountryStore } from '@/stores/country';
 import $format from '@/utils/format';
-import { encrypt } from '@/utils/helpers/crypto';
+import { encrypt } from '@/utils/crypto';
 import pageConfig from './config/subscription_plan_list';
 import SubscriptionSectionTabs from './components/SubscriptionSectionTabs.vue';
 import { fetchSubscriptionPlans, type SubscriptionPlan } from './planApi';

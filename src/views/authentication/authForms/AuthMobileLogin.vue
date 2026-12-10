@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
 import MobileInputField from '@/components/input/MobileInputField.vue';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';

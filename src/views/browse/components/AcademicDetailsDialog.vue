@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { interactionLanguages, syllabusCoverage as syllabusCoverageOptions, syllabusTypes, streamLabels, yesNo } from '@/utils/choice';
+import { interactionLanguages, syllabusCoverage as syllabusCoverageOptions, syllabusTypes, streamLabels, yesNo } from '@/constants/choice';
 import { ref, computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -116,43 +116,21 @@ const onSubmit = handleSubmit((formValues) => {
         <v-form @submit.prevent="onSubmit">
           <v-row>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="mediumOfInstruction"
-                :items="interactionLanguages"
-                label="Medium of Meeting and Interaction *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.mediumOfInstruction"
-              />
+              <v-select v-model="mediumOfInstruction" :items="interactionLanguages"
+                label="Medium of Meeting and Interaction *" variant="outlined" density="comfortable"
+                :error-messages="errors.mediumOfInstruction" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="syllabusCoverage"
-                :items="syllabusCoverageOptions"
-                label="Syllabus Coverage *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.syllabusCoverage"
-              />
+              <v-select v-model="syllabusCoverage" :items="syllabusCoverageOptions" label="Syllabus Coverage *"
+                variant="outlined" density="comfortable" :error-messages="errors.syllabusCoverage" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="syllabusType"
-                :items="syllabusTypes"
-                label="Syllabus Type *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.syllabusType"
-              />
+              <v-select v-model="syllabusType" :items="syllabusTypes" label="Syllabus Type *" variant="outlined"
+                density="comfortable" :error-messages="errors.syllabusType" />
             </v-col>
             <v-col cols="12" md="6" v-if="showAcademicStream">
-              <v-select
-                v-model="values.academicStream"
-                :items="streamLabels"
-                label="Academic Stream"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.academicStream" :items="streamLabels" label="Academic Stream" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12">
               <v-label class="mb-2">Learning Goals / Focus Area *</v-label>
@@ -160,57 +138,35 @@ const onSubmit = handleSubmit((formValues) => {
               <div class="d-flex flex-column">
                 <v-checkbox v-model="learningGoals" label="Homework Help" value="homework" hide-details />
                 <v-checkbox v-model="learningGoals" label="Concept Clarity" value="concept" hide-details />
-                <v-checkbox v-model="learningGoals" label="Exam Preparation (Mid-term / Annual / Board)" value="exam" hide-details />
-                <v-checkbox v-model="learningGoals" label="Competitive Exams (NEET / JEE / Olympiad / Other)" value="competitive" hide-details />
-                <v-checkbox v-model="learningGoals" label="Skill Development (Coding, Arts, Languages, etc.)" value="skill" hide-details />
+                <v-checkbox v-model="learningGoals" label="Exam Preparation (Mid-term / Annual / Board)" value="exam"
+                  hide-details />
+                <v-checkbox v-model="learningGoals" label="Competitive Exams (NEET / JEE / Olympiad / Other)"
+                  value="competitive" hide-details />
+                <v-checkbox v-model="learningGoals" label="Skill Development (Coding, Arts, Languages, etc.)"
+                  value="skill" hide-details />
               </div>
             </v-col>
             <v-col cols="12">
-              <v-textarea
-                v-model="values.achievements"
-                label="Achievements / Academic Awards"
-                variant="outlined"
-                density="comfortable"
-                rows="3"
-              />
+              <v-textarea v-model="values.achievements" label="Achievements / Academic Awards" variant="outlined"
+                density="comfortable" rows="3" />
             </v-col>
             <v-col cols="12">
-              <v-textarea
-                v-model="values.specialConcerns"
-                label="Special Concerns / Learning Challenges"
-                variant="outlined"
-                density="comfortable"
-                rows="3"
-                placeholder="e.g., Dyslexia, Slow Writing, Weak in Math, etc."
-              />
+              <v-textarea v-model="values.specialConcerns" label="Special Concerns / Learning Challenges"
+                variant="outlined" density="comfortable" rows="3"
+                placeholder="e.g., Dyslexia, Slow Writing, Weak in Math, etc." />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.previousTuition"
-                :items="yesNo"
-                label="Previous Tuition/Coaching Experience"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.previousTuition" :items="yesNo" label="Previous Tuition/Coaching Experience"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6" v-if="values.previousTuition === 'Yes'">
-              <v-text-field
-                v-model="values.previousTuitionDetails"
-                label="Details"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-text-field v-model="values.previousTuitionDetails" label="Details" variant="outlined"
+                density="comfortable" />
             </v-col>
             <v-col cols="12">
-              <v-file-input
-                label="Document Uploads (Report Card, Assignments, ID Proof)"
-                variant="outlined"
-                density="comfortable"
-                multiple
-                accept=".pdf,.jpg,.jpeg,.png"
-                prepend-icon="mdi-file-document"
-                @change="handleDocumentUpload"
-              />
+              <v-file-input label="Document Uploads (Report Card, Assignments, ID Proof)" variant="outlined"
+                density="comfortable" multiple accept=".pdf,.jpg,.jpeg,.png" prepend-icon="mdi-file-document"
+                @change="handleDocumentUpload" />
             </v-col>
           </v-row>
         </v-form>

@@ -2,10 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mdiAlertCircleOutline, mdiArrowLeft, mdiCheckCircleOutline, mdiRefresh } from '@mdi/js';
-import { api } from '@/utils/api/axios';
+import { api } from '@/utils/axios';
 import URLS from '@/utils/urls';
-import $keys from '@/utils/keys';
-import { decrypt } from '@/utils/helpers/crypto';
+import $keys from '@/constants/keys';
+import { decrypt } from '@/utils/crypto';
+import $format from '@/utils/format';
 import DateInput from '@/components/input/DateInput.vue';
 import { useAuthStore } from '@/stores/auth';
 import { fetchSubscriptionPlan, type SubscriptionPlan } from '@/views/subscription/planApi';
@@ -120,18 +121,11 @@ const planDetails = computed(() => {
 });
 
 function inr(amount: number) {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(Number.isFinite(amount) ? amount : 0);
+  return $format.money(Number.isFinite(amount) ? amount : 0, 'INR', 2);
 }
 
 function dateText(value: string) {
-  const date = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+  return $format.date(value, value);
 }
 
 const cents = (value: number) => Math.round(value * 100);
@@ -584,7 +578,7 @@ onBeforeUnmount(() => {
               <v-skeleton-loader v-else type="paragraph, paragraph" />
 
               <v-alert v-if="submitError" type="error" variant="tonal" density="compact" class="mt-4">{{ submitError
-                }}</v-alert>
+              }}</v-alert>
 
               <v-btn block color="primary" variant="flat" size="large" class="text-none mt-4" :disabled="!canConfirm"
                 :loading="submitting" @click="confirm">

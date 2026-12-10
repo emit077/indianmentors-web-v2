@@ -47,7 +47,7 @@
 import { useRouter } from 'vue-router';
 import { mdiCheckDecagram } from '@mdi/js';
 import studentProfile from '@/assets/images/profile-placeholder.png';
-import { encrypt } from '@/utils/helpers/crypto';
+import { encrypt } from '@/utils/crypto';
 import $format from '@/utils/format';
 
 // Props interface

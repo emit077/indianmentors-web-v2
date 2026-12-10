@@ -15,8 +15,8 @@ import { mdiClose } from '@mdi/js';
 import { ALL_FILTERS, emptyFilters, filtersFor, type FilterKey, type FilterValues } from '@/components/filter/filters';
 import DateRangeInput from '@/components/input/DateRangeInput.vue';
 import UserDropDown from '@/components/input/UserDropDown.vue';
-import { api } from '@/utils/api/axios';
-import { boards } from '@/utils/choice';
+import { api } from '@/utils/axios';
+import { boards } from '@/constants/choice';
 import { useCountryStore } from '@/stores/country';
 import URLS from '@/utils/urls';
 

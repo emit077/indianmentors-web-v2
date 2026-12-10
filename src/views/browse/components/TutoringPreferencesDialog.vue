@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { classLocations, batchSizes, weekLabels, weekDays, dayParts, sessionDurations, budgetBands, hiringTimelines, planLabels } from '@/utils/choice';
+import { classLocations, batchSizes, weekLabels, weekDays, dayParts, sessionDurations, budgetBands, hiringTimelines, planLabels } from '@/constants/choice';
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
@@ -146,34 +146,17 @@ const onSubmit = handleSubmit((formValues) => {
         <v-form @submit.prevent="onSubmit">
           <v-row>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="classMode"
-                :items="classLocations"
-                label="Mode of Class *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.classMode"
-              />
+              <v-select v-model="classMode" :items="classLocations" label="Mode of Class *" variant="outlined"
+                density="comfortable" :error-messages="errors.classMode" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="batchType"
-                :items="batchSizes"
-                label="Batch Type *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.batchType"
-              />
+              <v-select v-model="batchType" :items="batchSizes" label="Batch Type *" variant="outlined"
+                density="comfortable" :error-messages="errors.batchType" />
             </v-col>
             <v-col cols="12">
               <v-label class="mb-2">Career Aspirations (Multi-select)</v-label>
               <v-chip-group v-model="values.careerAspirations" multiple>
-                <v-chip
-                  v-for="career in careerAspirations"
-                  :key="career.label"
-                  :value="career.label"
-                  filter
-                >
+                <v-chip v-for="career in careerAspirations" :key="career.label" :value="career.label" filter>
                   {{ career.icon }} {{ career.label }}
                 </v-chip>
               </v-chip-group>
@@ -182,77 +165,35 @@ const onSubmit = handleSubmit((formValues) => {
               <v-label class="mb-2">Schedule Preferences</v-label>
               <v-row>
                 <v-col cols="12" md="4">
-                  <v-select
-                    v-model="values.weekPreference"
-                    :items="weekLabels"
-                    label="Week Preference"
-                    variant="outlined"
-                    density="comfortable"
-                    multiple
-                  />
+                  <v-select v-model="values.weekPreference" :items="weekLabels" label="Week Preference"
+                    variant="outlined" density="comfortable" multiple />
                 </v-col>
                 <v-col cols="12" md="4">
-                  <v-select
-                    v-model="values.daysPreference"
-                    :items="weekDays"
-                    label="Days Preference"
-                    variant="outlined"
-                    density="comfortable"
-                    multiple
-                    chips
-                  />
+                  <v-select v-model="values.daysPreference" :items="weekDays" label="Days Preference" variant="outlined"
+                    density="comfortable" multiple chips />
                 </v-col>
                 <v-col cols="12" md="4">
-                  <v-select
-                    v-model="values.timeSlots"
-                    :items="dayParts"
-                    label="Time Slots"
-                    variant="outlined"
-                    density="comfortable"
-                    multiple
-                    chips
-                  />
+                  <v-select v-model="values.timeSlots" :items="dayParts" label="Time Slots" variant="outlined"
+                    density="comfortable" multiple chips />
                 </v-col>
               </v-row>
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="values.sessionDuration"
-                :items="sessionDurations"
-                label="Session Duration"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.sessionDuration" :items="sessionDurations" label="Session Duration"
+                variant="outlined" density="comfortable" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="budgetRange"
-                :items="budgetBands"
-                label="Budget Range (Per Month) *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.budgetRange"
-              />
+              <v-select v-model="budgetRange" :items="budgetBands" label="Budget Range (Per Month) *" variant="outlined"
+                density="comfortable" :error-messages="errors.budgetRange" />
             </v-col>
             <v-col cols="12" md="6">
-              <v-select
-                v-model="planToHire"
-                :items="hiringTimelines"
-                label="Plan to Hire a Tutor *"
-                variant="outlined"
-                density="comfortable"
-                :error-messages="errors.planToHire"
-              />
+              <v-select v-model="planToHire" :items="hiringTimelines" label="Plan to Hire a Tutor *" variant="outlined"
+                density="comfortable" :error-messages="errors.planToHire" />
             </v-col>
             <v-col cols="12">
               <v-label class="mb-2">Hobbies/Interests</v-label>
               <v-chip-group v-model="values.hobbies" multiple>
-                <v-chip
-                  v-for="hobby in hobbies"
-                  :key="hobby.label"
-                  :value="hobby.label"
-                  filter
-                >
+                <v-chip v-for="hobby in hobbies" :key="hobby.label" :value="hobby.label" filter>
                   {{ hobby.icon }} {{ hobby.label }}
                 </v-chip>
               </v-chip-group>
@@ -260,48 +201,43 @@ const onSubmit = handleSubmit((formValues) => {
             <v-col cols="12">
               <v-label class="mb-2">Special Concerns</v-label>
               <div class="d-flex flex-column">
-                <v-checkbox v-model="values.specialConcernsTutoring" label="Learning Difficulty" value="learning" hide-details />
-                <v-checkbox v-model="values.specialConcernsTutoring" label="Attention Issues" value="attention" hide-details />
-                <v-checkbox v-model="values.specialConcernsTutoring" label="Language Barrier" value="language" hide-details />
-                <v-checkbox v-model="values.specialConcernsTutoring" label="Confidence" value="confidence" hide-details />
+                <v-checkbox v-model="values.specialConcernsTutoring" label="Learning Difficulty" value="learning"
+                  hide-details />
+                <v-checkbox v-model="values.specialConcernsTutoring" label="Attention Issues" value="attention"
+                  hide-details />
+                <v-checkbox v-model="values.specialConcernsTutoring" label="Language Barrier" value="language"
+                  hide-details />
+                <v-checkbox v-model="values.specialConcernsTutoring" label="Confidence" value="confidence"
+                  hide-details />
                 <v-checkbox v-model="values.specialConcernsTutoring" label="Exam Support" value="exam" hide-details />
-                <v-checkbox v-model="values.specialConcernsTutoring" label="Behavioural Concerns" value="behavioural" hide-details />
-                <v-checkbox v-model="values.specialConcernsTutoring" label="Health/Medical" value="health" hide-details />
+                <v-checkbox v-model="values.specialConcernsTutoring" label="Behavioural Concerns" value="behavioural"
+                  hide-details />
+                <v-checkbox v-model="values.specialConcernsTutoring" label="Health/Medical" value="health"
+                  hide-details />
                 <v-checkbox v-model="values.specialConcernsTutoring" label="Other" value="other" hide-details />
               </div>
             </v-col>
             <v-col cols="12">
               <v-label class="mb-2">Special Personalised Tutoring Service Requirements</v-label>
               <div class="d-flex flex-column">
-                <v-checkbox v-model="values.specialServices" label="Shadow Tutor (accompanies child in school/coaching)" value="shadow" hide-details />
+                <v-checkbox v-model="values.specialServices" label="Shadow Tutor (accompanies child in school/coaching)"
+                  value="shadow" hide-details />
                 <v-checkbox v-model="values.specialServices" label="Live-in Family Tutor" value="livein" hide-details />
                 <v-checkbox v-model="values.specialServices" label="Travel Tutor" value="travel" hide-details />
                 <v-checkbox v-model="values.specialServices" label="Home Schooling" value="homeschool" hide-details />
-                <v-checkbox v-model="values.specialServices" label="Inclusive Learning" value="inclusive" hide-details />
+                <v-checkbox v-model="values.specialServices" label="Inclusive Learning" value="inclusive"
+                  hide-details />
               </div>
             </v-col>
             <v-col cols="12" md="4">
-              <v-switch
-                v-model="values.backupTutor"
-                label="Backup Tutor Preference"
-                color="primary"
-              />
+              <v-switch v-model="values.backupTutor" label="Backup Tutor Preference" color="primary" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-switch
-                v-model="values.trialSession"
-                label="Trial/Demo Session Required"
-                color="primary"
-              />
+              <v-switch v-model="values.trialSession" label="Trial/Demo Session Required" color="primary" />
             </v-col>
             <v-col cols="12" md="4">
-              <v-select
-                v-model="values.subscriptionPlan"
-                :items="planLabels"
-                label="Subscription Plan Interest"
-                variant="outlined"
-                density="comfortable"
-              />
+              <v-select v-model="values.subscriptionPlan" :items="planLabels" label="Subscription Plan Interest"
+                variant="outlined" density="comfortable" />
             </v-col>
           </v-row>
         </v-form>

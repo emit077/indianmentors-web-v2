@@ -6,7 +6,7 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
-import CommonHelpers from '@/utils/helpers/helper-functions';
+import CommonHelpers from '@/utils/helper-functions';
 import ProfileIdentity from '@/components/profile/ProfileIdentity.vue';
 import { statusColor, type CounsellorProfile } from '../config/counsellor_profile';
 import { mdiEmailOutline, mdiPhoneOutline } from '@mdi/js';
@@ -54,14 +54,6 @@ const actions = computed(() => [
 </script>
 
 <template>
-  <ProfileIdentity
-    :name="fullName"
-    :subtitle="profile.designation"
-    :photo="profile.picture"
-    photo-alt="Counsellor photo"
-    editable
-    :actions="actions"
-    :quick-info="quickInfo"
-    @change="emit('change', $event)"
-  />
+  <ProfileIdentity :name="fullName" :subtitle="profile.designation" :photo="profile.picture"
+    photo-alt="Counsellor photo" editable :actions="actions" :quick-info="quickInfo" @change="emit('change', $event)" />
 </template>
