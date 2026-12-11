@@ -21,6 +21,11 @@ html {
 .page-wrapper {
   background: rgb(var(--v-theme-containerBg));
 }
+
+/* Mobile Chrome and Safari leave the page blank after a reload when this layer is hidden. */
+.v-application__wrap {
+  backface-visibility: visible;
+}
 .page-wrapper {
   .v-container {
     &:first-child {

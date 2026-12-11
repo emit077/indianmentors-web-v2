@@ -26,15 +26,22 @@ import batchForm from './config/batch_form';
 import {
   detailsPageHeader,
   detailSections,
-  staffRoles,
+  stakeholderRoles,
   startClassConfirm,
   startClassMessage,
   startClassTitle,
   unassignedLabel
 } from './config/batchdetails';
 import { hoursLabel } from './components/batchHours';
-import BatchRoster, { type RosterPerson, type RosterStaff } from './components/BatchRoster.vue';
+import BatchRoster, { type RosterGroup, type RosterPerson } from './components/BatchRoster.vue';
+import BatchSessionProgress from './components/BatchSessionProgress.vue';
 import BatchSessions, { type BatchSessionItem } from './components/BatchSessions.vue';
+import {
+  fetchStudentSubscription,
+  fetchStudentSubscriptions,
+  subscriptionFrom,
+  type StudentSubscriptionRecord
+} from '@/views/subscription/subscriptionApi';
 
 interface PersonLink {
   id: number;
@@ -47,21 +54,6 @@ interface StaffPerson {
   name: string;
   mobile: string;
   email: string;
-}
-
-interface BatchPlan {
-  id: number;
-  name: string;
-  type: string;
-  status: string;
-  teachingHours: string;
-  payable: string;
-  start: string;
-  end: string;
-  classesPerWeek: string;
-  grade: string;
-  board: string;
-  subjects: string;
 }
 
 interface BatchView {
@@ -81,7 +73,8 @@ interface BatchView {
   subjects: string[];
   counsellor: StaffPerson | null;
   admissionCounsellor: StaffPerson | null;
-  plan: BatchPlan | null;
+  recruiters: PersonLink[];
+  plan: StudentSubscriptionRecord | null;
   created: string;
   createdBy: string;
   endDate: string;
@@ -137,7 +130,10 @@ const sectionValues = computed(() => {
       created: current.created,
       created_by: current.createdBy,
       status: current.status,
-      end_date: current.endDate
+      end_date: current.endDate,
+      subject: current.subjects.join(', '),
+      pay_rate: displayValue(current.fee),
+      travel_allowance: displayValue(current.travel)
     },
     rates: {
       total_hours: displayValue(hoursLabel(current.totalHours)),
@@ -149,26 +145,44 @@ const sectionValues = computed(() => {
   };
 });
 
-const staffPeople = computed((): RosterStaff[] => {
+const subscriptionRoute = computed(() => {
+  const id = batch.value?.plan?.id;
+  if (!id) return null;
+  return { name: 'SubscriptionHistoryDetails', params: { id: encrypt(id) } };
+});
+
+const subscriptionName = computed(() => batch.value?.plan?.plan_name || batch.value?.plan?.plan_type || '');
+
+function namedPerson(name: string | undefined, detail: string | undefined, to: RosterPerson['to'], key: string): RosterPerson {
+  return {
+    key,
+    name: name || unassignedLabel,
+    code: name ? detail || '' : '',
+    to: name ? to : null
+  };
+}
+
+const stakeholderGroups = computed((): RosterGroup[] => {
   const current = batch.value;
   if (!current) return [];
   const tutor = rosterFrom(current.tutor, 'MentorProfile');
-  const people = {
-    tutor: { name: tutor?.name, detail: tutor?.code, to: tutor?.to || null },
-    'academic-counsellor': { name: current.counsellor?.name, detail: current.counsellor?.mobile, to: null },
-    'admission-counsellor': { name: current.admissionCounsellor?.name, detail: current.admissionCounsellor?.mobile, to: null }
+  const recruiters = current.recruiters.length
+    ? current.recruiters.map((person, index) => namedPerson(person.name, person.code, null, `recruiter-${index}`))
+    : [namedPerson(undefined, undefined, null, 'recruiter')];
+  const people: Record<string, RosterPerson[]> = {
+    student: studentPeople.value.length
+      ? studentPeople.value
+      : [namedPerson(undefined, undefined, null, 'student')],
+    tutors: [namedPerson(tutor?.name, tutor?.code, tutor?.to || null, 'tutor')],
+    'academic-counsellor': [namedPerson(current.counsellor?.name, current.counsellor?.mobile, null, 'academic')],
+    'admission-counsellor': [namedPerson(current.admissionCounsellor?.name, current.admissionCounsellor?.mobile, null, 'admission')],
+    'tutor-recruiter': recruiters
   };
-  return staffRoles.map((role) => {
-    const person = people[role.key];
-    return {
-      key: role.key,
-      role: role.role,
-      name: person.name || unassignedLabel,
-      detail: person.detail || role.fallbackDetail,
-      icon: role.icon,
-      to: person.to
-    };
-  });
+  return stakeholderRoles.map((role) => ({
+    key: role.key,
+    role: role.role,
+    people: people[role.key] || [namedPerson(undefined, undefined, null, role.key)]
+  }));
 });
 
 function text(value: unknown) {
@@ -287,6 +301,18 @@ function nestedRecord(value: unknown): Record<string, unknown> | null {
   return recordOf(value);
 }
 
+function recruitersOf(record: ScheduleRecord) {
+  const named = [
+    text(record.recruiter_name),
+    text(record.tutor_recruiter_name),
+    text(recordOf(record.tutor)?.recruiter_name),
+    text(recordOf(record.student)?.tutor_recruiter_name),
+    text(recordOf(record.student_details)?.tutor_recruiter_name)
+  ].filter(Boolean);
+  const unique = [...new Set(named)];
+  return unique.map((name) => ({ id: 0, name, code: '' }));
+}
+
 function admissionCounsellorOf(record: ScheduleRecord): StaffPerson | null {
   const fromBatch = staff(record, 'admission_counsellor', 'admission_counsellor_name', 'admission_counsellor_mobile', 'admission_counsellor_email');
   if (fromBatch) return fromBatch;
@@ -302,33 +328,42 @@ function admissionCounsellorOf(record: ScheduleRecord): StaffPerson | null {
   return null;
 }
 
-function toPlan(value: unknown): BatchPlan | null {
-  if (!value || typeof value !== 'object') return null;
-  const item = value as Record<string, unknown>;
-  const id = Number(item.id);
-  if (!Number.isInteger(id) || id <= 0) return null;
-  const payable = money(item.payable_amount);
-  return {
-    id,
-    name: text(item.plan_name) || text(item.plan_type) || 'Subscription',
-    type: text(item.plan_type),
-    status: text(item.subscription_status),
-    teachingHours: text(item.teaching_hours),
-    payable: payable !== '—' ? payable : money(item.price),
-    start: $format.date(item.start_date, ''),
-    end: $format.date(item.end_date, ''),
-    classesPerWeek: text(item.classes_per_week),
-    grade: text(item.grade_name),
-    board: text(item.board),
-    subjects: text(item.number_of_subjects)
-  };
+function idOf(value: unknown) {
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) return value;
+  if (typeof value === 'string' && /^\d+$/.test(value)) return Number(value);
+  const id = Number(recordOf(value)?.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-function toBatchView(record: ScheduleRecord): BatchView {
+function nestedPlan(record: ScheduleRecord) {
+  return subscriptionFrom(record.current_subscription) || subscriptionFrom(record.subscription_details);
+}
+
+async function relatedPlan(record: ScheduleRecord) {
+  const nested = nestedPlan(record);
+  if (nested) return nested;
+  const linkedId = idOf(record.subscription);
+  if (linkedId) {
+    try {
+      return await fetchStudentSubscription(linkedId);
+    } catch {
+      return null;
+    }
+  }
+  const studentId = idOf(record.student) || studentsOf(record).find((student) => student.id > 0)?.id || null;
+  if (!studentId) return null;
+  try {
+    const rows = await fetchStudentSubscriptions(studentId);
+    return rows.find((row) => row.subscription_status.toLowerCase() === 'active') || rows[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+function toBatchView(record: ScheduleRecord, plan: StudentSubscriptionRecord | null): BatchView {
   const status = text(record.batch_status) || text(record.status);
   const code = text(record.batch_id) || text(record.batch_code) || `#${record.id}`;
   const name = text(record.name);
-  const plan = toPlan(record.subscription_details);
   return {
     id: record.id,
     code,
@@ -346,10 +381,11 @@ function toBatchView(record: ScheduleRecord): BatchView {
     subjects: subjectsOf(record),
     counsellor: staff(record, 'academic_counsellor', 'academic_counsellor_name', 'academic_counsellor_mobile', 'academic_counsellor_email'),
     admissionCounsellor: admissionCounsellorOf(record),
+    recruiters: recruitersOf(record),
     plan,
     created: formatStamp(record.created),
     createdBy: text(record.created_by_name),
-    endDate: plan?.end || $format.date(record.end_date, '')
+    endDate: $format.date(plan?.end_date || record.end_date, '')
   };
 }
 
@@ -429,7 +465,7 @@ async function load() {
       return;
     }
     editing.value = record;
-    batch.value = toBatchView(record);
+    batch.value = toBatchView(record, await relatedPlan(record));
     sessionPage.value = 1;
     await loadSessions();
   } catch (err) {
@@ -523,19 +559,33 @@ watch(batchId, () => {
         </div>
       </template>
     </ProfileSectionBody>
+    <v-row class="mb-4">
+      <v-col cols="12" md="5">
+        <v-card variant="outlined" class="bg-surface h-100">
+          <v-card-text class="pa-4 pa-md-5">
+            <div class="text-caption text-medium-emphasis mb-1">Subscription</div>
+            <div class="text-h6 text-break mb-3">{{ subscriptionName || 'No subscription linked' }}</div>
+            <v-btn v-if="subscriptionRoute" variant="text" color="primary" class="text-none px-0"
+              :to="subscriptionRoute">
+              Open subscription
+            </v-btn>
+          </v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="7">
+        <BatchSessionProgress :total="batch.totalHours" :delivered="batch.deliveredHours"
+          :remaining="batch.remainingHours" />
+      </v-col>
+    </v-row>
+
+    <BatchRoster :groups="stakeholderGroups" class="mb-4" />
+
     <p v-if="!batch.active" class="text-body-2 text-medium-emphasis mb-4">
       Classes can be started when the batch is active.
     </p>
 
-    <v-row>
-      <v-col cols="12" md="8">
-        <BatchSessions :sessions="sessions" :loading="sessionsLoading" :error="sessionError" :page="sessionPage"
-          :pages="sessionPages" :total="sessionTotal" @page="onSessionPage" />
-      </v-col>
-      <v-col cols="12" md="4">
-        <BatchRoster :staff="staffPeople" :students="studentPeople" />
-      </v-col>
-    </v-row>
+    <BatchSessions :sessions="sessions" :loading="sessionsLoading" :error="sessionError" :page="sessionPage"
+      :pages="sessionPages" :total="sessionTotal" @page="onSessionPage" />
   </template>
 
   <ScheduleFormDialog v-model="formOpen" :config="batchForm" :record="editing" @saved="onSaved" />

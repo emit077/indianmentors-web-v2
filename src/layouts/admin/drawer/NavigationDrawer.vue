@@ -11,6 +11,11 @@ import Logo from '../logo/LogoMain.vue';
 
 const customizer = useCustomizerStore();
 const { lgAndUp } = useDisplay();
+
+// A phone reload was opening this temporary drawer over the page and swallowing the refresh gesture.
+if (window.matchMedia('(max-width: 1279.98px)').matches) {
+  customizer.Sidebar_drawer = false;
+}
 const drawerItems = shallowRef(leftDrawerItems?.drawerItems || []);
 const drawerRef = shallowRef<{ $el?: Node } | null>(null);
 
@@ -43,8 +48,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <v-navigation-drawer ref="drawerRef" left v-model="customizer.Sidebar_drawer" elevation="0" rail-width="90"
-    mobile-breakpoint="lg" width="260" app class="leftSidebar" :rail="customizer.mini_sidebar"
+  <v-navigation-drawer ref="drawerRef" location="start" v-model="customizer.Sidebar_drawer" elevation="0" rail-width="90"
+    mobile-breakpoint="lg" width="260" touchless app class="leftSidebar" :rail="customizer.mini_sidebar"
     :expand-on-hover="lgAndUp">
     <!---Logo part -->
 

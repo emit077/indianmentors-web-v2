@@ -236,7 +236,8 @@ const isLink = (file: string) => /^https?:\/\//.test(file);
               <div v-if="guardian.profession || guardian.job_type" class="text-body-2 text-break">
                 {{ [guardian.profession, guardian.job_type].filter(Boolean).join(' · ') }}
               </div>
-              <div v-if="guardian.enable_notifications === false" class="text-caption text-medium-emphasis">Notifications off</div>
+              <div v-if="guardian.enable_notifications === false" class="text-caption text-medium-emphasis">
+                Notifications off</div>
             </div>
           </v-card>
         </v-col>
@@ -265,7 +266,8 @@ const isLink = (file: string) => /^https?:\/\//.test(file);
                 <SvgSprite name="custom-document-text-outline" style="width: 20px; height: 20px" />
               </v-avatar>
               <div class="flex-grow-1 min-width-0">
-                <div class="text-subtitle-1 font-weight-medium text-break">{{ document.document_type || document.documentType || 'Document' }}
+                <div class="text-subtitle-1 font-weight-medium text-break">{{ document.document_type ||
+                  document.documentType || 'Document' }}
                 </div>
                 <div class="text-body-2 text-break">{{ document.notes || document.description || $format.empty }}</div>
                 <div class="d-flex flex-wrap ga-1 mt-2">

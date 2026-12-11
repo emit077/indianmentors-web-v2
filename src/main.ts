@@ -35,10 +35,10 @@ import '@fontsource/public-sans/700.css';
 
 const app = createApp(App);
 
+app.use(createPinia());
 app.use(router);
 app.use(PerfectScrollbarPlugin);
 app.component('SvgSprite', SvgSprite);
-app.use(createPinia());
 app.use(VueTablerIcons);
 app.use(VueApexCharts);
 app.use(globals);

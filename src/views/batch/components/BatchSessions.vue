@@ -50,7 +50,7 @@ function subtitle(session: BatchSessionItem) {
   <v-card variant="outlined" class="bg-surface" rounded="md">
     <v-card-text class="pb-2">
       <div class="d-flex justify-space-between align-center ga-3">
-        <h5 class="text-h5 mb-0">Classes</h5>
+        <h5 class="text-h5 mb-0">Sessions</h5>
         <span v-if="total" class="text-caption text-lightText">{{ total }}</span>
       </div>
     </v-card-text>

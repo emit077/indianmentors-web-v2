@@ -15,5 +15,8 @@ const route = useRoute();
     <v-tab value="SubscriptionQuotes" :to="{ name: 'SubscriptionQuotes' }" class="text-none">
       Quotes
     </v-tab>
+    <v-tab value="SubscriptionHistory" :to="{ name: 'SubscriptionHistory' }" class="text-none">
+      Subscription history
+    </v-tab>
   </v-tabs>
 </template>

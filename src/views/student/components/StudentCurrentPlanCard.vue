@@ -15,7 +15,7 @@ const theme = useTheme();
 const title = computed(() => props.plan.plan_name || props.plan.plan_type || 'Subscription');
 
 const icon = computed(() => {
-  const type = props.plan.plan_type.trim().toLowerCase();
+  const type = String(props.plan.plan_type || '').trim().toLowerCase();
   if (type === 'diamond') return mdiDiamondStone;
   if (type === 'platinum') return mdiCrown;
   return mdiMedal;
@@ -47,14 +47,14 @@ const progress = computed(() => {
 });
 
 const payment = computed(() => {
-  const rows = props.plan.installments;
+  const rows = props.plan.installments || [];
   if (!rows.length) return null;
   const paid = rows
-    .filter((row) => row.status.trim().toLowerCase() === 'paid')
+    .filter((row) => String(row.status || '').trim().toLowerCase() === 'paid')
     .reduce((sum, row) => sum + amountOf(row.amount), 0);
   const total = rows.reduce((sum, row) => sum + amountOf(row.amount), 0);
   if (total <= 0) return null;
-  const paidCount = rows.filter((row) => row.status.trim().toLowerCase() === 'paid').length;
+  const paidCount = rows.filter((row) => String(row.status || '').trim().toLowerCase() === 'paid').length;
   return {
     paid,
     total,
@@ -79,16 +79,9 @@ const stats = computed(() => {
       ? `${plan.payment_type} · ${plan.number_of_installments}`
       : plan.payment_type;
   return [
-    { label: 'Payable', value: payable },
     { label: 'Price', value: price && price !== payable ? price : '' },
-    { label: 'Discount', value: Number(plan.discount_amount) > 0 ? money(plan.discount_amount) : '' },
     { label: 'Teaching hours', value: countLabel(plan.teaching_hours) },
     { label: 'Classes a week', value: countLabel(plan.classes_per_week) },
-    { label: 'Subjects', value: countLabel(plan.number_of_subjects) },
-    { label: 'Students', value: plan.number_of_students > 1 ? String(plan.number_of_students) : '' },
-    { label: 'Payment', value: paymentLabel },
-    { label: 'Invoice', value: plan.invoice_type },
-    { label: 'Promo', value: plan.promo_code }
   ].filter((row) => row.value);
 });
 
@@ -109,7 +102,7 @@ const chartOptions = computed(() => {
       animations: { enabled: true }
     },
     labels: ['Used', 'Left'],
-        colors: [colors.primary, colors.primary200 || colors.secondary200],
+    colors: [colors.primary, colors.primary200 || colors.secondary200],
     stroke: { width: 0 },
     dataLabels: { enabled: false },
     legend: { show: false },
@@ -126,7 +119,7 @@ const chartOptions = computed(() => {
       pie: {
         expandOnClick: false,
         donut: {
-          size: '74%',
+          size: '65%',
           labels: {
             show: true,
             name: {
@@ -160,7 +153,7 @@ const chartOptions = computed(() => {
 });
 
 function statusColor(status: string) {
-  const value = status.trim().toLowerCase();
+  const value = String(status || '').trim().toLowerCase();
   if (value === 'active') return 'success';
   if (value === 'on hold') return 'warning';
   if (value === 'cancelled') return 'error';
@@ -199,65 +192,24 @@ function parseDay(value: string) {
 <template>
   <v-card variant="outlined" class="bg-surface">
     <v-card-text class="pa-4 pa-md-5">
-      <div class="d-flex align-start justify-space-between ga-3">
-        <div class="d-flex align-center ga-3 plan-copy">
-          <v-avatar color="primary50" size="40">
-            <v-icon :icon="icon" color="primary" size="22" />
-          </v-avatar>
-          <div class="plan-copy">
-            <div class="text-h6 font-weight-medium text-break">{{ title }}</div>
-            <div v-if="subtitle" class="text-body-2 text-medium-emphasis text-break">{{ subtitle }}</div>
-          </div>
-        </div>
-        <v-chip v-if="plan.subscription_status" size="small" variant="tonal" class="flex-shrink-0"
-          :color="statusColor(plan.subscription_status)">
-          {{ plan.subscription_status }}
-        </v-chip>
-      </div>
-
-      <v-row align="center" class="mt-2">
-        <v-col cols="12" sm="6" md="5" class="d-flex flex-column align-center">
-          <apexchart v-if="chartSeries.length" type="donut" height="220" width="220" :options="chartOptions" :series="chartSeries" />
-          <div v-else class="text-body-2 text-medium-emphasis py-6 text-center">The plan period is not set.</div>
-          <template v-if="progress">
-            <div class="d-flex flex-wrap justify-center ga-4">
-              <div class="d-flex align-center ga-2">
-                <v-avatar color="primary" size="8" />
-                <span class="text-caption">Used {{ days(progress.elapsed) }}</span>
-              </div>
-              <div class="d-flex align-center ga-2">
-                <v-avatar color="primary200" size="8" />
-                <span class="text-caption">Left {{ days(progress.remaining) }}</span>
-              </div>
-            </div>
-            <div v-if="progress.remaining === 0" class="text-caption text-medium-emphasis mt-1">Plan period is complete</div>
-          </template>
-        </v-col>
-
+      <v-row align="center">
         <v-col cols="12" sm="6" md="7">
-          <div v-if="payment" class="d-flex align-center ga-4 mb-4">
-            <v-progress-circular
-              :model-value="payment.percent"
-              :size="84"
-              :width="8"
-              :color="payment.percent === 100 ? 'success' : 'primary'"
-            >
-              <span class="text-body-2 font-weight-bold">{{ payment.percent }}%</span>
-            </v-progress-circular>
-            <div>
-              <div class="text-caption text-medium-emphasis">Paid</div>
-              <div class="text-subtitle-1 font-weight-medium">{{ money(payment.paid) }}</div>
-              <div class="text-caption text-medium-emphasis">of {{ money(payment.total) }}</div>
-              <div v-if="paymentCaption" class="text-caption text-medium-emphasis">{{ paymentCaption }}</div>
+          <div class="d-flex align-center ga-3 plan-copy mb-4">
+            <v-avatar color="primary50" size="40">
+              <v-icon :icon="icon" color="primary" size="22" />
+            </v-avatar>
+            <div class="plan-copy">
+              <div class="text-h5 font-weight-bold text-break">{{ title }}</div>
+              <div v-if="subtitle" class="text-body-2 text-medium-emphasis text-break">{{ subtitle }}</div>
             </div>
           </div>
-
-          <div v-if="period" class="mb-3">
-            <div class="text-caption text-medium-emphasis">Period</div>
-            <div class="text-body-2 font-weight-medium">{{ period }}</div>
-          </div>
-
           <v-row dense>
+            <v-col cols="6">
+              <v-sheet color="secondary50" class="pa-3 h-100">
+                <div class="text-caption text-medium-emphasis">Period</div>
+                <div class="text-body-2 font-weight-medium text-break">{{ period }}</div>
+              </v-sheet>
+            </v-col>
             <v-col v-for="item in stats" :key="item.label" cols="6">
               <v-sheet color="secondary50" class="pa-3 h-100">
                 <div class="text-caption text-medium-emphasis">{{ item.label }}</div>
@@ -265,6 +217,20 @@ function parseDay(value: string) {
               </v-sheet>
             </v-col>
           </v-row>
+        </v-col>
+        <v-col cols="12" sm="6" md="5" class="d-flex justify-center align-end">
+          <apexchart v-if="chartSeries.length" type="donut" height="220" width="220" :options="chartOptions"
+            :series="chartSeries" />
+          <div v-else class="text-body-2 text-medium-emphasis py-6 text-center">The plan period is not set.</div>
+          <template v-if="progress">
+            <!-- <div class="d-flex flex-wrap justify-center ga-4">
+              <p class="text-h6 text-medium-emphasis">
+                45/96 Hours
+              </p>
+            </div>
+            <div v-if="progress.remaining === 0" class="text-caption text-medium-emphasis mt-1">Plan period is complete
+            </div> -->
+          </template>
         </v-col>
       </v-row>
     </v-card-text>

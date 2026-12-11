@@ -1,8 +1,11 @@
 import $keys from '@/constants/keys';
 import { useAuthStore } from '@/stores/auth';
+import { encrypt } from '@/utils/crypto';
+
 const authStore = useAuthStore();
 const user = authStore.getUser();
-import { encrypt } from '@/utils/crypto';
+const profileId = user?.user_id ?? user?.id;
+const profilePath = profileId == null ? '/dashboard/' : `/students/profile/${encrypt(String(profileId))}`;
 
 const leftDrawerConfig: Record<string, any> = {
   [$keys.ACCOUNT_ADMIN]: {
@@ -64,6 +67,11 @@ const leftDrawerConfig: Record<string, any> = {
             title: 'Quotes',
             icon: 'custom-document-text',
             to: '/subscription/quotes'
+          },
+          {
+            title: 'Subscription history',
+            icon: 'custom-document-text',
+            to: '/subscription/history'
           }
         ]
       },
@@ -226,7 +234,7 @@ const leftDrawerConfig: Record<string, any> = {
       {
         title: 'profile',
         icon: 'custom-user-1',
-        to: '/students/profile/' + encrypt(user.user_id.toString())
+        to: profilePath
       },
       {
         title: 'Students',
@@ -274,6 +282,11 @@ const leftDrawerConfig: Record<string, any> = {
             title: 'Quotes',
             icon: 'custom-document-text',
             to: '/subscription/quotes'
+          },
+          {
+            title: 'Subscription history',
+            icon: 'custom-document-text',
+            to: '/subscription/history'
           }
         ]
       },
@@ -370,5 +383,5 @@ const leftDrawerConfig: Record<string, any> = {
     ]
   }
 };
-const leftDrawerItems = leftDrawerConfig[user.account_type];
+const leftDrawerItems = (user && leftDrawerConfig[user.account_type]) || { drawerItems: [] };
 export default leftDrawerItems;

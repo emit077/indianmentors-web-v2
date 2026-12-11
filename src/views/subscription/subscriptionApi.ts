@@ -136,6 +136,9 @@ export interface SubscriptionInstallmentRecord {
 
 export interface StudentSubscriptionRecord {
   id: number;
+  student: number;
+  student_name: string;
+  student_code: string;
   plan_name: string;
   plan_type: string;
   grade_name: string;
@@ -144,6 +147,9 @@ export interface StudentSubscriptionRecord {
   discount_amount: string;
   payable_amount: string;
   invoice_type: string;
+  is_igst: boolean;
+  gst_percent: string;
+  gst_amount: string;
   payment_type: string;
   number_of_installments: number;
   number_of_students: number;
@@ -154,11 +160,30 @@ export interface StudentSubscriptionRecord {
   classes_per_week: number;
   promo_code: string;
   subscription_status: string;
+  issued_by_name: string;
+  created: string;
   installments: SubscriptionInstallmentRecord[];
+}
+
+export interface SubscriptionHistoryPage {
+  subscriptions: StudentSubscriptionRecord[];
+  page: number;
+  page_size: number;
+  total: number;
+  total_pages: number;
 }
 
 function text(value: unknown) {
   return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+}
+
+function wholeNumber(value: unknown) {
+  const amount = typeof value === 'number' ? value : Number(text(value));
+  return Number.isInteger(amount) && amount > 0 ? amount : 0;
+}
+
+function flag(value: unknown) {
+  return value === true || value === 1 || value === 'true' || value === '1';
 }
 
 function installmentFrom(value: unknown): SubscriptionInstallmentRecord | null {
@@ -174,7 +199,7 @@ function installmentFrom(value: unknown): SubscriptionInstallmentRecord | null {
   };
 }
 
-function subscriptionFrom(value: unknown): StudentSubscriptionRecord | null {
+export function subscriptionFrom(value: unknown): StudentSubscriptionRecord | null {
   if (!isRecord(value)) return null;
   const id = Number(value.id);
   if (!Number.isInteger(id) || id <= 0) return null;
@@ -183,6 +208,9 @@ function subscriptionFrom(value: unknown): StudentSubscriptionRecord | null {
     : [];
   return {
     id,
+    student: wholeNumber(value.student),
+    student_name: text(value.student_name),
+    student_code: text(value.student_code),
     plan_name: text(value.plan_name),
     plan_type: text(value.plan_type),
     grade_name: text(value.grade_name),
@@ -191,6 +219,9 @@ function subscriptionFrom(value: unknown): StudentSubscriptionRecord | null {
     discount_amount: text(value.discount_amount),
     payable_amount: text(value.payable_amount),
     invoice_type: text(value.invoice_type),
+    is_igst: flag(value.is_igst),
+    gst_percent: text(value.gst_percent),
+    gst_amount: text(value.gst_amount),
     payment_type: text(value.payment_type),
     number_of_installments: Number(value.number_of_installments) || installments.length,
     number_of_students: Number(value.number_of_students) || 0,
@@ -201,8 +232,57 @@ function subscriptionFrom(value: unknown): StudentSubscriptionRecord | null {
     classes_per_week: Number(value.classes_per_week) || 0,
     promo_code: text(value.promo_code),
     subscription_status: text(value.subscription_status),
+    issued_by_name: text(value.issued_by_name),
+    created: text(value.created),
     installments
   };
+}
+
+function pageNumber(value: unknown, fallback: number) {
+  const amount = Number(value);
+  return Number.isInteger(amount) && amount > 0 ? amount : fallback;
+}
+
+function countNumber(value: unknown, fallback: number) {
+  const amount = Number(value);
+  return Number.isInteger(amount) && amount >= 0 ? amount : fallback;
+}
+
+export async function fetchSubscriptionHistory(params: {
+  search?: string;
+  page?: number;
+  page_size?: number;
+  signal?: AbortSignal;
+}): Promise<SubscriptionHistoryPage> {
+  const pageSize = params.page_size ?? 20;
+  const result = await api.get<unknown>(URLS.STUDENT_SUBSCRIPTION_LIST, {
+    params: {
+      search: params.search?.trim() || undefined,
+      page: params.page ?? 1,
+      page_size: pageSize,
+      include_total: true
+    },
+    signal: params.signal,
+    skipDefaultErrorHandling: true
+  });
+  const rows = isRecord(result) && Array.isArray(result.subscriptions) ? result.subscriptions : [];
+  const subscriptions = rows.map(subscriptionFrom).filter((row): row is StudentSubscriptionRecord => row !== null);
+  return {
+    subscriptions,
+    page: isRecord(result) ? pageNumber(result.page, params.page ?? 1) : params.page ?? 1,
+    page_size: isRecord(result) ? pageNumber(result.page_size, pageSize) : pageSize,
+    total: isRecord(result) ? countNumber(result.total, subscriptions.length) : subscriptions.length,
+    total_pages: isRecord(result) ? Math.max(countNumber(result.total_pages, 1), 1) : 1
+  };
+}
+
+export async function fetchStudentSubscription(subscriptionId: number): Promise<StudentSubscriptionRecord> {
+  const result = await api.get<unknown>(URLS.STUDENT_SUBSCRIPTION_DETAIL(subscriptionId), {
+    skipDefaultErrorHandling: true
+  });
+  const subscription = subscriptionFrom(result);
+  if (!subscription) throw new Error('Could not read the subscription.');
+  return subscription;
 }
 
 export async function fetchStudentSubscriptions(studentId: number | string): Promise<StudentSubscriptionRecord[]> {

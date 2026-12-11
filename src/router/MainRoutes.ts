@@ -3,7 +3,7 @@ const MainRoutes = {
   meta: {
     requiresAuth: true
   },
-  redirect: '/main',
+  redirect: '/dashboard',
   component: () => import('@/layouts/admin/AdminLayout.vue'),
   children: [
     {
@@ -135,6 +135,16 @@ const MainRoutes = {
       name: 'SubscriptionQuotes',
       path: '/subscription/quotes',
       component: () => import('@/views/subscription/SubscriptionQuotes.vue')
+    },
+    {
+      name: 'SubscriptionHistory',
+      path: '/subscription/history',
+      component: () => import('@/views/subscription/SubscriptionHistory.vue')
+    },
+    {
+      name: 'SubscriptionHistoryDetails',
+      path: '/subscription/history/:id',
+      component: () => import('@/views/subscription/SubscriptionHistoryDetails.vue')
     },
     {
       name: 'CounsellingList',

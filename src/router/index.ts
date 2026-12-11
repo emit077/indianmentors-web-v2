@@ -16,18 +16,10 @@ export const router = createRouter({
   ]
 });
 
-router.beforeEach(async (to, from, next) => {
-  // redirect to login page if not logged in and trying to access a restricted page
-  const publicPages = ['/auth/login'];
-  const authRequired = !publicPages.includes(to.path);
+router.beforeEach((to) => {
   const auth = useAuthStore();
-
-  if (to.matched.some((record) => record.meta.requiresAuth)) {
-    if (authRequired && !auth.user) {
-      return next('/auth/login/');
-    } else next();
-  } else {
-    next();
+  if (to.matched.some((record) => record.meta.requiresAuth) && !auth.user) {
+    return '/auth/login/';
   }
 });
 
