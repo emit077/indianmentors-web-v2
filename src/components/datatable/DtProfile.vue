@@ -19,23 +19,22 @@
         <div class="flex-grow-1" style="min-width: 0">
           <div class="d-flex align-center">
             <!-- name with link -->
-            <div v-if="showNavigation" class="text-subtitle-1 font-weight-medium text-truncate " style="max-width: 90%">
-              <RouterLink class="name-link"
-                :to="{ name: props.navigationRoute, params: { id: encrypt(props.navigationParam) } }"
-                style="text-decoration: none; display: inline-block">
-                {{ profileData.full_name || 'N/A' }}
+            <div v-if="showNavigation && navRoute" class="text-subtitle-1 font-weight-medium text-truncate "
+              style="max-width: 90%">
+              <RouterLink class="name-link" :to="navRoute" style="text-decoration: none; display: inline-block">
+                {{ profileData.name || 'N/A' }}
               </RouterLink>
             </div>
             <!-- name without link -->
             <div v-else class="text-subtitle-1 font-weight-medium text-truncate">
-              {{ profileData.full_name || 'N/A' }}
+              {{ profileData.name || 'N/A' }}
             </div>
             <!-- profile verified icon -->
             <v-icon v-if="profileData.is_profile_verified" :icon="mdiCheckDecagram" size="20" class="ml-1"
               color="success" title="Profile Verified" />
           </div>
-          <div v-if="showSubtitle" class="text-body-2 font-weight-medium">
-            {{ $format.mobileFormat(profileData.mobile || '') }}
+          <div v-if="showSubtitle && subtitleLine" class="text-body-2 font-weight-medium">
+            {{ subtitleLine }}
           </div>
         </div>
       </div>
@@ -44,11 +43,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { mdiCheckDecagram } from '@mdi/js';
 import studentProfile from '@/assets/images/profile-placeholder.png';
 import { encrypt } from '@/utils/crypto';
 import $format from '@/utils/format';
+import $keys from '@/constants/keys';
 
 // Props interface
 interface ProfileData {
@@ -78,6 +79,13 @@ const props = withDefaults(defineProps<Props>(), {
   navigationParam: 'id'
 });
 
+const subtitleLine = computed(() => {
+  const custom = props.subtitle?.trim();
+  if (custom) return custom;
+  if (props.subtitle === '') return '';
+  return $format.mobileFormat(props.profileData.mobile || '');
+});
+
 // Emits
 const emit = defineEmits<{
   navigate: [data: ProfileData];
@@ -86,6 +94,24 @@ const emit = defineEmits<{
 
 // Router
 const router = useRouter();
+
+const profileRoutes: Record<string, string> = {
+  [$keys.ACCOUNT_STUDENT]: 'StudentProfile',
+  [$keys.ACCOUNT_TEACHER]: 'MentorProfile'
+};
+
+const navRoute = computed(() => {
+  const name = props.navigationRoute || profileRoutes[String(props.profileData.account_type || '')] || 'CounsellorDetails';
+  if (!router.hasRoute(name)) return null;
+  const record = router.getRoutes().find((item) => item.name === name);
+  if (!record?.path.includes(':id')) return { name };
+  const id = props.navigationParam !== 'id'
+    ? props.navigationParam
+    : props.profileData.user_id ?? props.profileData.id;
+  if (id == null || id === '') return null;
+  return { name, params: { id: encrypt(id) } };
+});
+
 
 const handleNavigate = () => {
   emit('navigate', props.profileData);

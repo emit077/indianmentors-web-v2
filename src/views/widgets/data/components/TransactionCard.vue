@@ -192,7 +192,8 @@ const transactionData2 = shallowRef([
             </v-btn>
           </template>
           <v-list elevation="24" class="pa-3" rounded="md" aria-busy="true" aria-label="menu">
-            <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist" :key="index" :value="index">
+            <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist" :key="index"
+              :value="index">
               <v-list-item-title class="text-h6 text-lightText">{{ item }}</v-list-item-title>
             </v-list-item>
           </v-list>
@@ -211,7 +212,8 @@ const transactionData2 = shallowRef([
           <v-list border rounded="lg" class="py-0" aria-busy="true" aria-label="transaction data">
             <v-list-item class="py-4 px-6" v-for="(item, i) in transactionData" :key="i">
               <template v-slot:prepend>
-                <v-avatar size="40" v-if="item.avatarVariant == 'tonal'" :color="item.avatarColor" variant="tonal" rounded="md">
+                <v-avatar size="40" v-if="item.avatarVariant == 'tonal'" :color="item.avatarColor" variant="tonal"
+                  rounded="md">
                   <span class="text-h5">
                     {{ item.avatarName }}
                   </span>
@@ -228,11 +230,8 @@ const transactionData2 = shallowRef([
                 <div class="text-right">
                   <h6 class="text-subtitle-1 mb-0">{{ item.price }}</h6>
                   <p :class="'text-body-1 mb-0 text-' + item.color">
-                    <SvgSprite
-                      :name="item.icon || ''"
-                      style="width: 14px; height: 14px; vertical-align: -2px"
-                      :style="item.icon == 'custom-bidirectional' ? '' : 'transform:rotate(45deg)'"
-                    />
+                    <SvgSprite :name="item.icon || ''" style="width: 14px; height: 14px; vertical-align: -2px"
+                      :style="item.icon == 'custom-bidirectional' ? '' : 'transform:rotate(45deg)'" />
                     {{ item.percentage }}%
                   </p>
                 </div>
@@ -244,7 +243,8 @@ const transactionData2 = shallowRef([
           <v-list border rounded="lg" class="py-0">
             <v-list-item class="py-4 px-6" v-for="(item, i) in transactionData1" :key="i">
               <template v-slot:prepend>
-                <v-avatar size="40" v-if="item.avatarVariant == 'tonal'" :color="item.avatarColor" variant="tonal" rounded="md">
+                <v-avatar size="40" v-if="item.avatarVariant == 'tonal'" :color="item.avatarColor" variant="tonal"
+                  rounded="md">
                   <span class="text-h5">
                     {{ item.avatarName }}
                   </span>
@@ -261,11 +261,8 @@ const transactionData2 = shallowRef([
                 <div class="text-right">
                   <h6 class="text-subtitle-1 mb-0">{{ item.price }}</h6>
                   <p :class="'text-body-1 mb-0 text-' + item.color">
-                    <SvgSprite
-                      :name="item.icon || ''"
-                      style="width: 14px; height: 14px; vertical-align: -2px"
-                      :style="item.icon == 'custom-bidirectional' ? '' : 'transform:rotate(45deg)'"
-                    />
+                    <SvgSprite :name="item.icon || ''" style="width: 14px; height: 14px; vertical-align: -2px"
+                      :style="item.icon == 'custom-bidirectional' ? '' : 'transform:rotate(45deg)'" />
                     {{ item.percentage }}%
                   </p>
                 </div>
@@ -277,7 +274,8 @@ const transactionData2 = shallowRef([
           <v-list border rounded="lg" class="py-0">
             <v-list-item class="py-4 px-6" v-for="(item, i) in transactionData2" :key="i">
               <template v-slot:prepend>
-                <v-avatar size="40" v-if="item.avatarVariant == 'tonal'" :color="item.avatarColor" variant="tonal" rounded="md">
+                <v-avatar size="40" v-if="item.avatarVariant == 'tonal'" :color="item.avatarColor" variant="tonal"
+                  rounded="md">
                   <span class="text-h5">
                     {{ item.avatarName }}
                   </span>
@@ -294,11 +292,8 @@ const transactionData2 = shallowRef([
                 <div class="text-right">
                   <h6 class="text-subtitle-1 mb-0">{{ item.price }}</h6>
                   <p :class="'text-body-1 mb-0 text-' + item.color">
-                    <SvgSprite
-                      :name="item.icon || ''"
-                      style="width: 14px; height: 14px; vertical-align: -2px"
-                      :style="item.icon == 'custom-bidirectional' ? '' : 'transform:rotate(45deg)'"
-                    />
+                    <SvgSprite :name="item.icon || ''" style="width: 14px; height: 14px; vertical-align: -2px"
+                      :style="item.icon == 'custom-bidirectional' ? '' : 'transform:rotate(45deg)'" />
                     {{ item.percentage }}%
                   </p>
                 </div>

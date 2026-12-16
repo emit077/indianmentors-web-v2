@@ -13,11 +13,10 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
-import { mdiOpenInNew, mdiPencilOutline, mdiPhoneOutline, mdiTrashCanOutline } from '@mdi/js';
-import CommonHelpers from '@/utils/helper-functions';
+import { mdiPencilOutline, mdiTrashCanOutline } from '@mdi/js';
+import SectionCardLayout from '@/components/card_layout/SectionLayout.vue';
 import $format from '@/utils/format';
 import MESSAGES from '@/constants/messages';
-import SvgSprite from '@/components/shared/SvgSprite.vue';
 
 const props = defineProps<{
   section: any;
@@ -102,105 +101,90 @@ const choiceLabel = (field: { choices?: Record<string, string> }, value: unknown
   return choices[raw] || choices[raw.toLowerCase()] || raw;
 };
 
-const isLink = (file: string) => /^https?:\/\//.test(file);
-
 </script>
 
 <template>
-  <v-card class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
-    <v-card-item class="px-4 px-md-5 py-3">
-      <div class="d-flex align-center justify-space-between ga-3">
-        <div class="text-h5 font-weight-medium">{{ section.title }}</div>
-        <!-- Action buttons for edit and add -->
-        <slot name="card-actions">
-        </slot>
-        <!--  -->
-      </div>
-    </v-card-item>
-    <v-divider />
-    <v-card-text class="pa-4 pa-md-5">
-      <!-- for fields layout -->
-      <v-row v-if="section.layout === 'fields'">
-        <v-col v-if="!visibleFields.length" cols="12">
-          <p class="text-body-2 text-medium-emphasis mb-0">Nothing added in this section yet.</p>
-        </v-col>
-        <v-col v-for="field in visibleFields" :key="field.key" cols="12" sm="6" :md="columnSize(field)">
-          <slot :name="field.key" :field="field" :value="textValue(field)">
-            <v-sheet rounded="md" class="px-3 h-100" :class="field.class">
-              <div class="text-body-1 text-medium-emphasis mb-1">
-                {{ field.label }}
-                <span v-if="field.required" class="text-error">*</span>
-              </div>
-              <div v-if="isBlank(field)" class="text-body-2">-</div>
-              <div v-else-if="field.displayFormat === 'chips'" class="d-flex flex-wrap ga-1">
-                <v-chip v-for="item in textValue(field)" :key="item" size="small" color="primary" variant="tonal">
-                  {{ choiceLabel(field, item) }}
-                </v-chip>
-              </div>
-              <v-chip v-else-if="field.displayFormat === 'boolean'" size="small"
-                :color="textValue(field) ? 'success' : 'secondary'" variant="tonal">
-                {{ $format.booleanFormat(textValue(field)) }}
+  <SectionCardLayout :section="section">
+    <template #[`${section.sectionKey}_actions`]>
+      <slot :name="`${section.sectionKey}_actions`" />
+    </template>
+    <!-- for fields layout -->
+    <v-row v-if="section.layout === 'fields'">
+      <v-col v-if="!visibleFields.length" cols="12">
+        <p class="text-body-2 text-medium-emphasis mb-0">Nothing added in this section yet.</p>
+      </v-col>
+      <v-col v-for="field in visibleFields" :key="field.key" cols="12" sm="6" :md="columnSize(field)">
+        <slot :name="field.key" :field="field" :value="textValue(field)">
+          <v-sheet rounded="md" class="px-3 h-100" :class="field.class">
+            <div class="text-body-1 text-medium-emphasis mb-1">
+              {{ field.label }}
+              <span v-if="field.required" class="text-error">*</span>
+            </div>
+            <div v-if="isBlank(field)" class="text-body-2">-</div>
+            <div v-else-if="field.displayFormat === 'chips'" class="d-flex flex-wrap ga-1">
+              <v-chip v-for="item in textValue(field)" :key="item" size="small" color="primary" variant="tonal">
+                {{ choiceLabel(field, item) }}
               </v-chip>
-              <div v-else class="text-body-1 font-weight-medium text-break">
-                {{ shown(field, textValue(field)) }}
-              </div>
-            </v-sheet>
-          </slot>
-        </v-col>
-      </v-row>
-      <!-- for split-view layout -->
-      <v-row v-else-if="section.layout === 'split'">
-        <v-col v-if="!sectionRecords.length" cols="12">
-          <p class="text-body-2 text-medium-emphasis mb-0">{{ MESSAGES.NO_RECORDS }}</p>
-        </v-col>
-        <v-col v-for="(value, index) in sectionRecords" :key="`split-${index}`" cols="12" md="6">
-          <v-card variant="outlined" rounded="md" class="pa-4 h-100">
-            <div class="d-flex justify-end ga-1 mb-2">
-              <v-btn size="small" variant="text" color="primary" class="text-none" aria-label="Edit record"
-                @click="emit('edit', index)">
-                <v-icon :icon="mdiPencilOutline" start />
-                Edit
-              </v-btn>
-              <v-btn size="small" variant="text" color="error" class="text-none" aria-label="Remove record"
-                @click="emit('remove', index)">
-                <v-icon :icon="mdiTrashCanOutline" start />
-                Remove
-              </v-btn>
             </div>
-            <div v-for="field in customFields" :key="field.key" class="mb-3">
-              <slot :name="field.key" :field="field" :value="value">
-                <v-chip color="primary" variant="flat" rounded="sm" size="small" class="font-weight-bold">
-                  {{ shown(field, recordValue(value, field)) }}
-                </v-chip>
+            <v-chip v-else-if="field.displayFormat === 'boolean'" size="small"
+              :color="textValue(field) ? 'success' : 'secondary'" variant="tonal">
+              {{ $format.booleanFormat(textValue(field)) }}
+            </v-chip>
+            <div v-else class="text-body-1 font-weight-medium text-break">
+              {{ shown(field, textValue(field)) }}
+            </div>
+          </v-sheet>
+        </slot>
+      </v-col>
+    </v-row>
+    <!-- for split-view layout -->
+    <v-row v-else-if="section.layout === 'split'">
+      <v-col v-if="!sectionRecords.length" cols="12">
+        <p class="text-body-2 text-medium-emphasis mb-0">{{ MESSAGES.NO_RECORDS }}</p>
+      </v-col>
+      <v-col v-for="(value, index) in sectionRecords" :key="`split-${index}`" cols="12" md="6">
+        <v-card variant="outlined" rounded="md" class="pa-4 h-100">
+          <div class="d-flex justify-end ga-1 mb-2">
+            <v-btn size="small" variant="text" color="primary" class="text-none" aria-label="Edit record"
+              @click="emit('edit', index)">
+              <v-icon :icon="mdiPencilOutline" start />
+              Edit
+            </v-btn>
+            <v-btn size="small" variant="text" color="error" class="text-none" aria-label="Remove record"
+              @click="emit('remove', index)">
+              <v-icon :icon="mdiTrashCanOutline" start />
+              Remove
+            </v-btn>
+          </div>
+          <div v-for="field in customFields" :key="field.key" class="mb-3">
+            <slot :name="field.key" :field="field" :value="value">
+              <v-chip color="primary" variant="flat" rounded="sm" size="small" class="font-weight-bold">
+                {{ shown(field, recordValue(value, field)) }}
+              </v-chip>
+            </slot>
+          </div>
+          <v-row dense>
+            <v-col v-for="field in gridFields" :key="field.key" cols="12" :sm="columnSize(field) >= 12 ? 12 : 6"
+              :md="columnSize(field)">
+              <slot :name="field.key" :field="field" :value="recordValue(value, field)">
+                <v-sheet rounded="md" class="px-3 py-2 h-100" :class="field.class">
+                  <div class="text-caption text-medium-emphasis mb-1">
+                    {{ field.label }}
+                  </div>
+                  <div v-if="isBlank(field, recordValue(value, field))" class="text-body-2">-</div>
+                  <v-chip v-else-if="field.displayFormat === 'boolean'" size="small"
+                    :color="recordValue(value, field) === true ? 'success' : 'secondary'" variant="tonal">
+                    {{ $format.booleanFormat(recordValue(value, field) === true) }}
+                  </v-chip>
+                  <div v-else class="text-body-1 font-weight-medium text-break">{{ shown(field, recordValue(value,
+                    field)) }}
+                  </div>
+                </v-sheet>
               </slot>
-            </div>
-            <v-row dense>
-              <v-col v-for="field in gridFields" :key="field.key" cols="12" :sm="columnSize(field) >= 12 ? 12 : 6"
-                :md="columnSize(field)">
-                <slot :name="field.key" :field="field" :value="recordValue(value, field)">
-                  <v-sheet rounded="md" class="px-3 py-2 h-100" :class="field.class">
-                    <div class="text-caption text-medium-emphasis mb-1">
-                      {{ field.label }}
-                    </div>
-                    <div v-if="isBlank(field, recordValue(value, field))" class="text-body-2">-</div>
-                    <v-chip v-else-if="field.displayFormat === 'boolean'" size="small"
-                      :color="recordValue(value, field) === true ? 'success' : 'secondary'" variant="tonal">
-                      {{ $format.booleanFormat(recordValue(value, field) === true) }}
-                    </v-chip>
-                    <div v-else class="text-body-1 font-weight-medium text-break">{{ shown(field, recordValue(value,
-                      field)) }}
-                    </div>
-                  </v-sheet>
-                </slot>
-              </v-col>
-            </v-row>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-card-text>
-  </v-card>
-
-
-
-
+            </v-col>
+          </v-row>
+        </v-card>
+      </v-col>
+    </v-row>
+  </SectionCardLayout>
 </template>

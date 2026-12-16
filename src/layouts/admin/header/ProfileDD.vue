@@ -64,7 +64,8 @@ const profiledata2 = ref([
         <p class="text-caption text-lightText mb-0">UI/UX Designer</p>
       </div>
       <div class="ml-auto">
-        <v-btn variant="text" aria-label="logout" color="error" rounded="sm" icon size="large" @click="authStore.logout()">
+        <v-btn variant="text" aria-label="logout" color="error" rounded="sm" icon size="large"
+          @click="authStore.logout()">
           <SvgSprite name="custom-logout-1" />
         </v-btn>
       </div>
@@ -88,14 +89,8 @@ const profiledata2 = ref([
       <v-window v-model="tab">
         <v-window-item value="111">
           <v-list class="px-2" aria-label="profile list" aria-busy="true">
-            <v-list-item
-              v-for="(item, index) in profiledata1"
-              :key="index"
-              color="primary"
-              base-color="secondary"
-              rounded="md"
-              :value="item.title"
-            >
+            <v-list-item v-for="(item, index) in profiledata1" :key="index" color="primary" base-color="secondary"
+              rounded="md" :value="item.title">
               <template v-slot:prepend>
                 <div class="mr-4">
                   <SvgSprite :name="item.icon || ''" style="width: 18px; height: 18px" />
@@ -117,14 +112,8 @@ const profiledata2 = ref([
         </v-window-item>
         <v-window-item value="222">
           <v-list class="px-2" aria-label="profile list" aria-busy="true">
-            <v-list-item
-              v-for="(item, index) in profiledata2"
-              :key="index"
-              color="primary"
-              base-color="secondary"
-              rounded="md"
-              :value="item.title"
-            >
+            <v-list-item v-for="(item, index) in profiledata2" :key="index" color="primary" base-color="secondary"
+              rounded="md" :value="item.title">
               <template v-slot:prepend>
                 <div class="mr-4">
                   <SvgSprite :name="item.icon || ''" style="width: 18px; height: 18px" />

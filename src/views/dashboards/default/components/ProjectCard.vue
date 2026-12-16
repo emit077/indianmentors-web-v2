@@ -30,7 +30,8 @@ const projectitems = shallowRef([
         <p class="text-body-1 mb-0">Release v1.2.0</p>
         <p class="text-body-1 mb-0">72%</p>
       </div>
-      <v-progress-linear aria-label="progressbar" rounded color="primary" model-value="72" height="6"></v-progress-linear>
+      <v-progress-linear aria-label="progressbar" rounded color="primary" model-value="72"
+        height="6"></v-progress-linear>
       <v-list class="py-5" aria-busy="true" aria-label="project list">
         <v-list-item v-for="(item, index) in projectitems" :key="index" :value="index" rounded="md">
           <template v-slot:prepend>

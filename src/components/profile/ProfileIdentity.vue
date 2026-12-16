@@ -11,7 +11,7 @@ import { ref } from 'vue';
 import profilePlaceholder from '@/assets/images/profile-placeholder.png';
 import { mdiCameraOutline, mdiCircle } from '@mdi/js';
 import ProfilePhotoCrop from './ProfilePhotoCrop.vue';
-import type { ProfileAction, ProfileQuickInfo } from './types';
+import type { ProfileAction, ProfileQuickInfo } from './types.js';
 
 withDefaults(
   defineProps<{

@@ -120,7 +120,10 @@ function detailOptions(value: unknown, titleKey: string) {
   if (!Array.isArray(value)) return [];
   return value.flatMap((row) => {
     const record = asRecord(row);
-    const next = option(record?.id, record?.[titleKey] || record?.name);
+    const next = option(
+      record?.id,
+      record?.[titleKey] || record?.name || record?.full_name || record?.student_name || record?.subject_name
+    );
     return next ? [next] : [];
   });
 }
@@ -139,15 +142,47 @@ export function schedulingErrorMessage(error: unknown) {
   return text(data.message) || 'Request failed.';
 }
 
+function idText(value: unknown) {
+  const direct = text(value);
+  if (direct) return direct;
+  return text(asRecord(value)?.id);
+}
+
+function idList(value: unknown) {
+  const rows = Array.isArray(value) ? value : [value];
+  return rows.flatMap((item) => {
+    const id = idText(item);
+    return id ? [id] : [];
+  });
+}
+
+function uniqueOptions(options: Array<ScheduleOption | null>) {
+  const seen = new Set<string>();
+  const next: ScheduleOption[] = [];
+  for (const option of options) {
+    if (!option || seen.has(option.value)) continue;
+    seen.add(option.value);
+    next.push(option);
+  }
+  return next;
+}
+
 export function formStateFrom(record: Record<string, unknown>): ScheduleFormState {
   const values: ScheduleValues = {};
   for (const [key, value] of Object.entries(record)) {
     if (value == null || key === 'location' || key === 'student_details' || key === 'subject_details') continue;
     if (Array.isArray(value)) {
-      values[key] = value.map((item) => text(item)).filter(Boolean);
+      const ids = idList(value);
+      if (ids.length) values[key] = ids;
       continue;
     }
-    if (typeof value === 'object') continue;
+    if (typeof value === 'object') {
+      if (!key.endsWith('_details')) {
+        const id = idText(value);
+        if (id) values[key] = id;
+      }
+      continue;
+    }
     const raw = text(value);
     values[key] = /^\d{2}:\d{2}:\d{2}$/.test(raw) ? raw.slice(0, 5) : raw;
   }
@@ -174,17 +209,26 @@ export function formStateFrom(record: Record<string, unknown>): ScheduleFormStat
     if (name) labels[field] = name;
   }
 
+  const tutorRecord = asRecord(record.tutor);
   const seeds: ScheduleFormState['seeds'] = {
-    students: detailOptions(record.student_details, 'name'),
-    subjects: detailOptions(record.subject_details, 'subject_name')
+    students: uniqueOptions([
+      ...detailOptions(record.student_details, 'name'),
+      ...detailOptions(record.students, 'name')
+    ]),
+    subjects: uniqueOptions([
+      ...detailOptions(record.subject_details, 'subject_name'),
+      ...detailOptions(record.subjects, 'subject_name'),
+      ...detailOptions(record.subjects, 'name')
+    ])
   };
   const student = option(record.student, record.student_name);
+  const tutor = option(tutorRecord?.id ?? record.tutor, record.tutor_name || tutorRecord?.name || record.teacher_name);
   const teacher = option(record.teacher, record.teacher_name || record.tutor_name);
   const subject = option(record.subject, record.subject_name);
   const batch = option(record.batch, record.batch_code);
-  if (student) seeds.students = [...(seeds.students || []), student];
-  if (teacher) seeds.tutors = [teacher];
-  if (subject) seeds.subjects = [...(seeds.subjects || []), subject];
+  if (student) seeds.students = uniqueOptions([...(seeds.students || []), student]);
+  seeds.tutors = uniqueOptions([tutor, teacher]);
+  if (subject) seeds.subjects = uniqueOptions([...(seeds.subjects || []), subject]);
   if (batch) seeds.batches = [batch];
   const staff = [
     option(record.counsellor, record.counsellor_name),

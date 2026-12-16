@@ -157,7 +157,8 @@ onMounted(() => {
             <template #historyTitle="{ item }">
               <div>
                 <div class="text-subtitle-1 font-weight-medium">{{ item.plan_name }}</div>
-                <div class="text-caption text-medium-emphasis">{{ item.student_code }} · {{ item.plan_type || 'Plan' }}</div>
+                <div class="text-caption text-medium-emphasis">{{ item.student_code }} · {{ item.plan_type || 'Plan' }}
+                </div>
               </div>
             </template>
             <template #actionBtn="{ item }">

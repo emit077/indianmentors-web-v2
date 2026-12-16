@@ -31,8 +31,8 @@ import {
   type StudentProfileBody
 } from './config/profile_fields';
 import type { ChoiceMap } from '@/constants/choice.js';
-import type { MasterOptionKey } from '@/components/profile/profileFields';
-import { valuesFromRecord } from '@/components/profile/profileFields';
+import type { MasterOptionKey } from '@/components/profile/profileFields.js';
+import { valuesFromRecord } from '@/components/profile/profileFields.js';
 import { useAuthStore } from '@/stores/auth';
 import $keys from '@/constants/keys.js';
 import { mdiAccountOutline, mdiArrowLeft, mdiCalendarBlankOutline, mdiCogOutline, mdiCreditCardOutline, mdiPencilOutline, mdiPlus } from '@mdi/js';
@@ -382,9 +382,9 @@ onMounted(() => {
         the profile.
       </v-alert>
       <template v-for="section in sections" :key="section.sectionKey">
-        <ProfileSectionBody :section="section" :values="sectionValues" @edit="openEditor(section, $event)"
+        <ProfileSectionBody :section="section" :values="sectionValues" @edit="openEditor(section, $event ?? null)"
           @remove="confirmDelete(section, $event)">
-          <template #card-actions>
+          <template #[`${section.sectionKey}_actions`]>
             <v-btn v-if="section.layout === 'fields'" variant="flat" color="primary" size="small"
               class="text-none font-weight-medium" :disabled="saving" @click="openEditor(section)">
               <v-icon :icon="mdiPencilOutline" start />

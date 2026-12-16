@@ -28,7 +28,9 @@ import SvgSprite from '@/components/shared/SvgSprite.vue';
               </v-avatar>
             </template>
             <div class="d-inline-flex justify-space-between w-100">
-              <h6 class="text-h6 text-lightText mb-0">It's <span style="font-weight: 600">Cristina danny's</span> birthday today.</h6>
+              <h6 class="text-h6 text-lightText mb-0">It's <span style="font-weight: 600">Cristina danny's</span>
+                birthday
+                today.</h6>
               <span class="text-caption text-lightText ml-3" style="min-width: 48px">3:00 AM</span>
             </div>
 
@@ -41,7 +43,9 @@ import SvgSprite from '@/components/shared/SvgSprite.vue';
               </v-avatar>
             </template>
             <div class="d-inline-flex justify-space-between w-100">
-              <h6 class="text-h6 text-lightText mb-0"><span style="font-weight: 600">Aida Burg</span> commented your post.</h6>
+              <h6 class="text-h6 text-lightText mb-0"><span style="font-weight: 600">Aida Burg</span> commented your
+                post.
+              </h6>
               <span class="text-caption text-lightText ml-3" style="min-width: 48px">6:00 PM</span>
             </div>
 
@@ -54,7 +58,8 @@ import SvgSprite from '@/components/shared/SvgSprite.vue';
               </v-avatar>
             </template>
             <div class="d-inline-flex justify-space-between w-100">
-              <h6 class="text-h6 text-lightText mb-0">Your Profile is Complete <span style="font-weight: 600">60%</span></h6>
+              <h6 class="text-h6 text-lightText mb-0">Your Profile is Complete <span style="font-weight: 600">60%</span>
+              </h6>
               <span class="text-caption text-lightText ml-3" style="min-width: 48px">2:45 PM</span>
             </div>
 
@@ -66,7 +71,8 @@ import SvgSprite from '@/components/shared/SvgSprite.vue';
             </template>
             <div class="d-inline-flex justify-space-between w-100">
               <h6 class="text-h6 text-lightText mb-0">
-                <span style="font-weight: 600">Cristina Danny</span> invited to join <span style="font-weight: 600">Metting.</span>
+                <span style="font-weight: 600">Cristina Danny</span> invited to join <span
+                  style="font-weight: 600">Metting.</span>
               </h6>
               <span class="text-caption text-lightText ml-3" style="min-width: 48px">9:10 PM</span>
             </div>
@@ -84,7 +90,7 @@ import SvgSprite from '@/components/shared/SvgSprite.vue';
 
 <style lang="scss">
 .v-tooltip {
-  > .v-overlay__content.custom-tooltip {
+  >.v-overlay__content.custom-tooltip {
     padding: 2px 6px;
   }
 }

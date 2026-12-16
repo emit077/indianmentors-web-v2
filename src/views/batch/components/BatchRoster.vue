@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router';
+import DtProfile from '@/components/datatable/DtProfile.vue';
 
 export interface RosterPerson {
   key: string;
   name: string;
   code: string;
   to: RouteLocationRaw | null;
+  routeName?: string;
+  profileId?: string;
 }
 
 export interface RosterGroup {
@@ -30,13 +33,14 @@ defineProps<{
         <div class="pa-4 h-100">
           <div class="text-caption text-medium-emphasis mb-2">{{ group.role }}</div>
           <div v-for="person in group.people" :key="person.key" class="mb-3">
-            <component :is="person.to ? 'router-link' : 'div'" class="text-decoration-none d-block"
-              v-bind="person.to ? { to: person.to } : {}">
-              <div class="text-subtitle-1 text-break" :class="person.to ? 'text-primary' : 'text-darkText'">
-                {{ person.name }}
-              </div>
-              <div v-if="person.code" class="text-caption text-lightText text-break">{{ person.code }}</div>
-            </component>
+            <template v-if="person.routeName && person.profileId">
+              <DtProfile :profile-data="{ full_name: person.name }" :subtitle="person.code"
+                :show-subtitle="Boolean(person.code)" :show-navigation="Boolean(person.routeName && person.profileId)"
+                :navigation-route="person.routeName" :navigation-param="person.profileId" :avatar-size="40" />
+            </template>
+            <template v-else>
+              <div class="text-body-2">{{ person.name }}</div>
+            </template>
           </div>
         </div>
       </v-col>

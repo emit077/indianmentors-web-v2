@@ -13,13 +13,15 @@ const colorShadow = ref(['primary', 'secondary', 'info', 'success', 'warning', '
 </script>
 
 <template>
-  <ComponentTitle :title="page.title" :subContent="subContent.content" :path="path.filepath" :link="link.filelink"></ComponentTitle>
+  <ComponentTitle :title="page.title" :subContent="subContent.content" :path="path.filepath" :link="link.filelink">
+  </ComponentTitle>
   <v-row>
     <v-col cols="12" md="12">
       <UiParentCard title="Basic Shadow">
         <v-row justify="center">
           <v-col v-for="n in 25" :key="n" cols="auto">
-            <v-card height="100" width="100" class="mb-5" :class="['d-flex justify-center align-center flex-column', `elevation-${n}`]">
+            <v-card height="100" width="100" class="mb-5"
+              :class="['d-flex justify-center align-center flex-column', `elevation-${n}`]">
               <h6 class="text-h6">elevation</h6>
               <div>{{ n - 1 }}</div>
             </v-card>

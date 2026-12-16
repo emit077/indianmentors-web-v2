@@ -59,19 +59,16 @@ const MainRoutes = {
         {
           name: 'StudentLead',
           path: 'students',
-          meta: { embedded: true },
           component: () => import('@/views/student/StudentList.vue')
         },
         {
           name: 'TutorLead',
           path: 'tutors',
-          meta: { embedded: true },
           component: () => import('@/views/mentor/MentorList.vue')
         },
         {
           name: 'UnidentifiedLead',
           path: 'unidentified',
-          meta: { embedded: true },
           component: () => import('@/views/lead/UnidentifiedLead.vue')
         }
       ]

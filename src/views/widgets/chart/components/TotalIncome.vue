@@ -117,7 +117,8 @@ const pieChart = {
             </v-btn>
           </template>
           <v-list elevation="24" class="pa-3" rounded="md" aria-label="menu" aria-busy="true">
-            <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist" :key="index" :value="index">
+            <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist" :key="index"
+              :value="index">
               <v-list-item-title class="text-h6 text-lightText">{{ item }}</v-list-item-title>
             </v-list-item>
           </v-list>

@@ -11,38 +11,107 @@ const pageHeaderConfig = {
   ]
 };
 
+const statusSamples = [
+  'Active',
+  'Approved',
+  'Batch Created',
+  'Cancelled',
+  'Completed',
+  'Contact Attempted',
+  'Contact Pending',
+  'Counseling Scheduled',
+  'Counseling cancelled',
+  'Counseling re-Scheduled',
+  'Decision Pending',
+  'Demo Cancelled',
+  'Demo Failed',
+  'Demo Pending [looking for coordinator]',
+  'Demo Requested',
+  'Demo Scheduled',
+  'Demo Success : Subscription Pending',
+  'Demo re-Scheduled',
+  'Discontinued',
+  'Disputed',
+  'Experienced',
+  'Expired',
+  'Follow-up Required',
+  'Fresher',
+  'Hired',
+  'In Progress',
+  'In-compete',
+  'Lead Lost',
+  'No-Show',
+  'On Hold',
+  'Paid',
+  'Pending',
+  'Pending Approval',
+  'Profile Verified',
+  'Pursuing',
+  'Quote Accepted',
+  'Quote Rejected',
+  'Quote Revised',
+  'Quote Shared',
+  'Recruiter Assigned',
+  'Rejected',
+  'Rescheduled',
+  'Salary Negotiation Pending',
+  'Scheduled',
+  'Shortlisted',
+  'Submitted',
+  'Suspended',
+  'Unassigned',
+  'Under Review',
+  'Verification Pending',
+  'Virtual Interaction Cancelled',
+  'Virtual Interaction Failed',
+  'Virtual Interaction Pending',
+  'Virtual Interaction Scheduled',
+  'Virtual Interaction re-Scheduled',
+  'Waiting for batch creation',
+  'Withdrawn'
+];
+
 const sampleDate = '2026-11-28';
 const sampleStamp = '2026-11-28T05:47:00';
 const sampleTime = '09:30:00';
 const samples = [
-  { group: 'Empty and text', rows: [
-    { name: 'empty', call: '$format.empty', result: $format.empty },
-    { name: 'text', call: "$format.text('  Hello  ')", result: $format.text('  Hello  ') },
-    { name: 'dash', call: '$format.dash(null)', result: $format.dash(null) }
-  ]},
-  { group: 'Date and time', rows: [
-    { name: 'date', call: `$format.date('${sampleDate}')`, result: $format.date(sampleDate) },
-    { name: 'datetime', call: `$format.datetime('${sampleStamp}')`, result: $format.datetime(sampleStamp) },
-    { name: 'clock', call: `$format.clock('${sampleTime}')`, result: $format.clock(sampleTime) },
-    { name: 'time', call: `$format.time('${sampleTime}')`, result: $format.time(sampleTime) },
-    { name: 'monthYear', call: `$format.monthYear('${sampleDate}')`, result: $format.monthYear(sampleDate) },
-    { name: 'weekdayDate', call: `$format.weekdayDate('${sampleDate}')`, result: $format.weekdayDate(sampleDate) },
-    { name: 'longDate', call: `$format.longDate('${sampleDate}')`, result: $format.longDate(sampleDate) },
-    { name: 'relative', call: `$format.relative('${sampleStamp}')`, result: $format.relative(sampleStamp) }
-  ]},
-  { group: 'Money and numbers', rows: [
-    { name: 'money', call: '$format.money(450)', result: $format.money(450) },
-    { name: 'money with paise', call: "$format.money(450.5, 'INR', 2)", result: $format.money(450.5, 'INR', 2) },
-    { name: 'formatCoins', call: '$format.formatCoins(12500)', result: $format.formatCoins(12500) },
-    { name: 'formatSignedCoins', call: "$format.formatSignedCoins('credit', 200)", result: $format.formatSignedCoins('credit', 200) },
-    { name: 'hours', call: '$format.hours(2.27)', result: $format.hours(2.27) },
-    { name: 'duration', call: "$format.duration('09:00', '10:30')", result: $format.duration('09:00', '10:30') }
-  ]},
-  { group: 'Other', rows: [
-    { name: 'booleanFormat', call: '$format.booleanFormat(true)', result: $format.booleanFormat(true) },
-    { name: 'mobileFormat', call: "$format.mobileFormat('9876543210')", result: $format.mobileFormat('9876543210') },
-    { name: 'entryTypeLabel', call: "$format.entryTypeLabel('debit')", result: $format.entryTypeLabel('debit') }
-  ]}
+  {
+    group: 'Empty and text', rows: [
+      { name: 'empty', call: '$format.empty', result: $format.empty },
+      { name: 'text', call: "$format.text('  Hello  ')", result: $format.text('  Hello  ') },
+      { name: 'dash', call: '$format.dash(null)', result: $format.dash(null) }
+    ]
+  },
+  {
+    group: 'Date and time', rows: [
+      { name: 'date', call: `$format.date('${sampleDate}')`, result: $format.date(sampleDate) },
+      { name: 'datetime', call: `$format.datetime('${sampleStamp}')`, result: $format.datetime(sampleStamp) },
+      { name: 'clock', call: `$format.clock('${sampleTime}')`, result: $format.clock(sampleTime) },
+      { name: 'time', call: `$format.time('${sampleTime}')`, result: $format.time(sampleTime) },
+      { name: 'monthYear', call: `$format.monthYear('${sampleDate}')`, result: $format.monthYear(sampleDate) },
+      { name: 'weekdayDate', call: `$format.weekdayDate('${sampleDate}')`, result: $format.weekdayDate(sampleDate) },
+      { name: 'longDate', call: `$format.longDate('${sampleDate}')`, result: $format.longDate(sampleDate) },
+      { name: 'relative', call: `$format.relative('${sampleStamp}')`, result: $format.relative(sampleStamp) }
+    ]
+  },
+  {
+    group: 'Money and numbers', rows: [
+      { name: 'money', call: '$format.money(450)', result: $format.money(450) },
+      { name: 'money with paise', call: "$format.money(450.5, 'INR', 2)", result: $format.money(450.5, 'INR', 2) },
+      { name: 'formatCoins', call: '$format.formatCoins(12500)', result: $format.formatCoins(12500) },
+      { name: 'formatSignedCoins', call: "$format.formatSignedCoins('credit', 200)", result: $format.formatSignedCoins('credit', 200) },
+      { name: 'hours', call: '$format.hours(2.27)', result: $format.hours(2.27) },
+      { name: 'duration', call: "$format.duration('09:00', '10:30')", result: $format.duration('09:00', '10:30') }
+    ]
+  },
+  {
+    group: 'Other', rows: [
+      { name: 'booleanFormat', call: '$format.booleanFormat(true)', result: $format.booleanFormat(true) },
+      { name: 'mobileFormat', call: "$format.mobileFormat('9876543210')", result: $format.mobileFormat('9876543210') },
+      { name: 'entryTypeLabel', call: "$format.entryTypeLabel('debit')", result: $format.entryTypeLabel('debit') },
+      { name: 'statusColor', call: "$format.statusColor('Approved')", result: $format.statusColor('Approved') }
+    ]
+  }
 ];
 </script>
 
@@ -74,4 +143,16 @@ const samples = [
       </v-card>
     </v-col>
   </v-row>
+  <v-card variant="outlined" class="bg-surface mt-4" rounded="md">
+    <v-card-item>
+      <v-card-title class="text-h6 pa-0">Status colors</v-card-title>
+    </v-card-item>
+    <v-divider />
+    <v-card-text class="d-flex flex-wrap ga-2">
+      <v-chip v-for="status in statusSamples" :key="status" size="small" variant="tonal"
+        :color="$format.statusColor(status)">
+        {{ status }}
+      </v-chip>
+    </v-card-text>
+  </v-card>
 </template>

@@ -117,6 +117,79 @@ function duration(start: unknown, end: unknown) {
   return `${hourCount} h ${rest} min`;
 }
 
+// Theme color for a status chip. Keys are lowercase so "Approved" and "approved" match.
+// Green is a good outcome, blue is scheduled or shared, amber still needs action,
+// red is stopped or failed, and gray is unset. An unknown status stays gray.
+const statusColors: Record<string, string> = {
+  active: 'green-darken-3',
+  approved: 'green-darken-3',
+  completed: 'green-darken-3',
+  confirmed: 'green-darken-3',
+  'demo success : subscription pending': 'green-darken-3',
+  hired: 'green-darken-3',
+  paid: 'green-darken-3',
+  'profile verified': 'green-darken-3',
+  'quote accepted': 'green-darken-3',
+  'batch created': 'info',
+  'counseling scheduled': 'info',
+  'demo scheduled': 'info',
+  pursuing: 'info',
+  'quote revised': 'info',
+  'quote shared': 'info',
+  'recruiter assigned': 'info',
+  scheduled: 'info',
+  shortlisted: 'info',
+  submitted: 'info',
+  'virtual interaction scheduled': 'info',
+  experienced: 'primary',
+  'in progress': 'primary',
+  'contact attempted': 'warning',
+  'contact pending': 'warning',
+  'counseling re-scheduled': 'warning',
+  'decision pending': 'warning',
+  'demo pending [looking for coordinator]': 'warning',
+  'demo requested': 'warning',
+  'demo re-scheduled': 'warning',
+  'follow-up required': 'warning',
+  'in-compete': 'warning',
+  'on hold': 'warning',
+  pending: 'warning',
+  'pending approval': 'warning',
+  'pending confirmation': 'warning',
+  rescheduled: 'warning',
+  'reschedule requested': 'warning',
+  'salary negotiation pending': 'warning',
+  'under review': 'warning',
+  'verification pending': 'warning',
+  'virtual interaction pending': 'warning',
+  'virtual interaction re-scheduled': 'warning',
+  'waiting for batch creation': 'warning',
+  cancelled: 'error',
+  'counseling cancelled': 'error',
+  declined: 'error',
+  'demo cancelled': 'error',
+  'demo failed': 'error',
+  discontinued: 'error',
+  disputed: 'error',
+  expired: 'error',
+  'lead lost': 'error',
+  'no-show': 'error',
+  'quote rejected': 'error',
+  rejected: 'error',
+  suspended: 'error',
+  'virtual interaction cancelled': 'error',
+  'virtual interaction failed': 'error',
+  withdrawn: 'error',
+  fresher: 'secondary',
+  unassigned: 'secondary'
+};
+
+// Fold spacing and case, then look up the chip color. Unknown values use gray.
+function statusColor(value: unknown) {
+  const key = asText(value).toLowerCase().replace(/\s+/g, ' ');
+  return statusColors[key] || 'secondary';
+}
+
 function formatDistanceToNow(value: Date | string) {
   const then = parseDate(value);
   if (!then) return EMPTY;
@@ -141,6 +214,7 @@ export const $format = {
   text: asText,
   dash: (value: unknown) => asText(value) || EMPTY,
   booleanFormat: (value: boolean) => (value ? 'Yes' : 'No'),
+  statusColor,
   mobileFormat: (value: string) => `+91 ${value}`,
   date,
   datetime,

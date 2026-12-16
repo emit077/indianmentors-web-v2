@@ -57,14 +57,8 @@ function confirmPurchase() {
       </v-card>
     </div>
 
-    <ConfirmationDialog
-      v-model="confirmOpen"
-      type="confirm"
-      title="Top up coins"
-      :message="confirmMessage"
-      confirm-text="Confirm top up"
-      @confirm="confirmPurchase"
-    />
+    <ConfirmationDialog v-model="confirmOpen" type="confirm" title="Top up coins" :message="confirmMessage"
+      confirm-text="Confirm top up" @confirm="confirmPurchase" />
   </div>
 </template>
 

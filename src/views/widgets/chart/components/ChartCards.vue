@@ -212,19 +212,15 @@ const barChart4 = {
               <template v-slot:append>
                 <v-menu width="150" location="start">
                   <template v-slot:activator="{ props }">
-                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small" v-bind="props">
-                      <SvgSprite name="custom-more-outline" style="width: 20px; height: 20px; transform: rotate(90deg)" />
+                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small"
+                      v-bind="props">
+                      <SvgSprite name="custom-more-outline"
+                        style="width: 20px; height: 20px; transform: rotate(90deg)" />
                     </v-btn>
                   </template>
                   <v-list elevation="24" aria-label="menu" aria-busy="true" class="pa-3" rounded="md">
-                    <v-list-item
-                      density="compact"
-                      rounded="md"
-                      color="secondary"
-                      v-for="(item, index) in menulist"
-                      :key="index"
-                      :value="index"
-                    >
+                    <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist"
+                      :key="index" :value="index">
                       <v-list-item-title class="text-h6 text-lightText">{{ item }}</v-list-item-title>
                     </v-list-item>
                   </v-list>
@@ -265,19 +261,15 @@ const barChart4 = {
               <template v-slot:append>
                 <v-menu width="150" location="start">
                   <template v-slot:activator="{ props }">
-                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small" v-bind="props">
-                      <SvgSprite name="custom-more-outline" style="width: 20px; height: 20px; transform: rotate(90deg)" />
+                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small"
+                      v-bind="props">
+                      <SvgSprite name="custom-more-outline"
+                        style="width: 20px; height: 20px; transform: rotate(90deg)" />
                     </v-btn>
                   </template>
                   <v-list elevation="24" aria-label="menu" aria-busy="true" class="pa-3" rounded="md">
-                    <v-list-item
-                      density="compact"
-                      rounded="md"
-                      color="secondary"
-                      v-for="(item, index) in menulist"
-                      :key="index"
-                      :value="index"
-                    >
+                    <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist"
+                      :key="index" :value="index">
                       <v-list-item-title class="text-h6 text-lightText">{{ item }}</v-list-item-title>
                     </v-list-item>
                   </v-list>
@@ -318,19 +310,15 @@ const barChart4 = {
               <template v-slot:append>
                 <v-menu width="150" location="start">
                   <template v-slot:activator="{ props }">
-                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small" v-bind="props">
-                      <SvgSprite name="custom-more-outline" style="width: 20px; height: 20px; transform: rotate(90deg)" />
+                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small"
+                      v-bind="props">
+                      <SvgSprite name="custom-more-outline"
+                        style="width: 20px; height: 20px; transform: rotate(90deg)" />
                     </v-btn>
                   </template>
                   <v-list elevation="24" aria-label="menu" aria-busy="true" class="pa-3" rounded="md">
-                    <v-list-item
-                      density="compact"
-                      rounded="md"
-                      color="secondary"
-                      v-for="(item, index) in menulist"
-                      :key="index"
-                      :value="index"
-                    >
+                    <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist"
+                      :key="index" :value="index">
                       <v-list-item-title class="text-h6 text-lightText">{{ item }}</v-list-item-title>
                     </v-list-item>
                   </v-list>
@@ -371,19 +359,15 @@ const barChart4 = {
               <template v-slot:append>
                 <v-menu width="150" location="start">
                   <template v-slot:activator="{ props }">
-                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small" v-bind="props">
-                      <SvgSprite name="custom-more-outline" style="width: 20px; height: 20px; transform: rotate(90deg)" />
+                    <v-btn icon color="secondary" aria-label="menu" variant="text" rounded="md" size="small"
+                      v-bind="props">
+                      <SvgSprite name="custom-more-outline"
+                        style="width: 20px; height: 20px; transform: rotate(90deg)" />
                     </v-btn>
                   </template>
                   <v-list elevation="24" aria-label="menu" aria-busy="true" class="pa-3" rounded="md">
-                    <v-list-item
-                      density="compact"
-                      rounded="md"
-                      color="secondary"
-                      v-for="(item, index) in menulist"
-                      :key="index"
-                      :value="index"
-                    >
+                    <v-list-item density="compact" rounded="md" color="secondary" v-for="(item, index) in menulist"
+                      :key="index" :value="index">
                       <v-list-item-title class="text-h6 text-lightText">{{ item }}</v-list-item-title>
                     </v-list-item>
                   </v-list>
@@ -412,7 +396,7 @@ const barChart4 = {
 </template>
 <style lang="scss">
 .widget-grid {
-  > div {
+  >div {
     @media (max-width: 1540px) and (min-width: 1280px) {
       flex: 0 0 100%;
       max-width: 100%;
