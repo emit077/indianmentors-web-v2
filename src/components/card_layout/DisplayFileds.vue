@@ -13,7 +13,7 @@ defineProps<{
 
 <template>
   <v-row>
-    <v-col sm="3" :cols="3" v-for="field in fields" :key="field.key">
+    <v-col :sm="field.cols || 3" :cols="3" v-for="field in fields" :key="field.key">
       <div class="text-caption font-weight-medium text-medium-emphasis mb-1">
         {{ field.label }}
       </div>
@@ -38,6 +38,9 @@ defineProps<{
         </div>
         <div v-else-if="field.displayFormat === 'currency'" class="text-subtitle-2 text-break">{{
           $format.money(data?.[field.key]) }}
+        </div>
+        <div v-else-if="field.displayFormat === 'hour_min'" class="text-subtitle-2 text-break">{{
+          $format.hourMin(data?.[field.key]) }}
         </div>
         <div v-else-if="field.displayFormat === 'profile_link'" class="text-subtitle-2 text-break">
           <DtProfile :profile-data="data?.[field.key]" :show-navigation="true" :avatar-size="40"

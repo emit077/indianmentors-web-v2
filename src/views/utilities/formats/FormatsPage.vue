@@ -72,6 +72,7 @@ const statusSamples = [
 ];
 
 const sampleDate = '2026-11-28';
+const samplePartDate = '2026-12-12';
 const sampleStamp = '2026-11-28T05:47:00';
 const sampleTime = '09:30:00';
 const samples = [
@@ -85,9 +86,13 @@ const samples = [
   {
     group: 'Date and time', rows: [
       { name: 'date', call: `$format.date('${sampleDate}')`, result: $format.date(sampleDate) },
+      { name: 'dateFormat MM', call: `$format.dateFormat('${samplePartDate}', 'MM')`, result: $format.dateFormat(samplePartDate, 'MM') },
+      { name: 'dateFormat YY', call: `$format.dateFormat('${samplePartDate}', 'YY')`, result: $format.dateFormat(samplePartDate, 'YY') },
+      { name: 'dateFormat YYYY', call: `$format.dateFormat('${samplePartDate}', 'YYYY')`, result: $format.dateFormat(samplePartDate, 'YYYY') },
+      { name: 'dateFormat DD', call: `$format.dateFormat('${samplePartDate}', 'DD')`, result: $format.dateFormat(samplePartDate, 'DD') },
       { name: 'datetime', call: `$format.datetime('${sampleStamp}')`, result: $format.datetime(sampleStamp) },
-      { name: 'clock', call: `$format.clock('${sampleTime}')`, result: $format.clock(sampleTime) },
       { name: 'time', call: `$format.time('${sampleTime}')`, result: $format.time(sampleTime) },
+      { name: 'time 12-hour', call: `$format.time('${sampleTime}', undefined, true)`, result: $format.time(sampleTime, undefined, true) },
       { name: 'monthYear', call: `$format.monthYear('${sampleDate}')`, result: $format.monthYear(sampleDate) },
       { name: 'weekdayDate', call: `$format.weekdayDate('${sampleDate}')`, result: $format.weekdayDate(sampleDate) },
       { name: 'longDate', call: `$format.longDate('${sampleDate}')`, result: $format.longDate(sampleDate) },
@@ -101,6 +106,7 @@ const samples = [
       { name: 'formatCoins', call: '$format.formatCoins(12500)', result: $format.formatCoins(12500) },
       { name: 'formatSignedCoins', call: "$format.formatSignedCoins('credit', 200)", result: $format.formatSignedCoins('credit', 200) },
       { name: 'hours', call: '$format.hours(2.27)', result: $format.hours(2.27) },
+      { name: 'hourMin', call: '$format.hourMin(5.2)', result: $format.hourMin(5.2) },
       { name: 'duration', call: "$format.duration('09:00', '10:30')", result: $format.duration('09:00', '10:30') }
     ]
   },

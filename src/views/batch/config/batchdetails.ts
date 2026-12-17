@@ -27,18 +27,17 @@ const pageConfig = (() => {
             }
           ]
         },
+        batchProgress: {
+          title: '',
+          sectionKey: 'batch_progress',
+          hideDivider: true
+        },
         batchInformation: {
           title: 'Batch details',
           sectionKey: 'batch_details',
           editBtn: {
             enabled: true,
             label: 'Edit Batch',
-          },
-          actions: {
-            startClass: {
-              enabled: true,
-              label: 'Start Class',
-            }
           },
           fields: [
             { label: 'Batch ID', key: 'batch_id', displayFormat: 'text' },
@@ -51,13 +50,23 @@ const pageConfig = (() => {
             { label: 'Created by', key: 'created_by', displayFormat: $keys.CUSTOM }
           ]
         },
-        batchProgress: {
-          title: 'Batch progress',
-          sectionKey: 'batch_progress',
+        studentsInformation: {
+          title: 'Users',
+          sectionKey: 'students_information',
+          cols: 4,
           fields: [
-            { label: 'Progress', key: 'progress', displayFormat: 'text' }
+            { label: 'Student', key: 'student', cols: 12, displayFormat: $keys.CUSTOM },
+            { label: 'Tutor', key: 'tutor', cols: 12, displayFormat: $keys.CUSTOM },
+            { label: 'Academic Counsellor', key: 'academic_counsellor', cols: 12, displayFormat: $keys.CUSTOM },
+            { label: 'Academic Coordinator', key: 'academic_coordinator', cols: 12, displayFormat: $keys.CUSTOM },
           ]
-        }
+        },
+        peoplesInformation: {
+          title: 'Peoples',
+          sectionKey: 'peoples_information',
+          cols: 8
+        },
+
       };
   }
 })();

@@ -1,19 +1,25 @@
 <script setup lang="ts">
-// Loads the batch for this route. The record stays in `batch` for the page to render.
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { decrypt } from '@/utils/crypto';
-import { asScheduleRecord, getScheduling, type ScheduleRecord } from '@/utils/scheduling/api';
+import { api } from '@/utils/axios';
+import URLS from '@/utils/urls';
 
-//  components imports
+interface BatchRecord {
+  id: number;
+  [key: string]: unknown;
+}
+
 import pageConfig from './config/batchdetails';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
 import DisplayFileds from '@/components/card_layout/DisplayFileds.vue';
 import SectionLayout from '@/components/card_layout/SectionLayout.vue';
 import DtProfile from '@/components/datatable/DtProfile.vue';
+import BatchProgress from './components/BatchProgress.vue';
+import BatchSessions from './components/BatchSessions.vue';
 
 const route = useRoute();
-const batch_data = ref<ScheduleRecord | null>(null);
+const batch_data = ref<BatchRecord | null>(null);
 
 // The route param is an encrypted id. A bad link yields null instead of a request.
 function batchId() {
@@ -25,6 +31,18 @@ function batchId() {
   }
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+function asBatch(value: unknown): BatchRecord | null {
+  const record = asRecord(value);
+  return record && typeof record.id === 'number' ? (record as BatchRecord) : null;
+}
+
+const openBatchId = computed(() => batchId());
+
 // Fetch this batch. Leave `batch` empty when the link or the request fails.
 async function load() {
   const id = batchId();
@@ -33,28 +51,26 @@ async function load() {
     return;
   }
   try {
-    batch_data.value = asScheduleRecord(await getScheduling('batches', id));
+    batch_data.value = asBatch(await api.get<unknown>(URLS.SCHEDULING_BATCH(id)));
   } catch {
     batch_data.value = null;
   }
 }
 
-const progress = computed(() => {
-  const total = Number(batch_data.value?.batch_hours);
-  const delivered = Number(batch_data.value?.delivered_hours);
-  if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(delivered)) return 0;
-  return Math.min(100, Math.round((delivered / total) * 100));
-});
-
 // Reload when the open batch changes, including the first visit.
-watch(() => route.params.id, () => {
+watch(openBatchId, () => {
   load();
 }, { immediate: true });
 </script>
 
 <template>
   <ComponentTitle :config="pageConfig.pageHeaderConfig" />
-  <!-- {{ batch }} -->
+  <SectionLayout :section="pageConfig.batchProgress">
+    <template #body>
+      <BatchProgress :total="batch_data?.batch_hours" :delivered="batch_data?.delivered_hours"
+        :remaining="batch_data?.remaining_hours" />
+    </template>
+  </SectionLayout>
   <SectionLayout :section="pageConfig.batchInformation">
     <template #body>
       <DisplayFileds :fields="pageConfig.batchInformation.fields" :data="batch_data">
@@ -66,19 +82,33 @@ watch(() => route.params.id, () => {
       </DisplayFileds>
     </template>
   </SectionLayout>
-  <SectionLayout :section="pageConfig.batchProgress">
-    <template #body>
-      <div class="text-center">
-        <v-progress-circular :model-value="progress" :size="100" :width="15" color="primary" bg-color="secondary100"> {{
-          progress }}%
-        </v-progress-circular>
-        <p class="text-h5  text-primary mt-3">
-          {{ batch_data?.delivered_hours }} / {{ batch_data?.batch_hours }}
-        </p>
-      </div>
-    </template>
-  </SectionLayout>
-
-
-  {{ batch_data }}
+  <v-row>
+    <v-col cols="12" :md="pageConfig.studentsInformation.cols">
+      <SectionLayout :section="pageConfig.studentsInformation">
+        <template #body>
+          <DisplayFileds :fields="pageConfig.studentsInformation?.fields || []" :data="batch_data">
+            <template #student="{ data }">
+              <DtProfile :profile-data="data.student" :subtitle="data.student?.display_id" :show-navigation="true"
+                :avatar-size="40" :show-subtitle="true" />
+            </template>
+            <template #tutor="{ data }">
+              <DtProfile :profile-data="data.tutor" :subtitle="data.tutor?.account_type" :show-navigation="true"
+                :avatar-size="40" :show-subtitle="true" />
+            </template>
+            <template #academic_counsellor="{ data }">
+              <DtProfile :profile-data="data.academic_counsellor" :subtitle="data.academic_counsellor?.account_type"
+                :show-navigation="true" :avatar-size="40" :show-subtitle="true" />
+            </template>
+            <template #academic_coordinator="{ data }">
+              <DtProfile :profile-data="data.academic_coordinator" :subtitle="data.academic_coordinator?.account_type"
+                :show-navigation="true" :avatar-size="40" :show-subtitle="true" />
+            </template>
+          </DisplayFileds>
+        </template>
+      </SectionLayout>
+    </v-col>
+    <v-col cols="12" :md="pageConfig.peoplesInformation.cols">
+      <BatchSessions :batch-id="openBatchId" />
+    </v-col>
+  </v-row>
 </template>

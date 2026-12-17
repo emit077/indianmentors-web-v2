@@ -9,6 +9,7 @@ defineProps<{
             label?: string;
         };
     };
+    hideDivider?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -18,11 +19,11 @@ const emit = defineEmits<{
 
 <template>
     <v-row no-gutters>
-        <v-col :cols="section.cols || 12">
+        <v-col>
             <v-card :id="section.sectionKey" class="profile-section mb-4 bg-surface" variant="outlined" rounded="md">
                 <v-card-item class="px-4 px-md-5 py-3">
                     <div class="d-flex align-center justify-space-between flex-wrap ga-3">
-                        <div class="text-h5 font-weight-medium text-break">{{ section.title }}</div>
+                        <h5 class="text-h5 mb-0 text-break">{{ section.title }}</h5>
                         <!-- edit button and actions -->
                         <div class="d-flex ga-2 ">
                             <slot name="card_actions" />
@@ -35,7 +36,7 @@ const emit = defineEmits<{
                         <!--  -->
                     </div>
                 </v-card-item>
-                <v-divider />
+                <v-divider v-if="!section?.hideDivider" />
                 <v-card-text class="pa-4 pa-md-5">
                     <slot name="body" />
                 </v-card-text>

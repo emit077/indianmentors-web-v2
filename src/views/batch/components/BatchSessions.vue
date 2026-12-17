@@ -1,58 +1,93 @@
 <script setup lang="ts">
-export interface BatchSessionItem {
+import { ref, watch } from 'vue';
+import $format from '@/utils/format';
+import { api } from '@/utils/axios';
+import URLS from '@/utils/urls';
+
+const props = defineProps<{
+  batchId: number | null;
+}>();
+
+interface ClassSession {
   id: number;
-  reference: string;
-  dateLabel: string;
-  day: string;
-  month: string;
-  time: string;
-  duration: string;
-  topic: string;
-  status: string;
-  note: string;
-  student: string;
-  subject: string;
-  mode: string;
+  session_id?: unknown;
+  session_date?: unknown;
+  check_in_time?: unknown;
+  check_out_time?: unknown;
+  note?: unknown;
+  status?: string;
 }
 
-defineProps<{
-  sessions: BatchSessionItem[];
-  loading: boolean;
-  error: string;
-  page: number;
-  pages: number;
-  total: number;
-}>();
+const sessions = ref<ClassSession[]>([]);
+const loading = ref(false);
+const error = ref('');
+const page = ref(1);
+const pages = ref(1);
+const total = ref(0);
 
-const emit = defineEmits<{
-  page: [value: number];
-}>();
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
 
-function statusColor(status: string) {
-  const value = status.toLowerCase();
+function requestError(err: unknown) {
+  const data = asRecord((err as { response?: { data?: unknown } })?.response?.data);
+  const message = data?.message;
+  return typeof message === 'string' && message.trim() ? message.trim() : 'Request failed.';
+}
+
+async function load() {
+  if (!props.batchId) {
+    sessions.value = [];
+    total.value = 0;
+    return;
+  }
+  loading.value = true;
+  error.value = '';
+  try {
+    const payload = await api.get<unknown>(URLS.SCHEDULING_CLASS_LIST, {
+      params: { batch: props.batchId, page: page.value, page_size: 10, include_total: true }
+    });
+    const body = asRecord(payload);
+    const rows = Array.isArray(body?.class_sessions) ? body.class_sessions : [];
+    sessions.value = rows.flatMap((row) => {
+      const record = asRecord(row);
+      return record && typeof record.id === 'number' ? [record as unknown as ClassSession] : [];
+    });
+    total.value = typeof body?.total === 'number' ? body.total : sessions.value.length;
+    pages.value = typeof body?.total_pages === 'number' ? Math.max(1, body.total_pages || 1) : 1;
+  } catch (err) {
+    sessions.value = [];
+    total.value = 0;
+    error.value = requestError(err);
+  } finally {
+    loading.value = false;
+  }
+}
+
+function onPage(next: number) {
+  page.value = next;
+  load();
+}
+
+watch(() => props.batchId, () => {
+  page.value = 1;
+  load();
+}, { immediate: true });
+
+function statusColor(status: string | undefined) {
+  const value = String(status || '').toLowerCase();
   if (value === 'approved' || value === 'completed') return 'success';
   if (value === 'cancelled' || value === 'rejected' || value === 'disputed') return 'error';
   if (value === 'active' || value === 'pending approval' || value === 'pending') return 'warning';
   return 'primary';
 }
-
-function mark(session: BatchSessionItem) {
-  return session.day || session.reference.slice(0, 2).toUpperCase();
-}
-
-function subtitle(session: BatchSessionItem) {
-  const date = session.day && session.month ? `${session.day} ${session.month}` : session.dateLabel;
-  return [date, session.time, session.duration, session.subject, session.student, session.mode].filter(Boolean).join(' · ');
-}
 </script>
 
 <template>
   <v-card variant="outlined" class="bg-surface" rounded="md">
-    <v-card-text class="pb-2">
-      <div class="d-flex justify-space-between align-center ga-3">
-        <h5 class="text-h5 mb-0">Sessions</h5>
-        <span v-if="total" class="text-caption text-lightText">{{ total }}</span>
-      </div>
+    <v-card-text class="py-3">
+      <h5 class="text-h5 mb-0">Sessions</h5>
     </v-card-text>
     <v-divider />
     <v-progress-linear v-if="loading" indeterminate color="primary" />
@@ -62,17 +97,25 @@ function subtitle(session: BatchSessionItem) {
     <div v-else-if="!loading && !sessions.length" class="pa-6">
       <p class="text-body-1 text-lightText mb-0">No classes for this batch yet.</p>
     </div>
-    <v-list v-else class="py-0" aria-label="Class sessions">
+    <v-list v-else class="py-0" aria-label="Class sessions" rounded="md">
       <v-list-item v-for="session in sessions" :key="session.id" class="py-4 px-4 px-sm-6">
         <div class="d-flex ga-3 align-start">
           <v-avatar size="40" variant="tonal" :color="statusColor(session.status)" rounded="md" class="flex-shrink-0">
-            <span class="text-subtitle-1">{{ mark(session) }}</span>
+            <div class="d-block">
+              <div class="text-subtitle-1">
+                {{ $format.dateFormat(session.session_date, 'DD') }}
+              </div>
+              <div class="text-caption mt-n2">
+                {{ $format.dateFormat(session.session_date, 'MM') }}
+              </div>
+            </div>
           </v-avatar>
           <div class="min-width-0 flex-grow-1">
             <div class="d-flex flex-column flex-sm-row align-sm-start justify-space-between ga-1 ga-sm-3">
               <div class="min-width-0">
-                <h6 class="text-subtitle-1 mb-0 text-break">{{ session.topic || session.reference }}</h6>
-                <span class="text-caption text-lightText text-break">{{ subtitle(session) || session.reference }}</span>
+                <h6 class="text-subtitle-1 mb-0 text-break">#{{ session.session_id }}</h6>
+                <span class="text-caption text-lightText text-break">{{ $format.time(session.check_in_time) }} - {{
+                  $format.time(session.check_out_time) }}</span>
                 <div v-if="session.note" class="text-caption text-lightText text-break">{{ session.note }}</div>
               </div>
               <span v-if="session.status" class="text-subtitle-2 font-weight-medium flex-shrink-0"
@@ -88,7 +131,7 @@ function subtitle(session: BatchSessionItem) {
       <v-divider />
       <div class="d-flex justify-center pa-4">
         <v-pagination :model-value="page" :length="pages" :total-visible="5" density="comfortable" size="small"
-          @update:model-value="emit('page', $event)" />
+          @update:model-value="onPage" />
       </div>
     </template>
   </v-card>

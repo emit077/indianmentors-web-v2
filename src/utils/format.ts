@@ -70,29 +70,39 @@ function datetime(value: unknown, empty = EMPTY) {
   }, LOCALE_GB, empty);
 }
 
-function clock(value: unknown) {
+function timeParts(value: unknown) {
   const raw = asText(value);
-  return /^\d{2}:\d{2}/.test(raw) ? raw.slice(0, 5) : raw;
+  const match = /^(\d{1,2}):(\d{2})/.exec(raw);
+  if (match) {
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    if (hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60) return { hours, minutes };
+  }
+  const dateValue = parseDate(value);
+  if (!dateValue) return null;
+  return { hours: dateValue.getHours(), minutes: dateValue.getMinutes() };
 }
 
-function time(value: unknown, empty = EMPTY) {
-  const clockValue = clock(value);
-  if (clockValue) return clockValue;
+function time(value: unknown, empty = EMPTY, hour12 = true) {
+  const parts = timeParts(value);
+  if (!parts) return asText(value) || empty;
+  const minute = String(parts.minutes).padStart(2, '0');
+  if (!hour12) return `${String(parts.hours).padStart(2, '0')}:${minute}`;
+  const suffix = parts.hours >= 12 ? 'PM' : 'AM';
+  const hour = parts.hours % 12 || 12;
+  return `${hour}:${minute} ${suffix}`;
+}
+
+type DateFormatPart = 'MM' | 'YY' | 'YYYY' | 'DD';
+
+function dateFormat(value: unknown, part: DateFormatPart, empty = EMPTY) {
   const dateValue = parseDate(value);
   if (!dateValue) return empty;
-  return dateValue.toLocaleTimeString(LOCALE_GB, { hour: '2-digit', minute: '2-digit' });
-}
-
-function dateParts(value: unknown) {
-  const raw = asText(value);
-  const label = date(raw, '');
-  const dateValue = parseDate(raw);
-  if (!dateValue) return { label, day: '', month: '' };
-  return {
-    label,
-    day: dateValue.toLocaleDateString(LOCALE_GB, { day: '2-digit' }),
-    month: dateValue.toLocaleDateString(LOCALE_GB, { month: 'short' })
-  };
+  const year = dateValue.getFullYear();
+  if (part === 'YYYY') return String(year);
+  if (part === 'YY') return String(year).slice(-2);
+  if (part === 'DD') return String(dateValue.getDate());
+  return dateValue.toLocaleDateString(LOCALE_GB, { month: 'short' }).toLowerCase();
 }
 
 function hours(value: unknown, empty = EMPTY) {
@@ -102,9 +112,28 @@ function hours(value: unknown, empty = EMPTY) {
   return `${rounded} h`;
 }
 
+function hourMin(value: unknown, empty = EMPTY) {
+  const amount = asNumber(value);
+  if (amount == null) return empty;
+  const sign = amount < 0 ? '-' : '';
+  const absolute = Math.abs(amount);
+  let hourCount = Math.floor(absolute);
+  let minutes = Math.round((absolute - hourCount) * 60);
+  if (minutes === 60) {
+    hourCount += 1;
+    minutes = 0;
+  }
+  const hourLabel = `${hourCount} h`;
+  const minuteLabel = `${minutes} min`;
+  if (!hourCount && !minutes) return '0 h';
+  if (!minutes) return `${sign}${hourLabel}`;
+  if (!hourCount) return `${sign}${minuteLabel}`;
+  return `${sign}${hourLabel} ${minuteLabel}`;
+}
+
 function duration(start: unknown, end: unknown) {
-  const from = clock(start);
-  const to = clock(end);
+  const from = time(start, '');
+  const to = time(end, '');
   const fromMatch = /^(\d{2}):(\d{2})$/.exec(from);
   const toMatch = /^(\d{2}):(\d{2})$/.exec(to);
   if (!fromMatch || !toMatch) return '';
@@ -116,6 +145,8 @@ function duration(start: unknown, end: unknown) {
   if (!rest) return `${hourCount} h`;
   return `${hourCount} h ${rest} min`;
 }
+
+
 
 // Theme color for a status chip. Keys are lowercase so "Approved" and "approved" match.
 // Green is a good outcome, blue is scheduled or shared, amber still needs action,
@@ -217,14 +248,14 @@ export const $format = {
   statusColor,
   mobileFormat: (value: string) => `+91 ${value}`,
   date,
+  dateFormat,
   datetime,
   time,
-  clock,
-  dateParts,
   monthYear: (value: unknown) => formatDate(value, { month: 'long', year: 'numeric' }),
   weekdayDate: (value: unknown) => formatDate(value, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }),
   longDate: (value: unknown) => formatDate(value, { day: 'numeric', month: 'long', year: 'numeric' }),
   hours,
+  hourMin,
   duration,
   money,
   formatMoney,
@@ -240,7 +271,5 @@ export const $format = {
 } as const;
 
 export { formatDistanceToNow };
-export const formatDateDisplay = $format.date;
-export const formatTime = $format.time;
 
 export default $format;
