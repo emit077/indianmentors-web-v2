@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue';
 import { createDebouncedSearch, api } from '@/utils/axios';
 import { mdiTrayArrowDown, mdiTuneVariant, mdiArrowRight, mdiCashMultiple } from '@mdi/js';
 
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import $format from '@/utils/format';
 import ProfileCard from '@/components/shared/ProfileCard.vue';
 import ProfileList from '@/components/shared/ProfileList.vue';

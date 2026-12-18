@@ -1,6 +1,6 @@
 <template>
   <div class="d-flex align-center gap-3">
-    <v-progress-circular :model-value="profileData.profile_completion_per" :rotate="180"
+    <v-progress-circular :model-value="profileData?.profile_completion_per" :rotate="180"
       :size="(parseInt(String(avatarSize)))" :width="0" color="primary">
 
       <v-avatar :size="avatarSize" color="primary" variant="tonal" class="">
@@ -83,7 +83,7 @@ const subtitleLine = computed(() => {
   const custom = props.subtitle?.trim();
   if (custom) return custom;
   if (props.subtitle === '') return '';
-  return $format.mobileFormat(props.profileData.mobile || '');
+  return props.profileData.display_id ? `#${props.profileData.display_id}` : $format.mobileFormat(props.profileData.mobile);
 });
 
 // Emits
@@ -126,20 +126,5 @@ const handleNavigate = () => {
 </script>
 
 <style scoped lang="scss">
-.name-link {
-  color: rgb(var(--v-theme-primary));
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: inline-block;
-  position: relative;
 
-  &:hover {
-    color: rgb(var(--v-theme-primary));
-    text-decoration: underline !important;
-  }
-
-  &:active {
-    opacity: 0.9;
-  }
-}
 </style>

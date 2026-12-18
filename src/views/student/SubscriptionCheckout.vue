@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mdiAlertCircleOutline, mdiArrowLeft, mdiCheckCircleOutline, mdiRefresh } from '@mdi/js';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import $keys from '@/constants/keys';
 import { decrypt } from '@/utils/crypto';
 import $format from '@/utils/format';
@@ -578,7 +578,7 @@ onBeforeUnmount(() => {
               <v-skeleton-loader v-else type="paragraph, paragraph" />
 
               <v-alert v-if="submitError" type="error" variant="tonal" density="compact" class="mt-4">{{ submitError
-              }}</v-alert>
+                }}</v-alert>
 
               <v-btn block color="primary" variant="flat" size="large" class="text-none mt-4" :disabled="!canConfirm"
                 :loading="submitting" @click="confirm">

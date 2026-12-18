@@ -48,7 +48,7 @@ export const useAuthStore = defineStore({
     async logout() {
       try {
         const { api } = await import('@/utils/axios');
-        const { default: URLS } = await import('@/utils/urls');
+        const { default: URLS } = await import('@/constants/urls');
         await api.post(URLS.USER_LOGOUT, undefined, { skipDefaultErrorHandling: true });
       } catch {
         // The local session still ends when the server cannot be reached.

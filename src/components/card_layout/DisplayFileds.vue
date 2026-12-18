@@ -28,7 +28,7 @@ defineProps<{
           $format.time(data?.[field.key]) }}</div>
         <div v-else-if="field.displayFormat === 'datetime'" class="text-subtitle-2 text-break">{{
           $format.datetime(data?.[field.key]) }}</div>
-        <div v-else-if="field.displayFormat === 'chip'" class="text-subtitle-2 text-break">
+        <div v-else-if="field.displayFormat === 'status'" class="text-subtitle-2 text-break">
           <v-chip :color="field.color || $format.statusColor(data?.[field.key])" :variant="field.variant || 'tonal'"
             :size="field.size || 'small'" rounded="md">
             <span class="text-caption font-weight-bold">

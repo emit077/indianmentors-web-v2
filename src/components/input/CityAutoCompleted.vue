@@ -9,6 +9,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { debounce } from 'lodash';
 import { mdiMapMarkerOutline } from '@mdi/js';
 import { useCountryStore } from '@/stores/country';
+import { rulesWithRequired } from '@/constants/validation_rules';
 import {
   hasGoogleMapsKey,
   loadGoogleMaps,
@@ -29,6 +30,8 @@ const props = withDefaults(
     density?: 'default' | 'comfortable' | 'compact';
     hideDetails?: boolean | 'auto';
     errorMessages?: string | string[];
+    rules?: Array<(value: unknown) => boolean | string>;
+    required?: boolean;
     /** ISO 3166-1 alpha-2 country code. Defaults to the app country selection. */
     countryCode?: string;
   }>(),
@@ -39,8 +42,10 @@ const props = withDefaults(
     disabled: false,
     clearable: true,
     density: 'compact',
-    hideDetails: 'auto',
+    hideDetails: true,
     errorMessages: () => [],
+    rules: () => [],
+    required: false,
     countryCode: ''
   }
 );
@@ -222,8 +227,11 @@ onBeforeUnmount(() => {
 <template>
   <div class="city-autocomplete">
     <v-text-field
+      :class="{ 'field-required': required }"
       :model-value="modelValue"
       :label="label"
+      :rules="rulesWithRequired(required, label, rules)"
+      :required="required"
       :placeholder="placeholder"
       :disabled="disabled"
       :clearable="clearable"

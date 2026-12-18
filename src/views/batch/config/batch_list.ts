@@ -1,8 +1,14 @@
 import $keys from '@/constants/keys';
 import { useAuthStore } from '@/stores/auth';
+
 const authStore = useAuthStore();
 const user = authStore.getUser();
 
+/**
+ * Columns and card fields for the batch list.
+ * A student account sees their own batches. Staff see every batch.
+ * Chosen once when this file loads, from the signed-in account.
+ */
 const pageConfig = (() => {
   switch (user?.account_type) {
     case $keys.ACCOUNT_STUDENT:
@@ -182,12 +188,12 @@ const pageConfig = (() => {
         },
         dataTableConfig: {
           headers: [
-            { title: 'Batch ID', key: 'batch_id', minWidth: '150px', sortable: false },
-            { title: 'Tutor', key: 'tutor_name', minWidth: '160px', formatType: $keys.DT_CUSTOM, sortable: false },
-            { title: 'Students', key: 'student_count', sortable: false },
-            { title: 'Subjects', key: 'subjects', minWidth: '160px', sortable: false },
-            { title: 'Status', key: 'status', formatType: $keys.DT_CUSTOM, sortable: false },
-            { title: 'Actions', key: 'DT_BTNS', align: 'end', formatType: $keys.DT_CUSTOM, sortable: false }
+            { title: 'Batch ID', key: 'batch_id', maxWidth: '150px', formatType: $keys.DT_CUSTOM, sortable: false },
+            { title: 'Students', key: 'student', maxWidth: '160px', formatType: $keys.DT_PROFILE, sortable: false },
+            { title: 'Tutor', key: 'tutor', maxWidth: '160px', formatType: $keys.DT_PROFILE, sortable: false },
+            { title: 'Academic counsellor', key: 'academic_counsellor', maxWidth: '160px', formatType: $keys.DT_CUSTOM, sortable: false },
+            { title: 'Subjects', key: 'subject', minWidth: '160px', sortable: false },
+            { title: 'Status', key: 'batch_status', align: 'center', formatType: $keys.DT_STATUS, sortable: false }
           ]
         },
         profileCardConfig: [

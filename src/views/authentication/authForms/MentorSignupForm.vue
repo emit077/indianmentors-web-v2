@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { AxiosResponse } from 'axios';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import $keys from '@/constants/keys';
 import { requiredRule } from '@/constants/validation_rules';
 import MobileInputField from '@/components/input/MobileInputField.vue';

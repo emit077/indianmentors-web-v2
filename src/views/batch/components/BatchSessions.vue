@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue';
 import $format from '@/utils/format';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 
 const props = defineProps<{
   batchId: number | null;
@@ -16,6 +16,7 @@ interface ClassSession {
   check_out_time?: unknown;
   note?: unknown;
   status?: string;
+  session_duration?: unknown;
 }
 
 const sessions = ref<ClassSession[]>([]);
@@ -97,6 +98,7 @@ function statusColor(status: string | undefined) {
     <div v-else-if="!loading && !sessions.length" class="pa-6">
       <p class="text-body-1 text-lightText mb-0">No classes for this batch yet.</p>
     </div>
+
     <v-list v-else class="py-0" aria-label="Class sessions" rounded="md">
       <v-list-item v-for="session in sessions" :key="session.id" class="py-4 px-4 px-sm-6">
         <div class="d-flex ga-3 align-start">
@@ -115,7 +117,9 @@ function statusColor(status: string | undefined) {
               <div class="min-width-0">
                 <h6 class="text-subtitle-1 mb-0 text-break">#{{ session.session_id }}</h6>
                 <span class="text-caption text-lightText text-break">{{ $format.time(session.check_in_time) }} - {{
-                  $format.time(session.check_out_time) }}</span>
+                  $format.time(session.check_out_time) }}
+                  <span class="text-caption text-success font-weight-medium" v-if="session.session_duration">({{
+                    session.session_duration }} min)</span></span>
                 <div v-if="session.note" class="text-caption text-lightText text-break">{{ session.note }}</div>
               </div>
               <span v-if="session.status" class="text-subtitle-2 font-weight-medium flex-shrink-0"

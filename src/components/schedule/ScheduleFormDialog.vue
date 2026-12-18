@@ -86,7 +86,7 @@ const isRequired = (field: ScheduleField) => {
   return Boolean(field.required);
 };
 
-const fieldLabel = (field: ScheduleField) => (isRequired(field) ? `${field.label} *` : field.label);
+const fieldLabel = (field: ScheduleField) => field.label;
 
 const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : String(value ?? '').trim().length > 0);
 
@@ -289,48 +289,54 @@ watch(
 </script>
 
 <template>
-  <FormDialog v-if="config" v-model="open" :title="title" :fullscreen="Boolean(config.fullscreen)" :persistent="saving">
+  <FormDialog v-if="config" v-model="open" :title="title" :fullscreen="Boolean(config.fullscreen)" :persistent="saving"
+    :saving="saving">
+    <template #form_body>
     <v-form ref="form" @submit.prevent="submit(recordId ? 'save' : 'submit')">
       <v-alert v-if="serverError" type="error" variant="tonal" class="mb-4" :text="serverError" />
-      <v-row>
-        <v-col v-for="field in visibleFields" :key="field.key" cols="12" :sm="field.cols || 12" class="pb-0">
+      <v-row class="ma-0 ga-4">
+        <v-col v-for="field in visibleFields" :key="field.key" cols="12" :sm="field.cols || 12" class="pa-0">
           <UserDropDown v-if="isPersonField(field)" :model-value="personValue(field)" :user-type="userTypeFor(field)"
-            :label="fieldLabel(field)" :placeholder="`Search ${field.label.toLowerCase()}`" :multiple="Boolean(field.multiple)"
+            :label="fieldLabel(field)" :required="isRequired(field)" :placeholder="`Search ${field.label.toLowerCase()}`" :multiple="Boolean(field.multiple)"
             :rules="rulesFor(field)" :preset="personPreset(field)" :choices="batchPeople(field)"
             :density="smAndDown ? 'compact' : 'comfortable'" @update:model-value="setPerson(field, $event)" />
-          <v-autocomplete v-else-if="field.kind === 'search'" v-model="values[field.key]" :items="searchItems(field)"
+          <v-autocomplete v-else-if="field.kind === 'search'" v-model="values[field.key]" :class="{ 'field-required': isRequired(field) }" :items="searchItems(field)"
             item-title="title" item-value="value" :label="fieldLabel(field)" :rules="rulesFor(field)"
             :loading="loadingOptions" :multiple="field.multiple" :chips="field.multiple"
             :closable-chips="field.multiple" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'"
             clearable no-data-text="No matches" />
-          <v-combobox v-else-if="field.kind === 'staff'" v-model="values[field.key]" :label="fieldLabel(field)"
+          <v-combobox v-else-if="field.kind === 'staff'" v-model="values[field.key]" :class="{ 'field-required': isRequired(field) }" :label="fieldLabel(field)"
             :rules="rulesFor(field)" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'" clearable
             :placeholder="field.placeholder || 'Type a name'" />
-          <v-select v-else-if="field.kind === 'select'" v-model="values[field.key]" :items="choiceItems(field)"
+          <v-select v-else-if="field.kind === 'select'" v-model="values[field.key]" :class="{ 'field-required': isRequired(field) }" :items="choiceItems(field)"
             :label="fieldLabel(field)" :rules="rulesFor(field)" variant="outlined"
             :density="smAndDown ? 'compact' : 'comfortable'" clearable />
           <DateInput v-else-if="field.kind === 'date'" :model-value="textOf(values[field.key])" :label="fieldLabel(field)"
+            :required="isRequired(field)"
             :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
             @update:model-value="values[field.key] = $event" />
           <TimeInput v-else-if="field.kind === 'time'" :model-value="textOf(values[field.key])" :label="fieldLabel(field)"
+            :required="isRequired(field)"
             :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'" :min="timeMin(field)"
             @update:model-value="values[field.key] = $event" />
-          <v-textarea v-else-if="field.kind === 'textarea'" v-model="values[field.key]" :label="fieldLabel(field)"
+          <v-textarea v-else-if="field.kind === 'textarea'" v-model="values[field.key]" :class="{ 'field-required': isRequired(field) }" :label="fieldLabel(field)"
             :rules="rulesFor(field)" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'" rows="3"
             auto-grow />
           <div v-else-if="field.kind === 'location'">
             <MapLocationPicker :latitude="textOf(values.latitude)" :longitude="textOf(values.longitude)"
-              :label="fieldLabel(field)" @picked="onPlace" />
-            <v-text-field v-model="values.location" class="mt-3" :label="fieldLabel(field)" :rules="rulesFor(field)"
+              :label="fieldLabel(field)" :required="isRequired(field)" @picked="onPlace" />
+            <v-text-field v-model="values.location" class="mt-3" :class="{ 'field-required': isRequired(field) }" :label="fieldLabel(field)" :rules="rulesFor(field)"
               variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'" placeholder="Or type the location" />
           </div>
-          <v-text-field v-else v-model="values[field.key]" :label="fieldLabel(field)" :rules="rulesFor(field)"
+          <v-text-field v-else v-model="values[field.key]" :class="{ 'field-required': isRequired(field) }" :label="fieldLabel(field)" :rules="rulesFor(field)"
             :type="field.kind === 'url' ? 'url' : 'text'" variant="outlined"
             :density="smAndDown ? 'compact' : 'comfortable'"
             :placeholder="field.kind === 'url' ? 'https://' : field.placeholder" />
         </v-col>
       </v-row>
     </v-form>
+    </template>
+    <!-- Draft is an extra action, so this screen replaces the default Cancel / Save pair. -->
     <template #actions>
       <v-row class="ma-0 w-100" dense>
         <v-col cols="12" :sm="!recordId && config.draftLabel ? 4 : 6" class="ps-0 pe-sm-1">

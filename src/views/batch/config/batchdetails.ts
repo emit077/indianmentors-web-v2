@@ -19,7 +19,8 @@ const pageConfig = (() => {
             },
             {
               title: 'Batches',
-              disabled: false
+              disabled: false,
+              to: { name: 'BatchList' }
             },
             {
               title: 'Batch details',
@@ -41,10 +42,10 @@ const pageConfig = (() => {
           },
           fields: [
             { label: 'Batch ID', key: 'batch_id', displayFormat: 'text' },
-            { label: 'Status', key: 'batch_status', displayFormat: 'chip' },
+            { label: 'Status', key: 'batch_status', displayFormat: 'status' },
             { label: 'End date', key: 'end_date', displayFormat: 'date' },
             { label: 'Subject', key: 'subject', displayFormat: 'text' },
-            { label: 'Pay rate', key: 'pay_rate', displayFormat: 'currency' },
+            { label: 'Pay rate', key: 'tuition_fee_per_hour', displayFormat: 'currency' },
             { label: 'Travel allowance', key: 'travel_allowance', displayFormat: 'currency' },
             { label: 'Created on', key: 'created', displayFormat: 'date' },
             { label: 'Created by', key: 'created_by', displayFormat: $keys.CUSTOM }
@@ -66,7 +67,16 @@ const pageConfig = (() => {
           sectionKey: 'peoples_information',
           cols: 8
         },
-
+        batchEditForm: {
+          title: 'Edit Batch',
+          sectionKey: 'batch_edit_form',
+          fields: [
+            { label: 'Subject', key: 'subject', required: true, editFormat: 'text', cols: 12 },
+            { label: 'Batch hours', key: 'batch_hours', required: true, editFormat: 'number', cols: 12 },
+            { label: 'Pay rate', key: 'tuition_fee_per_hour', required: true, editFormat: 'currency', cols: 12 },
+            { label: 'Travel allowance', key: 'travel_allowance', required: false, editFormat: 'currency', cols: 12 },
+          ]
+        }
       };
   }
 })();

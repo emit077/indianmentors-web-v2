@@ -1,7 +1,9 @@
 <!--
-  Shared form shell.
-  Desktop: centered dialog, or a full-screen dialog when fullscreen is set.
-  Mobile: bottom sheet with a drag handle, scrollable body, and pinned actions.
+  Shared form shell for every screen.
+  Phone: bottom sheet with a drag handle, scrollable body, and pinned actions.
+  Tablet and desktop: centered dialog, or a full-screen dialog when fullscreen is set.
+  Put fields in the form_body slot. Cancel and Save are the default actions;
+  replace the actions slot when a screen needs a different set of buttons.
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
@@ -14,17 +16,29 @@ const props = withDefaults(
     modelValue: boolean;
     title?: string;
     fullscreen?: boolean;
+    /** Block dismiss while a request is in flight. */
     persistent?: boolean;
+    /** Shows a spinner on the default Save button and disables Cancel. */
+    saving?: boolean;
+    /** Disables the default Save button without a spinner. */
+    saveDisabled?: boolean;
+    saveLabel?: string;
+    cancelLabel?: string;
   }>(),
   {
     title: '',
     fullscreen: false,
-    persistent: false
+    persistent: false,
+    saving: false,
+    saveDisabled: false,
+    saveLabel: 'Save',
+    cancelLabel: 'Cancel'
   }
 );
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean];
+  save: [];
 }>();
 
 const { smAndDown } = useDisplay();
@@ -34,6 +48,7 @@ const open = computed({
   set: (value: boolean) => emit('update:modelValue', value)
 });
 
+// Small screens always use a sheet, even when fullscreen was requested.
 const sheet = computed(() => smAndDown.value);
 const desktopFullscreen = computed(() => props.fullscreen && !sheet.value);
 
@@ -62,41 +77,52 @@ const cardRounded = computed(() => {
       :class="sheet ? 'form-dialog-sheet' : desktopFullscreen ? 'form-dialog-screen d-flex flex-column h-100' : undefined">
       <v-sheet v-if="sheet" class="mx-auto mt-2 flex-shrink-0" width="40" height="4" rounded color="grey-lighten-1" />
 
-      <v-toolbar v-if="desktopFullscreen" " density=" comfortable" flat class="flex-shrink-0 px-1 px-md-3">
-        <v-btn icon variant="text" aria-label="Close" @click="open = false">
+      <v-toolbar v-if="desktopFullscreen" density="comfortable" flat class="flex-shrink-0 px-1 px-md-3">
+        <v-btn icon variant="text" aria-label="Close" :disabled="saving" @click="open = false">
           <v-icon :icon="mdiClose" />
         </v-btn>
-        <v-toolbar-title class="text-h6 font-weight-medium text-darkText">{{ title }}</v-toolbar-title>
+        <h5 class="text-h5 mb-0 text-break">{{ title }}</h5>
       </v-toolbar>
 
-      <v-card-title v-else class="d-flex align-center justify-space-between py-3 flex-shrink-0">
-        <div class="text-h6 text-wrap text-darkText">{{ title }}</div>
-        <v-btn icon variant="text" aria-label="Close" @click="open = false">
+      <v-card-title v-else class="d-flex align-center justify-space-between py-3 flex-shrink-0 bg-secondary100">
+        <h4 class="text-h4 pl-4 text-break">{{ title }}</h4>
+        <v-btn icon variant="text" aria-label="Close" :disabled="saving" @click="open = false">
           <v-icon :icon="mdiClose" />
         </v-btn>
       </v-card-title>
 
       <v-divider />
-
       <v-card-text :class="desktopFullscreen ? 'pa-0' : 'pa-4'">
-        <v-container v-if="desktopFullscreen" class="form-dialog-screen__content py-4 py-md-6">
-          <v-card " variant=" outlined" rounded="lg" class="pa-4 pa-md-6">
-            <slot />
+        <!-- Same readable width on a sheet, a dialog, and a full-screen page. -->
+        <v-container class="form-dialog__content py-4 py-md-6">
+          <v-card :variant="desktopFullscreen ? 'outlined' : 'flat'" rounded="lg"
+            :class="desktopFullscreen ? 'pa-4 pa-md-6' : 'pa-0'">
+            <slot name="form_body" />
           </v-card>
         </v-container>
-        <slot v-else />
       </v-card-text>
 
-      <v-divider />
+      <!-- <v-divider /> -->
 
-      <v-card-actions
-        :class="desktopFullscreen ? 'form-dialog-screen__footer bg-surface pa-0 flex-shrink-0' : 'pa-4 flex-shrink-0'">
-        <v-container v-if="desktopFullscreen" class="form-dialog-screen__content py-3">
-          <slot name="actions" />
+      <v-card-actions :class="desktopFullscreen ? 'bg-surface pa-0 flex-shrink-0' : 'flex-shrink-0'">
+        <v-container class="form-dialog__content py-1">
+          <slot name="actions">
+            <v-row class="ma-0" dense justify="end">
+              <v-col cols="6" sm="auto" class="ps-0 pe-1">
+                <v-btn variant="outlined" color="primary" class="text-none" block :disabled="saving"
+                  @click="open = false" min-width="120px" rounded="sm">
+                  {{ cancelLabel }}
+                </v-btn>
+              </v-col>
+              <v-col cols="6" sm="auto" class="pe-0 ps-1">
+                <v-btn variant="flat" color="primary" class="text-none" block :loading="saving" :disabled="saveDisabled"
+                  @click="emit('save')" min-width="120px" rounded="sm">
+                  {{ saveLabel }}
+                </v-btn>
+              </v-col>
+            </v-row>
+          </slot>
         </v-container>
-        <div v-else class="w-100">
-          <slot name="actions" />
-        </div>
       </v-card-actions>
     </v-card>
   </component>
@@ -121,7 +147,7 @@ const cardRounded = computed(() => {
   min-height: 100%;
 }
 
-.form-dialog-screen__content {
+.form-dialog__content {
   width: 100%;
   max-width: 960px;
 }

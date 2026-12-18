@@ -8,6 +8,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { mdiCalendar } from '@mdi/js';
+import { rulesWithRequired } from '@/constants/validation_rules';
 import $format from '@/utils/format';
 
 const props = withDefaults(
@@ -21,6 +22,8 @@ const props = withDefaults(
     clearable?: boolean;
     density?: 'default' | 'comfortable' | 'compact';
     hideDetails?: boolean | 'auto';
+    rules?: ((value: unknown) => boolean | string)[];
+    required?: boolean;
     variant?: 'outlined' | 'underlined' | 'filled' | 'plain' | 'solo';
   }>(),
   {
@@ -32,7 +35,9 @@ const props = withDefaults(
     readonly: false,
     clearable: true,
     density: 'comfortable',
-    hideDetails: 'auto',
+    hideDetails: true,
+    rules: () => [],
+    required: false,
     variant: 'outlined'
   }
 );
@@ -113,7 +118,8 @@ function onClear() {
 <template>
   <v-menu v-model="open" :close-on-content-click="false" :disabled="locked" location="bottom start">
     <template #activator="{ props: menuProps }">
-      <v-text-field v-bind="locked ? {} : menuProps" :model-value="displayValue" :label="label" :placeholder="placeholder"
+      <v-text-field v-bind="locked ? {} : menuProps" :class="{ 'field-required': required }" :model-value="displayValue"
+        :label="label" :placeholder="placeholder" :rules="rulesWithRequired(required, label, rules)" :required="required"
         :variant="variant" :density="density" :hide-details="hideDetails" :disabled="disabled" :readonly="readonly || !locked"
         :clearable="clearable && !locked" @click:clear="onClear">
         <template #append-inner>

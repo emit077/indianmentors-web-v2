@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mdiAlertCircleOutline, mdiRefresh } from '@mdi/js';
 import { api } from '@/utils/axios.js';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls.js';
 import SubscriptionPlanCard from '@/components/cards/SubscriptionPlanCard.vue';
 import StudentCurrentPlanCard from './StudentCurrentPlanCard.vue';
 import { fetchGradeOptions, fetchSubscriptionPlans, type SubscriptionPlan } from '@/views/subscription/planApi';

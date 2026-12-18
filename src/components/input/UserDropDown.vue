@@ -9,8 +9,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { debounce } from 'lodash';
 import { api } from '@/utils/axios';
+import { rulesWithRequired } from '@/constants/validation_rules';
 import $keys from '@/constants/keys';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 
 export interface UserOption {
   id: number;
@@ -39,6 +40,7 @@ const props = withDefaults(
     hideDetails?: boolean | 'auto';
     errorMessages?: string | string[];
     rules?: ((value: unknown) => boolean | string)[];
+    required?: boolean;
   }>(),
   {
     modelValue: null,
@@ -50,9 +52,10 @@ const props = withDefaults(
     disabled: false,
     clearable: true,
     density: 'comfortable',
-    hideDetails: 'auto',
+    hideDetails: true,
     errorMessages: () => [],
-    rules: () => []
+    rules: () => [],
+    required: false
   }
 );
 
@@ -169,6 +172,7 @@ function sourceFor(userType: string): Source {
 const source = computed(() => sourceFor(props.userType));
 const fieldLabel = computed(() => props.label || source.value.label);
 const fieldPlaceholder = computed(() => props.placeholder || `Search ${fieldLabel.value.toLowerCase()}`);
+const fieldRules = computed(() => rulesWithRequired(props.required, fieldLabel.value, props.rules));
 
 function toOption(row: unknown, mixedRoles: boolean): UserOption | null {
   const record = asRecord(row);
@@ -415,12 +419,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <v-autocomplete v-model="selected" :items="items" item-title="name" item-value="id" :label="fieldLabel"
-    :placeholder="fieldPlaceholder" :multiple="multiple" :chips="multiple" :closable-chips="multiple"
-    :disabled="disabled" :clearable="clearable" :density="density" :hide-details="hideDetails"
-    :error-messages="messages" :rules="rules" :loading="loading" :custom-filter="() => true"
-    no-data-text="No matching users" variant="outlined" autocomplete="off" :menu-props="{ maxHeight: 320 }"
-    @update:search="onSearch">
+  <v-autocomplete v-model="selected" :class="{ 'field-required': required }" :items="items" item-title="name"
+    item-value="id" :label="fieldLabel" :placeholder="fieldPlaceholder" :multiple="multiple" :chips="multiple"
+    :closable-chips="multiple" :disabled="disabled" :clearable="clearable" :density="density"
+    :hide-details="hideDetails" :error-messages="messages" :rules="fieldRules" :required="required" :loading="loading"
+    :custom-filter="() => true" no-data-text="No matching users" variant="outlined" autocomplete="off"
+    :menu-props="{ maxHeight: 320 }" @update:search="onSearch">
     <template #item="{ props: itemProps, item }">
       <v-list-item v-bind="itemProps" :subtitle="optionOf(item.raw)?.subtitle || undefined">
         <template #prepend>
@@ -453,7 +457,7 @@ onBeforeUnmount(() => {
             <v-img v-if="optionOf(item.raw)?.image" :src="optionOf(item.raw)?.image" cover
               :alt="optionOf(item.raw)?.name || ''" />
             <span v-else class="text-caption">{{ initials(optionOf(item.raw)?.name || String(item.title || ''))
-            }}</span>
+              }}</span>
           </v-avatar>
         </template>
         {{ optionOf(item.raw)?.name || item.title }}

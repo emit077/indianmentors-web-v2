@@ -41,6 +41,14 @@ export default createVuetify({
     },
     VTooltip: {
       location: 'top'
-    }
+    },
+    // Hide the helper-text slot so every field is the same height.
+    // A field can still pass hide-details="auto" when it needs an error line.
+    VTextField: { hideDetails: true },
+    VTextarea: { hideDetails: true },
+    VSelect: { hideDetails: true },
+    VAutocomplete: { hideDetails: true },
+    VCombobox: { hideDetails: true },
+    VFileInput: { hideDetails: true }
   }
 });

@@ -8,6 +8,7 @@
 import { computed, ref } from 'vue';
 import { VTimePicker } from 'vuetify/labs/VTimePicker';
 import { mdiClockOutline } from '@mdi/js';
+import { rulesWithRequired } from '@/constants/validation_rules';
 
 const props = withDefaults(
   defineProps<{
@@ -21,6 +22,7 @@ const props = withDefaults(
     hideDetails?: boolean | 'auto';
     errorMessages?: string | string[];
     rules?: ((value: unknown) => boolean | string)[];
+    required?: boolean;
     variant?: 'outlined' | 'underlined' | 'filled' | 'plain' | 'solo';
     min?: string;
     max?: string;
@@ -34,9 +36,10 @@ const props = withDefaults(
     readonly: false,
     clearable: true,
     density: 'comfortable',
-    hideDetails: 'auto',
+    hideDetails: true,
     errorMessages: () => [],
     rules: () => [],
+    required: false,
     variant: 'outlined',
     min: undefined,
     max: undefined,
@@ -79,7 +82,9 @@ const displayValue = computed(() => {
   return `${hour12}:${minute} ${period}`;
 });
 
-const fieldRules = computed(() => props.rules.map((rule) => () => rule(clock.value)));
+const fieldRules = computed(() =>
+  rulesWithRequired(props.required, props.label, props.rules).map((rule) => () => rule(clock.value))
+);
 
 function onPick(value: unknown) {
   const next = clockFrom(value);
@@ -96,9 +101,10 @@ function onClear() {
 <template>
   <v-menu v-model="open" :close-on-content-click="false" :disabled="locked" location="bottom start">
     <template #activator="{ props: menuProps }">
-      <v-text-field v-bind="locked ? {} : menuProps" :model-value="displayValue" :label="label" :placeholder="placeholder"
-        :rules="fieldRules" :error-messages="errorMessages" :variant="variant" :density="density" :hide-details="hideDetails"
-        :disabled="disabled" :readonly="readonly || !locked" :clearable="clearable && !locked" @click:clear="onClear">
+      <v-text-field v-bind="locked ? {} : menuProps" :class="{ 'field-required': required }" :model-value="displayValue"
+        :label="label" :placeholder="placeholder" :rules="fieldRules" :required="required" :error-messages="errorMessages"
+        :variant="variant" :density="density" :hide-details="hideDetails" :disabled="disabled" :readonly="readonly || !locked"
+        :clearable="clearable && !locked" @click:clear="onClear">
         <template #append-inner>
           <v-icon :icon="mdiClockOutline" />
         </template>

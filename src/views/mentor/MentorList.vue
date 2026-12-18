@@ -6,7 +6,7 @@ import CommonHelpers from '@/utils/helper-functions';
 import { encrypt } from '@/utils/crypto';
 import { mdiPlus, mdiPhone, mdiArrowRight, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
 
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import ProfileCard from '@/components/shared/ProfileCard.vue';
 import ProfileList from '@/components/shared/ProfileList.vue';
 import DataTable from '@/components/datatable/DataTable.vue';
@@ -156,7 +156,7 @@ onMounted(async () => {
                 <div class="">
                   <div class="text-caption text-medium-emphasis mb-1">Class & board</div>
                   <div class="text-subtitle-2 text-truncate">{{ item.class_name }} - {{ item.board_name?.toUpperCase()
-                    }}</div>
+                  }}</div>
                 </div>
               </template>
 

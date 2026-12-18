@@ -1,23 +1,46 @@
 <template>
-  <v-data-table-server color="primary" v-model:items-per-page="localItemsPerPage" :headers="headers" :items="items"
-    :items-length="totalItems" :loading="loading" :search="searchTrigger" :item-value="itemValue"
-    :item-selectable="itemSelectable" :show-select="showSelect" :show-expand="showExpand" hide-default-footer
-    class="data-table mt-5" @update:options="handleOptionsUpdate" @click:row="handleRowClick">
+
+  <div class="text-caption text-secondary mr-2 text-right font-weight-medium" style="height: 10px;">
+    <span v-if="showSelect && selectedItems.length > 0" class="">
+      {{ selectedItems.length }} items selected
+    </span>
+  </div>
+  <v-data-table-server v-model="selectedItems" :return-object="returnObject || false" color="primary"
+    v-model:items-per-page="localItemsPerPage" :headers="headers" :items="items" :items-length="totalItems"
+    :loading="loading" :search="searchTrigger" :item-value="itemValue" :item-selectable="itemSelectable"
+    :show-select="showSelect" :show-expand="showExpand" hide-default-footer class="data-table mt-5"
+    @update:options="handleOptionsUpdate" @click:row="handleRowClick">
     <!-- Loading State -->
     <template v-slot:loading>
       <v-skeleton-loader type="table-row@10" />
     </template>
 
-    <!-- Custom Column Slots -->
     <template v-for="header in headers" :key="header.key" #[`item.${header.key}`]="{ item, value }">
-      <!-- profile UI -->
-      <div v-if="header.formatType == $keys.DT_PROFILE">
-        <DtProfile :profile-data="item.user" :show-navigation="true" :navigation-route="navigate"
-          :navigation-param="item.id" :avatar-size="40" :show-subtitle="true" />
-      </div>
-      <!-- custome UI -->
-      <div v-else-if="header.formatType == $keys.DT_CUSTOM">
+      <!-- Custom Column Slots -->
+      <div v-if="header.formatType == $keys.DT_CUSTOM">
         <slot :name="`item.${header.key}`" :item="item" :value="value" :header="header"> </slot>
+      </div>
+      <!-- profile UI -->
+      <div v-else-if="header.formatType == $keys.DT_LINK">
+        <RouterLink class="name-link"
+          :to="{ name: header.routeName, params: { id: encrypt(item[header.routeParam] || item.id) } }"
+          style="text-decoration: none; display: inline-block">
+          {{ item?.[header.key] }}
+        </RouterLink>
+      </div>
+      <!-- profile UI -->
+      <div v-else-if="header.formatType == $keys.DT_PROFILE">
+        <DtProfile :profile-data="item[header.key] || item.user" :show-navigation="true" :navigation-param="item.id"
+          :avatar-size="40" :show-subtitle="true" />
+      </div>
+      <!-- status UI -->
+      <div v-else-if="header.formatType == $keys.DT_STATUS">
+        <v-chip :color="$format.statusColor(item[header.key])" :variant="item?.variant || 'tonal'"
+          :size="item.size || 'small'" rounded="md">
+          <span class="text-caption font-weight-bold">
+            {{ item?.[header.key] }}
+          </span>
+        </v-chip>
       </div>
       <!-- default -->
       <div v-else class="word-break">
@@ -53,6 +76,26 @@
       <slot name="tfoot" />
     </template>
   </v-data-table-server>
+
+  <!-- pagination -->
+  <v-row v-if="showPagination" class="my-4 px-1">
+    <v-col cols="12" md="6" class="text-caption text-secondary">
+      Showing
+      <span class="font-weight-bold px-1">
+        {{ Math.min((props.page - 1) * props.itemsPerPage + 1, props.totalItems) }} - {{ Math.min(props.page *
+          props.itemsPerPage, props.totalItems) }}
+      </span>
+      of
+      <span class="font-weight-bold px-1">{{ props.totalItems }}</span>
+    </v-col>
+    <v-col cols="12" md="6" class="justify-center justify-md-end d-flex">
+      <v-pagination class="dt_table_pagination" active-color="primary" color="secondary" variant="text" size="small"
+        :model-value="page" :length="totalPages" :total-visible="7" @update:model-value="emit('update:page', $event)" />
+    </v-col>
+  </v-row>
+
+
+
 </template>
 
 <script setup lang="ts">
@@ -61,9 +104,8 @@ import DtProfile from '@/components/datatable/DtProfile.vue';
 import $keys from '@/constants/keys';
 import { useRouter } from 'vue-router';
 import { encrypt } from '@/utils/crypto';
+import $format from '@/utils/format';
 const router = useRouter();
-
-
 
 export interface TableOptions {
   page: number;
@@ -93,6 +135,10 @@ interface Props {
   noDataMessage?: string;
   search?: string;
   navigate?: string;
+  showPagination?: boolean;
+  page?: number;
+  totalPages?: number;
+  returnObject?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -109,7 +155,11 @@ const props = withDefaults(defineProps<Props>(), {
   searchIcon: 'mdi-magnify',
   noDataMessage: 'No data available',
   search: '',
-  navigate: ''
+  navigate: '',
+  showPagination: true,
+  page: 1,
+  totalPages: 1,
+  returnObject: false
 });
 
 // Emits
@@ -118,6 +168,7 @@ const emit = defineEmits<{
   'update:items-per-page': [value: number];
   'update:search': [value: string];
   'row-click': [event: MouseEvent, item: any];
+  'update:page': [value: number];
   action: [action: string, item: any, data?: any];
   view: [item: any];
   edit: [item: any];
@@ -129,6 +180,12 @@ const emit = defineEmits<{
 const localSearch = ref(props.search);
 const localItemsPerPage = ref(props.itemsPerPage);
 const searchTrigger = ref('');
+/** Full row objects for the checked checkboxes. */
+const selectedItems = ref<any[]>([]);
+
+watch(selectedItems, (value) => {
+  emit('select', value);
+});
 
 // Computed
 const computedItemValue = computed(() => {

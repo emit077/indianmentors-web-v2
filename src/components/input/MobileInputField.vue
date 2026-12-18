@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { mdiChevronDown } from '@mdi/js';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 
 export interface CountryOption {
     id: number;

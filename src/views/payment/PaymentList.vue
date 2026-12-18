@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 import { createDebouncedSearch, api } from '@/utils/axios';
 import { mdiTrayArrowDown, mdiTuneVariant, mdiArrowRight, mdiReceipt } from '@mdi/js';
 
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import $format from '@/utils/format';
 import ProfileCard from '@/components/shared/ProfileCard.vue';
 import ProfileList from '@/components/shared/ProfileList.vue';

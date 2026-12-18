@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import { router } from '@/router';
 import { mdiArrowLeft, mdiCheck } from '@mdi/js';
 import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';

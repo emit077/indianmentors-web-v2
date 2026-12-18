@@ -13,8 +13,10 @@ export const $keys = {
   DT_PROFILE: 'dt_profile',
   DT_BTNS: 'dt_btns',
   DT_CHIP: 'dt_chip',
+  DT_STATUS: 'dt_status',
   DT_CUSTOM: 'dt_custom',
-  DT_TEXT: 'text',
+  DT_TEXT: 'dt_text',
+  DT_LINK: 'dt_link',
 
   CUSTOM: 'custom'
 } as const;

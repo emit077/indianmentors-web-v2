@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { mdiCrosshairsGps, mdiMagnify } from '@mdi/js';
+import FieldLabel from '@/components/input/FieldLabel.vue';
 import {
   DEFAULT_MAP_CENTER,
   hasGoogleMapsKey,
@@ -26,12 +27,14 @@ const props = withDefaults(
     longitude?: string | number | null;
     disabled?: boolean;
     label?: string;
+    required?: boolean;
   }>(),
   {
     latitude: '',
     longitude: '',
     disabled: false,
-    label: 'Choose location'
+    label: 'Choose location',
+    required: false
   }
 );
 
@@ -241,7 +244,9 @@ onBeforeUnmount(() => {
   <div>
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-2">
       <div>
-        <div class="text-body-1 font-weight-medium">{{ label }}</div>
+        <div class="text-body-1 font-weight-medium">
+          <FieldLabel :label="label" :required="required" />
+        </div>
         <div class="text-caption text-medium-emphasis">Search, tap the map, or drag the pin.</div>
       </div>
       <v-btn v-if="!disabled && hasGoogleMapsKey()" size="small" variant="text" color="primary" class="text-none"

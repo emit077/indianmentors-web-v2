@@ -6,6 +6,7 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
+import { rulesWithRequired } from '@/constants/validation_rules';
 import { currencySymbolFor, useCountryStore } from '@/stores/country';
 
 const props = withDefaults(
@@ -18,6 +19,8 @@ const props = withDefaults(
     density?: 'default' | 'comfortable' | 'compact';
     hideDetails?: boolean | 'auto';
     errorMessages?: string | string[];
+    rules?: Array<(value: unknown) => boolean | string>;
+    required?: boolean;
     min?: number | string;
     max?: number | string;
     step?: number | string;
@@ -31,8 +34,10 @@ const props = withDefaults(
     disabled: false,
     clearable: false,
     density: 'comfortable',
-    hideDetails: 'auto',
+    hideDetails: true,
     errorMessages: () => [],
+    rules: () => [],
+    required: false,
     min: 0,
     max: undefined,
     step: 'any',
@@ -62,6 +67,8 @@ const currencyLabel = computed(() => {
   return countryStore.currencyType;
 });
 
+const fieldRules = computed(() => rulesWithRequired(props.required, props.label, props.rules));
+
 const fieldValue = computed(() => {
   if (props.modelValue === null || props.modelValue === undefined) return '';
   return String(props.modelValue);
@@ -77,25 +84,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-text-field
-    class="amount-input"
-    :model-value="fieldValue"
-    :label="label"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    :clearable="clearable"
-    :density="density"
-    :hide-details="hideDetails"
-    :error-messages="errorMessages"
-    :min="min"
-    :max="max"
-    :step="step"
-    type="number"
-    inputmode="decimal"
-    variant="outlined"
-    autocomplete="off"
-    @update:model-value="onInput"
-  >
+  <v-text-field class="amount-input" :class="{ 'field-required': required }" :model-value="fieldValue" :label="label"
+    :placeholder="placeholder" :disabled="disabled" :clearable="clearable" :density="density" :hide-details="hideDetails"
+    :error-messages="errorMessages" :rules="fieldRules" :required="required" :min="min" :max="max" :step="step"
+    type="number" inputmode="decimal" variant="outlined" autocomplete="off" @update:model-value="onInput">
     <template #append-inner>
       <span class="amount-currency text-body-2 font-weight-medium text-medium-emphasis" :title="currencyLabel">
         {{ currencySymbol }}

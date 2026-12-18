@@ -40,3 +40,20 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+// name link
+.name-link {
+    color: rgb(var(--v-theme-primary));
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-block;
+    position: relative;
+  
+    &:hover {
+      color: rgb(var(--v-theme-primary));
+      text-decoration: underline !important;
+    }
+  
+    &:active {
+      opacity: 0.9;
+    }
+  }

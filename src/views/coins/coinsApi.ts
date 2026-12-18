@@ -1,5 +1,5 @@
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import type { CoinLedgerEntry, CoinLedgerQuery, CoinLedgerResult, CoinPack, CoinWallet } from './types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {

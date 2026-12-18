@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import { decrypt } from '@/utils/crypto';
 import CommonHelpers from '@/utils/helper-functions';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';
@@ -280,7 +280,7 @@ onMounted(() => {
                         <v-col cols="6" sm="4">
                           <div class="text-caption text-medium-emphasis">Medium</div>
                           <div class="text-body-2 font-weight-medium text-wrap">{{ edu.medium_of_study || 'Not provided'
-                            }}</div>
+                          }}</div>
                         </v-col>
                         <v-col cols="6" sm="4">
                           <div class="text-caption text-medium-emphasis">Status</div>

@@ -254,11 +254,12 @@ const submit = async () => {
       <v-divider />
       <v-card-text class="pa-4">
         <v-form ref="form" @submit.prevent="submit">
-          <v-row>
+          <v-row class="ma-0 ga-4">
             <v-col v-for="field in visibleFields" :key="field.key" cols="12" :sm="columnClass(field)"
-              :class="field.class" class="pb-0">
+              :class="field.class" class="pa-0">
               <MapLocationPicker v-if="open && fieldFormat(field, 'edit') === 'location'"
                 :latitude="String(draft.latitude || '')" :longitude="String(draft.longitude || '')" :label="field.label"
+                :required="isFieldRequired(field, draft)"
                 :disabled="isFieldDisabled(field, draft) || isFieldReadonly(field, draft)"
                 @update:latitude="draft.latitude = $event; syncLocation()"
                 @update:longitude="draft.longitude = $event; syncLocation()" @picked="applyMapPlace" />
@@ -266,6 +267,7 @@ const submit = async () => {
                 :label="field.label" color="primary" hide-details inset
                 :disabled="isFieldDisabled(field, draft) || isFieldReadonly(field, draft)" />
               <v-select v-else-if="fieldFormat(field, 'edit') === 'choice'" v-model="draft[field.key]"
+                :class="{ 'field-required': isFieldRequired(field, draft) }"
                 :items="field.choices ? choiceOptions(field.choices) : []" item-title="label" item-value="value"
                 :label="field.label" :rules="rulesFor(field)" variant="outlined"
                 :density="smAndDown ? 'compact' : 'comfortable'" :multiple="Boolean(field.multiple)"
@@ -290,11 +292,12 @@ const submit = async () => {
                 </div>
               </v-input>
               <v-combobox v-else-if="fieldFormat(field, 'edit') === 'chips'" v-model="draft[field.key]"
+                :class="{ 'field-required': isFieldRequired(field, draft) }"
                 :items="chipItems(field)" :label="field.label" :rules="rulesFor(field)" variant="outlined"
                 :density="smAndDown ? 'compact' : 'comfortable'" multiple chips closable-chips
                 :disabled="isFieldDisabled(field, draft)" :readonly="isFieldReadonly(field, draft)" />
               <DateInput v-else-if="isDateField(field)" :model-value="String(draft[field.key] || '')"
-                :label="field.label" :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
+                :label="field.label" :required="isFieldRequired(field, draft)" :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
                 :disabled="fieldLocked(field)" :max="isBirthDate(field) ? today : undefined"
                 @update:model-value="draft[field.key] = $event" />
               <div v-else-if="isPhoneField(field)">
@@ -310,19 +313,20 @@ const submit = async () => {
                   @update:dialing-code="phoneDialingCodes[field.key] = $event" />
               </div>
               <TimeInput v-else-if="fieldFormat(field, 'edit') === 'time'" :model-value="String(draft[field.key] || '')"
-                :label="field.label" :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
+                :label="field.label" :required="isFieldRequired(field, draft)" :rules="rulesFor(field)" :density="smAndDown ? 'compact' : 'comfortable'"
                 :disabled="isFieldDisabled(field, draft)" :readonly="isFieldReadonly(field, draft)"
                 :min="field.key === 'end_time' ? String(draft.start_time || '') : undefined"
                 @update:model-value="draft[field.key] = $event" />
               <v-text-field v-else-if="fieldFormat(field, 'edit') === 'datetime'" v-model="draft[field.key]"
+                :class="{ 'field-required': isFieldRequired(field, draft) }"
                 :label="field.label" :rules="rulesFor(field)" type="datetime-local" variant="outlined"
                 :density="smAndDown ? 'compact' : 'comfortable'" :disabled="isFieldDisabled(field, draft)"
                 :readonly="isFieldReadonly(field, draft)" />
               <v-textarea v-else-if="fieldFormat(field, 'edit') === 'longtext' || fieldFormat(field, 'edit') === 'json'"
-                v-model="draft[field.key]" :label="field.label" :rules="rulesFor(field)" variant="outlined"
+                v-model="draft[field.key]" :class="{ 'field-required': isFieldRequired(field, draft) }" :label="field.label" :rules="rulesFor(field)" variant="outlined"
                 :density="smAndDown ? 'compact' : 'comfortable'" rows="3" auto-grow :maxlength="field.maxLength"
                 :disabled="isFieldDisabled(field, draft)" :readonly="isFieldReadonly(field, draft)" />
-              <v-text-field v-else v-model="draft[field.key]" :label="field.label" :rules="rulesFor(field)"
+              <v-text-field v-else v-model="draft[field.key]" :class="{ 'field-required': isFieldRequired(field, draft) }" :label="field.label" :rules="rulesFor(field)"
                 :type="inputType(field)" variant="outlined" :density="smAndDown ? 'compact' : 'comfortable'"
                 :maxlength="field.maxLength" :min="field.min" :max="field.max" :disabled="isFieldDisabled(field, draft)"
                 :readonly="isFieldReadonly(field, draft)" />

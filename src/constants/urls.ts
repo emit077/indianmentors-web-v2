@@ -39,6 +39,10 @@ const URLS = {
   STUDENT_SUBSCRIPTION_DETAIL: (subscriptionId: number | string) => `/api/subscriptions/student-subscriptions/${subscriptionId}/`,
   STUDENT_SUBSCRIPTION_PREVIEW: '/api/subscriptions/student-subscriptions/preview/',
   STUDENT_SUBSCRIPTION_PURCHASE: '/api/subscriptions/student-subscriptions/purchase/',
+
+
+
+
   SCHEDULING_OPTIONS: '/api/scheduling/options/',
   SCHEDULING_STAFF: '/api/scheduling/staff/',
   SCHEDULING_COUNSELLING_LIST: '/api/scheduling/counselling-sessions/',
@@ -64,18 +68,18 @@ const URLS = {
   SCHEDULING_DEMO_DELETE: (id: number | string) => `/api/batch/demo-sessions/${id}/delete/`,
   // BATCH ENDPOINTS
 
-  SCHEDULING_BATCH_LIST: '/api/batch/batches/',
-  SCHEDULING_BATCH_CREATE: '/api/batch/batches/create/',
-  SCHEDULING_BATCH: (id: number | string) => `/api/batch/batches/${id}/`,
-  SCHEDULING_BATCH_UPDATE: (id: number | string) => `/api/batch/batches/${id}/update/`,
-  SCHEDULING_BATCH_DELETE: (id: number | string) => `/api/batch/batches/${id}/delete/`,
+  BATCH_LIST: '/api/batch/batches/',
+  BATCH_CREATE: '/api/batch/batches/create/',
+  BATCH: (id: number | string) => `/api/batch/batches/${id}/`,
+  BATCH_UPDATE: (id: number | string) => `/api/batch/batches/${id}/update/`,
+  BATCH_DELETE: (id: number | string) => `/api/batch/batches/${id}/delete/`,
   // CLASS ENDPOINTS
-  SCHEDULING_CLASS_LIST: '/api/batch/class-sessions/',
-  SCHEDULING_CLASS_CREATE: '/api/batch/class-sessions/create/',
-  SCHEDULING_CLASS: (id: number | string) => `/api/batch/class-sessions/${id}/`,
-  SCHEDULING_CLASS_UPDATE: (id: number | string) => `/api/batch/class-sessions/${id}/update/`,
-  SCHEDULING_CLASS_DELETE: (id: number | string) => `/api/batch/class-sessions/${id}/delete/`,
-  SCHEDULING_CLASS_VERIFY: (id: number | string) => `/api/batch/class-sessions/${id}/verify/`
+  CLASS_LIST: '/api/batch/class-sessions/',
+  CLASS_CREATE: '/api/batch/class-sessions/create/',
+  CLASS: (id: number | string) => `/api/batch/class-sessions/${id}/`,
+  CLASS_UPDATE: (id: number | string) => `/api/batch/class-sessions/${id}/update/`,
+  CLASS_DELETE: (id: number | string) => `/api/batch/class-sessions/${id}/delete/`,
+  CLASS_VERIFY: (id: number | string) => `/api/batch/class-sessions/${id}/verify/`
 } as const;
 
 export default URLS;

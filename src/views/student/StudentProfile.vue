@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/utils/axios.js';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls.js';
 import { decrypt } from '@/utils/crypto.js';
 import ProfileWorkspace from '@/components/profile/ProfileWorkspace.vue';
 import ProfileAreaPanel from '@/components/profile/ProfileAreaPanel.vue';

@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { mdiCalendar } from '@mdi/js';
+import { rulesWithRequired } from '@/constants/validation_rules';
 import $format from '@/utils/format';
 
 const props = withDefaults(
@@ -21,6 +22,7 @@ const props = withDefaults(
     hideDetails?: boolean | 'auto';
     errorMessages?: string | string[];
     rules?: ((value: unknown) => boolean | string)[];
+    required?: boolean;
     variant?: 'outlined' | 'underlined' | 'filled' | 'plain' | 'solo';
     min?: string | Date;
     max?: string | Date;
@@ -33,9 +35,10 @@ const props = withDefaults(
     readonly: false,
     clearable: true,
     density: 'comfortable',
-    hideDetails: 'auto',
+    hideDetails: true,
     errorMessages: () => [],
     rules: () => [],
+    required: false,
     variant: 'outlined',
     min: undefined,
     max: undefined
@@ -78,6 +81,7 @@ const displayValue = computed(() => {
   if (!date) return '';
   return $format.date(date, '');
 });
+const fieldRules = computed(() => rulesWithRequired(props.required, props.label, props.rules));
 const minIso = computed(() => isoFrom(props.min) || undefined);
 const maxIso = computed(() => isoFrom(props.max) || undefined);
 
@@ -94,9 +98,10 @@ function onClear() {
 <template>
   <v-menu v-model="open" :close-on-content-click="false" :disabled="locked" location="bottom start">
     <template #activator="{ props: menuProps }">
-      <v-text-field v-bind="locked ? {} : menuProps" :model-value="displayValue" :label="label" :placeholder="placeholder"
-        :rules="rules" :error-messages="errorMessages" :variant="variant" :density="density" :hide-details="hideDetails"
-        :disabled="disabled" :readonly="readonly || !locked" :clearable="clearable && !locked" @click:clear="onClear">
+      <v-text-field v-bind="locked ? {} : menuProps" :class="{ 'field-required': required }" :model-value="displayValue"
+        :label="label" :placeholder="placeholder" :rules="fieldRules" :required="required" :error-messages="errorMessages"
+        :variant="variant" :density="density" :hide-details="hideDetails" :disabled="disabled" :readonly="readonly || !locked"
+        :clearable="clearable && !locked" @click:clear="onClear">
         <template #append-inner>
           <v-icon :icon="mdiCalendar" />
         </template>

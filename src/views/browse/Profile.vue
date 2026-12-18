@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 import { decrypt } from '@/utils/crypto';
 import CommonHelpers from '@/utils/helper-functions';
 import ComponentTitle from '@/components/shared/ComponentTitle.vue';

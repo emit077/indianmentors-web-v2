@@ -32,12 +32,30 @@ export const passwordRules = (minLength: number = 6) => [
   (v: string) => (v && v.length >= minLength) || `Password must be at least ${minLength} characters`
 ];
 
+/** Empty string, empty list, and blank number fail. Zero and false are filled. */
+export function isFilled(value: unknown) {
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'boolean') return true;
+  if (value == null) return false;
+  return String(value).trim().length > 0;
+}
+
 /**
  * Required field validation
  */
 export const requiredRule = (fieldName: string = 'This field') => [
-  (v: any) => !!v || `${fieldName} is required`
+  (value: unknown) => isFilled(value) || `${fieldName} is required`
 ];
+
+/** Puts the required check ahead of any other rules for this field. */
+export function rulesWithRequired(
+  required: boolean | undefined,
+  label: string | undefined,
+  rules: Array<(value: unknown) => boolean | string> = []
+) {
+  return required ? [...requiredRule(label || 'This field'), ...rules] : rules;
+}
 
 /**
  * Phone number validation (with country code)

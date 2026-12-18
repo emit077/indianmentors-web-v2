@@ -46,7 +46,7 @@ const btnConfig = computed(() => {
   <v-btn-toggle v-if="!isMobileScreen" v-model="currentTab" color="primary" variant="outlined" mandatory>
     <v-btn v-for="btn in btnConfig" :key="btn.value" :value="btn.value" :icon="btn.icon"></v-btn>
   </v-btn-toggle>
-
+  <v-spacer></v-spacer>
   <v-tabs-window v-if="isMobileScreen" model-value="card">
     <v-tabs-window-item value="card">
       <slot name="card"></slot>

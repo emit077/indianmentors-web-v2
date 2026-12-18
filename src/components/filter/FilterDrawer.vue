@@ -18,7 +18,7 @@ import UserDropDown from '@/components/input/UserDropDown.vue';
 import { api } from '@/utils/axios';
 import { boards } from '@/constants/choice';
 import { useCountryStore } from '@/stores/country';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 
 interface NamedOption {
   id: number;

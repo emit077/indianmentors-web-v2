@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 
 export interface DraftPlanRequest {
   board: string;

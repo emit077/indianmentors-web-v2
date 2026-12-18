@@ -1,8 +1,14 @@
 import $keys from '@/constants/keys';
 import { useAuthStore } from '@/stores/auth';
+
 const authStore = useAuthStore();
 const user = authStore.getUser();
 
+/**
+ * Columns and card fields for the student list.
+ * A student account gets a shorter breadcrumb. Staff see the Students crumb too.
+ * Chosen once when this file loads, from the signed-in account.
+ */
 const pageConfig = (() => {
   switch (user?.account_type) {
     case $keys.ACCOUNT_STUDENT:
@@ -25,7 +31,6 @@ const pageConfig = (() => {
             { title: 'Student Info', key: 'user', minWidth: '100px', align: 'start', formatType: $keys.DT_PROFILE, sortable: false },
             { title: 'Class & Board', key: 'class_name', maxWidth: '200px', formatType: $keys.DT_CUSTOM, sortable: false },
             { title: 'Location', key: 'city', sortable: false },
-            // { title: 'Status', key: 'profile_status', formatType: $keys.DT_CHIP },
             { title: 'Signup Date', key: 'signup_date', sortable: false },
             { title: 'Actions', key: 'DT_BTNS', align: 'end', formatType: $keys.DT_CUSTOM, sortable: false }
           ]
@@ -141,8 +146,7 @@ const pageConfig = (() => {
             },
             {
               title: 'Students',
-              disabled: true,
-              // to: { name: 'Default' }
+              disabled: true
             }
           ]
         },
@@ -152,7 +156,6 @@ const pageConfig = (() => {
             { title: 'Student Info', key: 'user', minWidth: '100px', align: 'start', formatType: $keys.DT_PROFILE, sortable: false },
             { title: 'Class & Board', key: 'class_name', maxWidth: '200px', formatType: $keys.DT_CUSTOM, sortable: false },
             { title: 'Location', key: 'city', sortable: false },
-            // { title: 'Status', key: 'profile_status', formatType: $keys.DT_CHIP },
             { title: 'Signup Date', key: 'signup_date', sortable: false },
             { title: 'Actions', key: 'DT_BTNS', align: 'end', formatType: $keys.DT_CUSTOM, sortable: false }
           ]

@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { decrypt } from '@/utils/crypto';
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 
 interface BatchRecord {
   id: number;
@@ -17,9 +17,13 @@ import SectionLayout from '@/components/card_layout/SectionLayout.vue';
 import DtProfile from '@/components/datatable/DtProfile.vue';
 import BatchProgress from './components/BatchProgress.vue';
 import BatchSessions from './components/BatchSessions.vue';
+import BatchEditDialog from './components/BatchEditDialog.vue';
+import AuthSnackbar from '@/components/shared/AuthSnackbar.vue';
 
 const route = useRoute();
 const batch_data = ref<BatchRecord | null>(null);
+const editOpen = ref(false);
+const savedOpen = ref(false);
 
 // The route param is an encrypted id. A bad link yields null instead of a request.
 function batchId() {
@@ -65,13 +69,16 @@ watch(openBatchId, () => {
 
 <template>
   <ComponentTitle :config="pageConfig.pageHeaderConfig" />
+
+  <!-- batch progress -->
   <SectionLayout :section="pageConfig.batchProgress">
     <template #body>
       <BatchProgress :total="batch_data?.batch_hours" :delivered="batch_data?.delivered_hours"
         :remaining="batch_data?.remaining_hours" />
     </template>
   </SectionLayout>
-  <SectionLayout :section="pageConfig.batchInformation">
+  <!-- batch information -->
+  <SectionLayout :section="pageConfig.batchInformation" @edit="editOpen = true">
     <template #body>
       <DisplayFileds :fields="pageConfig.batchInformation.fields" :data="batch_data">
         <template #created_by="{ data }">
@@ -82,6 +89,7 @@ watch(openBatchId, () => {
       </DisplayFileds>
     </template>
   </SectionLayout>
+  <!-- students information -->
   <v-row>
     <v-col cols="12" :md="pageConfig.studentsInformation.cols">
       <SectionLayout :section="pageConfig.studentsInformation">
@@ -111,4 +119,7 @@ watch(openBatchId, () => {
       <BatchSessions :batch-id="openBatchId" />
     </v-col>
   </v-row>
+  <BatchEditDialog v-model="editOpen" :title="pageConfig.batchEditForm.title" :fields="pageConfig.batchEditForm.fields"
+    :record="batch_data" @saved="savedOpen = true; load()" />
+  <AuthSnackbar v-model="savedOpen" message="Batch updated." type="success" />
 </template>

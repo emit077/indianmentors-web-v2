@@ -1,5 +1,5 @@
 import { api } from '@/utils/axios';
-import URLS from '@/utils/urls';
+import URLS from '@/constants/urls';
 
 export type PaymentType = 'Upfront' | 'Installment';
 export type InvoiceType = 'GST Invoice' | 'Non GST Invoice';
