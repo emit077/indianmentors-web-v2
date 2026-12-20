@@ -61,13 +61,7 @@ function date(value: unknown, empty = EMPTY) {
 function datetime(value: unknown, empty = EMPTY) {
   const dateValue = parseDate(value);
   if (!dateValue) return asText(value) || empty;
-  return formatDate(dateValue, {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }, LOCALE_GB, empty);
+  return `${date(dateValue, empty)}, ${time(dateValue, empty)}`;
 }
 
 function timeParts(value: unknown) {

@@ -46,7 +46,7 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    const payload = await api.get<unknown>(URLS.SCHEDULING_CLASS_LIST, {
+    const payload = await api.get<unknown>(URLS.CLASS_LIST, {
       params: { batch: props.batchId, page: page.value, page_size: 10, include_total: true }
     });
     const body = asRecord(payload);
@@ -88,7 +88,7 @@ function statusColor(status: string | undefined) {
 <template>
   <v-card variant="outlined" class="bg-surface" rounded="md">
     <v-card-text class="py-3">
-      <h5 class="text-h5 mb-0">Sessions</h5>
+      <h5 class="text-h5 mb-0">Recent sessions</h5>
     </v-card-text>
     <v-divider />
     <v-progress-linear v-if="loading" indeterminate color="primary" />
@@ -98,7 +98,7 @@ function statusColor(status: string | undefined) {
     <div v-else-if="!loading && !sessions.length" class="pa-6">
       <p class="text-body-1 text-lightText mb-0">No classes for this batch yet.</p>
     </div>
-
+    <!-- Recent sessions list -->
     <v-list v-else class="py-0" aria-label="Class sessions" rounded="md">
       <v-list-item v-for="session in sessions" :key="session.id" class="py-4 px-4 px-sm-6">
         <div class="d-flex ga-3 align-start">

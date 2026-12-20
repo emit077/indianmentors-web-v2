@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { createDebouncedSearch, api } from '@/utils/axios';
 import { encrypt } from '@/utils/crypto';
-import { mdiPlus, mdiArrowRight, mdiTrayArrowDown, mdiTuneVariant } from '@mdi/js';
+import { mdiPlus, mdiArrowRight, mdiTrayArrowDown, mdiTuneVariant, mdiDotsVertical } from '@mdi/js';
 
 import ProfileCard from '@/components/shared/ProfileCard.vue';
 import ProfileList from '@/components/shared/ProfileList.vue';
@@ -121,15 +121,17 @@ onMounted(() => {
     </v-col>
     <v-col cols="4" md="7" class="justify-end d-flex order-md-2">
       <slot name="tableController">
-        <v-btn color="primary" size="small" :icon="mdiTuneVariant" variant="tonal" title="Filter" />
-        <v-btn class="mx-2" color="primary" size="small" variant="tonal" :icon="mdiTrayArrowDown" title="Download" />
+
         <v-tooltip location="top">
           <template #activator="{ props }">
-            <v-btn v-bind="props" color="primary" size="small" variant="flat" :icon="mdiPlus" title="Add new batch"
-              @click="openCreate" />
+            <v-btn class="mx-1" v-bind="props" color="primary" size="small" variant="flat" :icon="mdiPlus"
+              title="Add new batch" @click="openCreate" />
           </template>
           <span>Add new batch</span>
         </v-tooltip>
+        <v-btn class="mx-1" color="primary" size="small" :icon="mdiTuneVariant" variant="tonal" title="Filter" />
+        <v-btn class="mx-1" color="primary" size="small" variant="tonal" :icon="mdiTrayArrowDown" title="Download" />
+        <v-btn class="mx-1" color="primary" size="small" variant="tonal" :icon="mdiDotsVertical" title="Download" />
       </slot>
     </v-col>
   </v-row>

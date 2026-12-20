@@ -43,11 +43,11 @@ const pageConfig = (() => {
           fields: [
             { label: 'Batch ID', key: 'batch_id', displayFormat: 'text' },
             { label: 'Status', key: 'batch_status', displayFormat: 'status' },
-            { label: 'End date', key: 'end_date', displayFormat: 'date' },
             { label: 'Subject', key: 'subject', displayFormat: 'text' },
+            { label: 'Batch mode', key: 'batch_mode', displayFormat: "status" },
             { label: 'Pay rate', key: 'tuition_fee_per_hour', displayFormat: 'currency' },
             { label: 'Travel allowance', key: 'travel_allowance', displayFormat: 'currency' },
-            { label: 'Created on', key: 'created', displayFormat: 'date' },
+            { label: 'Subscription', key: 'subscription', displayFormat: $keys.CUSTOM },
             { label: 'Created by', key: 'created_by', displayFormat: $keys.CUSTOM }
           ]
         },
@@ -76,7 +76,7 @@ const pageConfig = (() => {
             { label: 'Pay rate', key: 'tuition_fee_per_hour', required: true, editFormat: 'currency', cols: 12 },
             { label: 'Travel allowance', key: 'travel_allowance', required: false, editFormat: 'currency', cols: 12 },
           ]
-        }
+        },
       };
   }
 })();
